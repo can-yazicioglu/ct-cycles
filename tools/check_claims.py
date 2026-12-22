@@ -377,8 +377,11 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, codes whose branches skip"),
     ("docs/rule.md", "That cancels as long as both paths execute the same number of branches, which is the case for every "
      "pair of paths in the corpus.", "tests/test_trace.py"),
-    ("docs/rule.md", f"Without its fast multiplier a `mul` takes {rule.COSTS['hazard3-parameters', 'none'].multiply} cycles, "
-     "which was read off a small program.", "results/cost/hazard3-parameters.tsv"),
+    ("docs/rule.md", "A `mul` costs one cycle like other arithmetic, except on Ibex `small` with "
+     f"{rule.COSTS['ibex-small', 'none'].multiply} and on Hazard3 without its fast multiplier with "
+     f"{rule.COSTS['hazard3-parameters', 'none'].multiply}.", "ctcycles/rule.py, results/cost/"),
+    ("docs/rule.md", f"except the {rule.COSTS['hazard3-parameters', 'none'].multiply} cycles of a `mul` without its fast "
+     "multiplier, which were read off a small program.", "results/cost/hazard3-parameters.tsv"),
     ("docs/rule.md", "the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "

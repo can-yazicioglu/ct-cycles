@@ -41,6 +41,17 @@ def cost_programs():
         "multiply": [full("mul a2, a3, a4")],
         "multiply.used": [full("mul a2, a3, a4"), use],
     }
+    # A jump to a register that was written just before. The return behind it is not reached.
+    frame = [compressed("c.addi sp, -16"), compressed("c.swsp ra, 12(sp)"), compressed("c.lwsp ra, 12(sp)")]
+    move, jump_back = compressed("c.mv a5, ra"), compressed("c.jr a5")
+    here |= {
+        "return.loaded": frame,
+        "return.loaded-earlier": [*frame, compressed("c.addi sp, 16")],
+        "return.moved": [move, jump_back],
+        "return.moved-earlier": [move, compressed("c.nop"), jump_back],
+        "return.multiplied": [compressed("c.li a5, 1"), full("mul a5, a5, ra"), jump_back],
+        "return.linked": [full("jal t0, 1f"), ret, "1:", compressed("c.jr t0")],
+    }
     for width, jump in ((2, "c.j 1f"), (4, "jal x0, 1f")):
         for target, after in ((2, compressed("c.addi a2, 1")), (4, full("addi a2, a2, 1"))):
             here[f"jump.{width}.to.{target}"] = [by_width(width, jump, jump), "1:", after]

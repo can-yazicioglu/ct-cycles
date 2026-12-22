@@ -37,7 +37,7 @@ Every claim stands word for word in the file named above it, with its numbers fi
 | The rule never sees a count. Its version for slower memory predicts 22,440 counts of the compiled programs. None is wrong. | results/predictions.tsv |
 | A second simulator with a second evaluation, which share no code with the first, give the same count in all 47,976 cases. | crosscheck/compare.py |
 | For the sequential multiplier of Hazard3 a proof covers all operands of `mul` and `mulhu`. | formal/prove.py, results/formal.json |
-| 31 planted faults, on every layer, are each caught by the check named for them. | results/faults.tsv, python3 tools/plant_faults.py --table |
+| 32 planted faults, on every layer, are each caught by the check named for them. | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, in about a minute and without downloading a compiler: | Makefile, demo |
 | `make check` repeats the tests and compares every number on this page with the results. `make all` measures everything again. | Makefile |
 | This is a simulation of published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks. | docs/method.md |
@@ -55,7 +55,8 @@ Every claim stands word for word in the file named above it, with its numbers fi
 | If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. | programs/corpus.json, ct_sel_and_or.clang18-O1 |
 | In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. | results/summary.json, codes whose branches skip |
 | That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus. | tests/test_trace.py |
-| Without its fast multiplier a `mul` takes 34 cycles, which was read off a small program. | results/cost/hazard3-parameters.tsv |
+| A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34. | ctcycles/rule.py, results/cost/ |
+| except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program. | results/cost/hazard3-parameters.tsv |
 | the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments. | ctcycles/assembly.py |
 | From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache. | results/summary.json, differences that are no whole number of fetches |
 | The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. | ctcycles/predict.py |

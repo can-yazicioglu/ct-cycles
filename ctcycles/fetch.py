@@ -15,7 +15,7 @@ import itertools
 from typing import Callable, NamedTuple
 
 from . import isa
-from .rule import NoFixedCost
+from .rule import Registers, duration
 
 
 class Bus:
@@ -58,32 +58,6 @@ class Memory:
 
     def size_at(self, address):
         return 4 if self.bytes.get(address, 0) & 3 == 3 else 2
-
-
-class Load:
-    """The last loaded register, and until when an instruction that needs it has to wait."""
-
-    def __init__(self, costs):
-        self.costs, self.instruction, self.ready = costs, None, 0
-
-    def stall(self, instruction, now):
-        used = {instruction.rs1, instruction.rs2}
-        if instruction.kind == "store" and not self.costs.store_waits:
-            used = {instruction.rs1}
-        waits = self.instruction and self.instruction.rd and self.instruction.rd in used
-        stall = max(0, self.ready - now) if waits else 0
-        # Only the next instruction can come too early.
-        self.instruction = instruction if instruction.kind == "load" else None
-        self.ready = now + stall + self.costs.load + self.costs.load_use
-        return stall
-
-
-def duration(instruction, costs):
-    """The cycles of an instruction that does not redirect the fetching."""
-    if instruction.name != "mul" and instruction.kind in ("mul", "div"):
-        raise NoFixedCost(instruction.name)
-    return {"alu": costs.alu, "mul": costs.multiply, "load": costs.load, "store": costs.store,
-            "branch": costs.untaken}[instruction.kind]
 
 
 def last_word(instruction):
@@ -136,7 +110,7 @@ class Core(NamedTuple):
 
 def replay(steps, costs, core, wait, memory):
     """The cycles between the first and the last store of `steps`."""
-    bus, queue, load = Bus(wait), None, Load(costs)
+    bus, queue, registers = Bus(wait), None, Registers(costs)
     redirect = 0, steps[0].instruction.address  # when and where the core fetches anew
     decoder_free = 0                            # when the decoder takes the next instruction
     in_vain = False                             # it may take one that will be thrown away
@@ -158,8 +132,8 @@ def replay(steps, costs, core, wait, memory):
             step = steps[position]
             instruction = step.instruction
             if last_word(instruction) < queue.received:
-                stall = load.stall(instruction, now)
-                begin = now + stall
+                begin = now + registers.wait(instruction, now)
+                registers.write(instruction, begin)
                 if instruction.kind == "store":
                     stores.append(begin)
                 if instruction.kind == "jump":
@@ -203,7 +177,7 @@ class Prediction(NamedTuple):
 def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
     """The same for Hazard3, which executes out of a register of three half-words. Whole words move
     into it from a queue of two. Returns the cycles and the last state of the predictor."""
-    bus, load = Bus(wait), Load(costs)
+    bus, registers = Bus(wait), Registers(costs)
     redirect = 0, steps[0].instruction.address
     queue, register = [], 0   # half-words of the waiting words, and half-words in the register
     asked, skip = 0, False    # the next word to ask for, and whether its lower half is not wanted
@@ -222,7 +196,8 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
         instruction = step.instruction
 
         if begun is None and not redirect and 2 * register >= instruction.size:
-            begun = now + load.stall(instruction, now)
+            begun = now + registers.wait(instruction, now)
+            registers.write(instruction, begun)
             if instruction.kind == "store":
                 stores.append(begun)
             expected = instruction.kind == "branch" and (bus.stream, last_word(instruction)) in foreseen

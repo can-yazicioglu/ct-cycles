@@ -552,16 +552,16 @@
  "barrier cells that the corpus does not have": 213,
  "predictions": {
   "costs cost": [
-   272,
-   4
+   368,
+   0
   ],
   "costs cost with a branch predictor": [
-   68,
+   92,
    0
   ],
   "fetch cost": [
-   1360,
-   4
+   1840,
+   0
   ],
   "costs sweep": [
    2176,

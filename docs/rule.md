@@ -30,7 +30,7 @@ clang makes this shape often. RV32IMC has no conditional move, so the compiler t
 
 ## The costs
 
-With memory that answers at once, every instruction has a fixed cost. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
+With memory that answers at once, every instruction has a fixed cost, except division and the upper half of a product. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
 
 | Cost of a branch | Taken | Falls through |
 | --- | --- | --- |
@@ -48,14 +48,18 @@ With memory that answers at once, every instruction has a fixed cost. Only the s
 | Store | 2 | 1 |
 | Jump | 2 | 2 |
 
-One addition: where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on it also concerns a branch that falls through, because the core then fetches anew right behind it.
+Two additions:
+- **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on it also concerns a branch that falls through, because the core then fetches anew right behind it.
+- **Jumps to a register.** On CV32E40S a jump such as `ret` waits one cycle longer than other instructions for a register that was written just before. With PC hardening a call writes its return address one cycle later, so a function that only returns has to wait, too.
+
+A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34. A store on Hazard3 does not wait for the loaded value that it stores.
 
 So switching the mode on changes the difference between two paths in one way only. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch, and one more cycle if the instruction behind it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
 
 **Where the costs are documented**
 - Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. That every branch takes two cycles in the decode stage with the mode on stands in `rtl/ibex_id_stage.sv`. That an instruction across two words takes two fetches stands in `doc/03_reference/instruction_fetch.rst`. The page names the cycle that this costs behind a branch for the optional branch predictor only.
-- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
-- Hazard3, `doc/sections/instruction_timings.adoc`: all of them. Without its fast multiplier a `mul` takes 34 cycles, which was read off a small program.
+- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
+- Hazard3, `doc/sections/instruction_timings.adoc`: all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
 
 [ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.
 
@@ -74,7 +78,7 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Corpus | 0 of 2,328 | 0 of 11,640 |
 | Corpus with value barriers | 0 of 1,968 | 0 of 9,840 |
 | Other ways to write `ct_add128` | 0 of 192 | 0 of 960 |
-| Single instructions | 4 of 272 | 4 of 1,360 |
+| Single instructions | 0 of 368 | 0 of 1,840 |
 | Sweep | 0 of 2,176 | 0 of 10,880 |
 | Controls | 10 of 190 | 13 of 936 |
 
@@ -82,8 +86,6 @@ The simple rule is counted here without the branch predictor of Hazard3. With it
 
 The costs and the replay were completed on the small programs and on the corpus. The programs with barriers and the rewritten ones were predicted afterwards, without a change. Of the 229 pairs of a barrier program and a start address, 213 hold machine code that the corpus does not have.
 
-**Every miss**
-- `control.misaligned-load` reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. Both manuals name this.
-- `cost.empty` is a function that only returns. On CV32E40S with PC hardening it takes one cycle more than predicted. The return follows directly behind the call that writes the return address.
+**The only misses** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Neither rule knows the instruction cache.
+Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache.

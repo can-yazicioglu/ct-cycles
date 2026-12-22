@@ -68,7 +68,7 @@ A value barrier works where it hides the mask from the compiler, and costs 2 cyc
 - The rule never sees a count. Its version for slower memory predicts 22,440 counts of the compiled programs. None is wrong.
 - A second simulator with a second evaluation, which share no code with the first, give the same count in all 47,976 cases.
 - For the sequential multiplier of Hazard3 a proof covers all operands of `mul` and `mulhu`.
-- 31 planted faults, on every layer, are each caught by the check named for them.
+- 32 planted faults, on every layer, are each caught by the check named for them.
 
 ## Try it
 

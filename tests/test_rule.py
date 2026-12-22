@@ -32,6 +32,15 @@ class OnePath(unittest.TestCase):
                       path((4, "bne", True), (2, "beq", False), (2, "jalr", False))):
             self.assertEqual(rule.change(steps, OFF, ON), rule.predict(steps, ON) - rule.predict(steps, OFF))
 
+    def test_a_jump_to_a_register_waits_for_it_on_cv32e40s_only(self):
+        load = isa.Instruction(0, 2, "lw", 1, 2, 0, 12)
+        for between, late in ((0, 2), (1, 1), (2, 0)):
+            others = [isa.Instruction(2 + 2 * n, 2, "addi", 2, 2, 0, 16) for n in range(between)]
+            back = isa.Instruction(2 + 2 * between, 2, "jalr", 0, 1, 0, 0)
+            steps = [isa.Step(i, i.end, False, False) for i in (load, *others, back)]
+            self.assertEqual(rule.predict(steps, rule.COSTS["cv32e40s-unhardened-pc", "off"]), 3 + 1 + between + late + 2)
+            self.assertEqual(rule.predict(steps, OFF), 3 + 1 + between + max(late - 1, 0) + 2)
+
     def test_an_instruction_without_a_fixed_cost_is_refused(self):
         with self.assertRaises(rule.NoFixedCost):
             rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)
@@ -53,7 +62,7 @@ class Tables(unittest.TestCase):
                         self.assertEqual(replayed, (rule.predict(p.steps, costs),), (target, cell.program.name))
 
     def test_every_miss_is_one_of_the_known_ones(self):
-        known = {("cv32e40s", "cost.empty")} | {(t, "control.misaligned-load") for t in cores.TARGETS}
+        known = {(t, "control.misaligned-load") for t in cores.TARGETS}
         for line in predict.OUTPUT.read_text().splitlines()[1:]:
             name, _, target, _, _, predicted, missed, which = line.split("\t")
             self.assertGreater(int(predicted), 0)
