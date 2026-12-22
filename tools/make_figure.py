@@ -2,8 +2,8 @@
 """Draw the main figure from results/differences.tsv, once for light and once for dark pages.
 
 Every machine code that branches on a secret is one line, from its difference with the mode off to
-its difference with the mode on. Codes with the same two differences run side by side, so a bundle
-is as thick as it has members.
+its difference with the mode on. Codes with the same two differences lie side by side around these
+two values, so a bundle is as thick as it has members.
 
 Usage: python3 tools/make_figure.py [--check]
 """
@@ -42,19 +42,6 @@ def groups():
                    if r["target"] == TARGET and r["wait"] == "0" and r["start"] == "0")
 
 
-def slots(found, side):
-    """Where each bundle begins at one side: bundles with the same value stand next to each other, in
-    the order of their value at the other side, so that they do not cross."""
-    out = {}
-    for value in {key[side] for key in found}:
-        members = sorted((k for k in found if k[side] == value), key=lambda k: -k[1 - side])
-        at = height_of(value) - sum(found[k] for k in members) * STEP / 2
-        for key in members:
-            out[key] = at
-            at += found[key] * STEP
-    return out
-
-
 def text(x, y, words, size, colour, anchor="start", weight="400"):
     return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{colour}" text-anchor="{anchor}" '
             f'font-weight="{weight}">{words}</text>')
@@ -85,7 +72,6 @@ def draw(theme):
     c, found = COLOURS[theme], groups()
     total = {word: sum(n for key, n in found.items() if key[2] == word) for word in ("exposed", "hidden")}
     everything = sum(found.values())
-    starts, ends = slots(found, 0), slots(found, 1)
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
         'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">',
@@ -103,7 +89,7 @@ def draw(theme):
     for key in sorted(found, key=lambda k: ("exposed", "hidden").index(k[2]) + 1 if k[2] in total else 0):
         colour = c.get(key[2], c["rest"])
         for n in range(found[key]):
-            y1, y2 = (at[key] + (n + 0.5) * STEP for at in (starts, ends))
+            y1, y2 = (height_of(value) + (n - (found[key] - 1) / 2) * STEP for value in key[:2])
             parts.append(f'<line x1="{LEFT}" y1="{y1:.2f}" x2="{RIGHT}" y2="{y2:.2f}" stroke="{colour}" '
                          f'stroke-width="{LINE}"/>')
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
