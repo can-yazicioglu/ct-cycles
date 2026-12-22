@@ -10,6 +10,7 @@ Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ibex
        python3 -m ctcycles.measure --check [...] [--waits 0 ...] [--seed 1]   compare with the committed tables
 """
 import argparse
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
@@ -136,7 +137,7 @@ def main():
     parser.add_argument("--groups", nargs="+", default=list(programs.GROUPS))
     parser.add_argument("--targets", nargs="+", default=list(cores.TARGETS))
     parser.add_argument("--waits", nargs="+", type=int, help="with --check: only these memory speeds")
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=os.cpu_count(), help="simulators that run at the same time")
     parser.add_argument("--check", action="store_true", help="compare with the committed tables, write nothing")
     parser.add_argument("--seed", type=int, default=0, help="start every register at a random value")
     options = parser.parse_args()

@@ -1,0 +1,76 @@
+name: checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Private copies of this repository run the checks only when asked to.
+jobs:
+  numbers:
+    name: published numbers
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make numbers
+
+  demo:
+    name: quick start
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y git make g++ python3 verilator
+      - run: make demo
+
+  tests:
+    name: tests
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y verilator llvm-18
+      - run: make tests
+
+  # Every program on one core at one memory speed. make verify does the rest.
+  counts:
+    name: counts on ${{ matrix.target }}
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ibex-small, ibex-opentitan, ibex-opentitan-cache, cv32e40s, cv32e40s-unhardened-pc,
+                 hazard3-default, hazard3-parameters]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y verilator
+      - run: make sample TARGETS=${{ matrix.target }}
+
+  second-way:
+    name: second simulator and evaluation
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y clang llvm
+      - run: python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt
+      - run: make crosscheck PYTHON=.venv/bin/python
+
+  proof:
+    name: proof
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt
+      - run: make formal PYTHON=.venv/bin/python

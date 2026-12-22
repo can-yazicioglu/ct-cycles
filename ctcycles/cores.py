@@ -104,7 +104,7 @@ TARGETS = {
 
 def verilator_command(name, folder):
     model = MODELS[name]
-    return ["verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "--x-assign", "unique",
+    return ["verilator", "--cc", "--exe", "--build", "-j", "0", "-O3", "--x-assign", "unique",
             "--x-initial", "unique", "-Wno-fatal", "-Wno-lint", "-Wno-style", "--top-module", "core_port",
             "--Mdir", str(folder / "model"), f"+incdir+{folder}", *map(str, model.arguments),
             str(ROOT / "rtl" / model.port), str(ROOT / "bench/bench.cpp"),
