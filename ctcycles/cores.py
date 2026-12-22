@@ -130,7 +130,7 @@ def build(name):
         return folder / "bench"
     if not shutil.which("verilator"):
         raise SystemExit("verilator is missing (on Ubuntu 24.04: apt-get install verilator g++ make)")
-    print(f"building {name}", flush=True)
+    print(f"building {name}, which takes up to a minute", flush=True)
     done = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
     if done.returncode:
         raise SystemExit(done.stdout[-3000:] + done.stderr[-3000:])
