@@ -36,6 +36,15 @@ class Summary(unittest.TestCase):
         self.assertEqual(main["differ off"], words["hidden"] + words["turned"] + words["larger"])
         self.assertEqual(main["differ on"], words["exposed"] + words["turned"] + words["larger"])
 
+    def test_the_main_result_in_builds_matches_the_table_of_repairs(self):
+        words = self.summary["main result in builds and functions"]
+        plain = [r for r in rows("repairs.tsv") if r["variant"] == "plain" and r["start"] == "0"]
+        def builds(*names):
+            return sum(words[name]["builds"] for name in names)
+        self.assertEqual(builds("hidden", "turned", "larger"), sum(r["differs off"] == "1" for r in plain))
+        self.assertEqual(builds("exposed", "turned", "larger"), sum(r["differs on"] == "1" for r in plain))
+        self.assertEqual(builds(*words), len(plain))
+
     def test_the_two_compared_paths_differ_exactly_when_any_two_paths_do(self):
         """For memory that answers at once, so the pairs of pairs.py do not miss a difference."""
         by_setting = Counter()

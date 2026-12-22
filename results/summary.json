@@ -19,6 +19,28 @@
   "turned": 1,
   "hidden": 3
  },
+ "main result in builds and functions": {
+  "exposed": {
+   "builds": 38,
+   "functions": 4
+  },
+  "none": {
+   "builds": 3,
+   "functions": 1
+  },
+  "larger": {
+   "builds": 20,
+   "functions": 5
+  },
+  "turned": {
+   "builds": 1,
+   "functions": 1
+  },
+  "hidden": {
+   "builds": 20,
+   "functions": 1
+  }
+ },
  "all cells by setting": {
   "ibex-opentitan, 0 wait states, call any": {
    "cells": 46,
