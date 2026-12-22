@@ -6,7 +6,8 @@ its output has to contain the words that name the reason, so that a check which 
 reason does not count. Before that, the same command has to pass on a copy without a fault.
 Writes results/faults.tsv.
 
-Usage: python3 tools/plant_faults.py [--check] [name ...]
+Usage: python3 tools/plant_faults.py [--check] [name ...]      (needs the packages in requirements.txt)
+       python3 tools/plant_faults.py --table                   does the table belong to this list?
 """
 import argparse
 import json
@@ -22,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 COPIES = ROOT / "build/faults"
 OUTPUT = ROOT / "results/faults.tsv"
 CORPUS_PYTHON = "third_party/constant-time-mcu/.venv/bin/python"
-FORMAL_PYTHON = os.environ.get("FORMAL_PYTHON", "python3")
 
 
 class Fault(NamedTuple):
@@ -41,6 +41,13 @@ def swap(old, new):
         if text.count(old) != 1:
             raise SystemExit(f"{text.count(old)} times in the file, expected once: {old}")
         return text.replace(old, new)
+    return edit
+
+
+def one_more(before):
+    """An edit that adds one to the number behind the first match of a pattern."""
+    def edit(text):
+        return re.sub(f"({before})(\\d+)", lambda m: m[1] + str(int(m[2]) + 1), text, count=1)
     return edit
 
 
@@ -68,7 +75,7 @@ PREDICTED = "python3 -m ctcycles.predict --check"
 CLAIMED = "python3 tools/check_claims.py"
 REPORTED = "python3 -m ctcycles.report && "
 SECOND = "python3 crosscheck/compare.py"
-PROVED = f"{FORMAL_PYTHON} formal/prove.py --check"
+PROVED = f"{sys.executable} formal/prove.py --check"  # needs the packages of requirements.txt
 SMALL = "hazard3-parameters"  # the model that builds fastest
 
 FAULTS = (
@@ -168,20 +175,20 @@ FAULTS = (
           tested("test_report.Words"), "FAIL: test_each_word"),
     Fault("both-starts-counted", "report", "The main result counts every code twice, once for each start.",
           "ctcycles/report.py",
-          swap('"main result": words_of(differences_table, MAIN, 0, "any", start=0)',
-               '"main result": words_of(differences_table, MAIN, 0, "any")'),
-          REPORTED + CLAIMED, "README.md"),
+          swap("and r[2] == call and start in (None, r[4])]", "and r[2] == call]"),
+          REPORTED + CLAIMED, "README.md: not found: .* different machine codes"),
     Fault("wrong-pair", "report", "Index 14 of a table is taken for the largest one.", "ctcycles/pairs.py",
           swap('{0: "smallest", 15: "largest"}', '{0: "smallest", 14: "largest"}'),
           REPORTED + SECOND, "differ"),
     # ---- the published numbers
     Fault("count-edited", "results", "One count in a table is changed by one.", "results/corpus/hazard3-parameters.tsv",
-          lambda text: re.sub(r"(ct_csubq\.clang15-O1\t0\t0\t)(\d+)", lambda m: m[1] + str(int(m[2]) + 1), text),
-          measured("corpus", SMALL), "DIFFERENT"),
+          one_more(r"ct_csubq\.clang15-O1\t0\t0\t"), measured("corpus", SMALL), "DIFFERENT"),
     Fault("readme-number", "results", "The README names one code too many.", "README.md",
-          None, CLAIMED, "README.md"),
+          swap("exposes the branch in 14 of the 31 codes", "exposes the branch in 15 of the 31 codes"),
+          CLAIMED, "README.md: not found"),
     Fault("second-count-edited", "results", "One count of the second simulator is changed by one.",
-          "crosscheck/results/counts.tsv", None, SECOND, "differ"),
+          "crosscheck/results/counts.tsv", one_more(r"ct_csubq\.clang15-O1\t0\ti0\t"),
+          SECOND, "1 of [0-9]+ differ"),
     # ---- the proof
     Fault("circuit-leaves-early", "proof", "The circuit finishes at once when one factor is zero.",
           "formal/prove.py",
@@ -241,20 +248,34 @@ def plant(fault, passed):
     return "caught" if re.search(fault.reason, output) else "failed for another reason:\n" + output[-2000:]
 
 
+def check_table():
+    """The table has to hold the answer "caught" for every fault of this file, and for no other."""
+    lines = [tuple(line.split("\t")) for line in OUTPUT.read_text().splitlines()[1:]]
+    same = lines == [(f.layer, f.name, f.what, shown(f), "caught") for f in FAULTS]
+    print(f"{OUTPUT.name}: {f'{len(lines)} faults, all caught' if same else 'does not belong to this list of faults'}")
+    return not same
+
+
+def shown(fault):
+    return fault.command.replace(sys.executable, "python3")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*", help="only these faults")
     parser.add_argument("--check", action="store_true", help="do not write the table")
     parser.add_argument("--without", nargs="*", default=[], help="leave out these layers")
+    parser.add_argument("--table", action="store_true", help="plant nothing, compare the table with this list")
     options = parser.parse_args()
+    if options.table:
+        return check_table()
     chosen = [f for f in FAULTS if (not options.names or f.name in options.names) and f.layer not in options.without]
     passed, rows, status = set(), [("layer", "fault", "what", "check", "answer")], 0
     for fault in chosen:
         answer = plant(fault, passed)
         print(f"{fault.layer:9} {fault.name:26} {answer}", flush=True)
         status |= answer != "caught"
-        shown = fault.command.replace(FORMAL_PYTHON, "python3")
-        rows.append((fault.layer, fault.name, fault.what, shown, answer.splitlines()[0]))
+        rows.append((fault.layer, fault.name, fault.what, shown(fault), answer.splitlines()[0]))
     print(f"{sum(row[-1] == 'caught' for row in rows)} of {len(chosen)} faults caught")
     if not options.check and len(chosen) == len(FAULTS) and not status:
         OUTPUT.write_text("\n".join("\t".join(row) for row in rows) + "\n")
