@@ -19,7 +19,6 @@ CTMCU := third_party/constant-time-mcu
 .PHONY: demo cores check tests numbers verify sample all crosscheck faults formal corpus
 
 demo:
-	$(PYTHON) tools/fetch.py ibex
 	$(PYTHON) tools/demo.py
 
 cores:

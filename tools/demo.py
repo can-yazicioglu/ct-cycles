@@ -4,6 +4,8 @@
 It takes one input for each of the two paths of a code, runs both with the mode off and on, and
 prints the counts. The machine code is stored in this repository, so no compiler for RISC-V is
 needed. What it prints is measured now, not read from results/.
+
+Usage: python3 tools/demo.py [cv32e40s | cv32e40s-unhardened-pc]
 """
 import sys
 from collections import Counter
@@ -11,8 +13,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ctcycles import bench, cores, measure, pairs, report  # noqa: E402
+import fetch  # noqa: E402
 
-TARGET = "ibex-opentitan"
+TARGETS = {"ibex-opentitan": "Ibex, configuration opentitan, cache off",
+           "cv32e40s": "CV32E40S with PC hardening, as after reset",
+           "cv32e40s-unhardened-pc": "CV32E40S without PC hardening"}
 SHOWN = ("ct_sel_and_or.clang18-O1", "ct_cmovznz_u64.clang18-Os", "ct_add128.clang17-O1", "ct_csubq.clang15-O1")
 
 
@@ -21,19 +26,24 @@ def gap(difference):
 
 
 def main():
-    cores.build(cores.TARGETS[TARGET].model)
+    target = sys.argv[1] if len(sys.argv) > 1 else "ibex-opentitan"
+    if target not in TARGETS:
+        raise SystemExit(__doc__)
+    model = cores.TARGETS[target].model
+    fetch.fetch(cores.MODELS[model].source)
+    cores.build(model)
     compared = [(cell, pairs.pair_of(cell)) for cell in measure.cells_of("corpus")
                 if cell.start == 0 and len(cell.paths) > 1]
     jobs = [(cell.program, 0, tuple(next(i for i in cell.function.inputs if i.name == path.inputs[0]) for path in pair))
             for cell, pair in compared]
-    counted = {mode: iter(bench.run(TARGET, mode, 0, jobs)) for mode in ("off", "on")}
+    counted = {mode: iter(bench.run(target, mode, 0, jobs)) for mode in ("off", "on")}
     words, shown = Counter(), {}
     for cell, _ in compared:
         found = {mode: [next(runs).calls[-1].cycles for _ in range(2)] for mode, runs in counted.items()}
         off, on = (found[mode][0] - found[mode][1] for mode in ("off", "on"))
         words[report.word(off, on)] += 1
         shown[cell.program.name] = [f"{a} and {b}, {gap(a - b)}" for a, b in found.values()]
-    print("\nIbex, configuration opentitan, cache off, memory that answers at once.")
+    print(f"\n{TARGETS[target]}, memory that answers at once.")
     print("Cycles of the two paths that a secret selects:\n")
     print(f"{'':30}{'mode off':24}mode on")
     for name in SHOWN:

@@ -124,7 +124,9 @@ def build(name):
     command = verilator_command(name, folder)
     pin = json.loads((ROOT / "config/sources.json").read_text())[model.source]["commit"]
     own = [ROOT / "rtl" / model.port, ROOT / "bench/bench.cpp", ROOT / "bench/layout.h", ROOT / "rtl/cv32e40s.vlt"]
-    stamp = json.dumps([command, configuration, pin, *(p.read_text() for p in own)])
+    # Without the place of this repository, so that a copy of it can use the same models.
+    stamp = json.dumps([[part.replace(str(ROOT), "") for part in command], configuration, pin,
+                        *(p.read_text() for p in own)])
     stamp_file = folder / "stamp.json"
     if (folder / "bench").exists() and stamp_file.exists() and stamp_file.read_text() == stamp:
         return folder / "bench"
