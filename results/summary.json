@@ -41,6 +41,20 @@
    "functions": 1
   }
  },
+ "exposed codes by executed branches on the secret": {
+  "1": {
+   "codes": 7,
+   "differences": [
+    1
+   ]
+  },
+  "4": {
+   "codes": 7,
+   "differences": [
+    4
+   ]
+  }
+ },
  "all cells by setting": {
   "ibex-opentitan, 0 wait states, call any": {
    "cells": 46,

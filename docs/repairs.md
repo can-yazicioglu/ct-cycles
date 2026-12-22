@@ -1,16 +1,27 @@
 # What removes the difference, and what it costs
 
-All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The price is the change of the slower path in cycles, with the mode off, and of the code size of the function in bytes. The table covers the 82 builds that branch on a secret, at start address 0 modulo 4.
+All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The tables cover the 82 builds that branch on a secret, at start address 0 modulo 4. An arrow leads from the mode off to the mode on.
 
-| What is done | Still branches on the secret | Time differs, mode off | Time differs, mode on | Cycles | Bytes |
-| --- | --- | --- | --- | --- | --- |
-| as compiled | 82 of 82 | 41 | 59 |  |  |
-| empty barrier | 20 of 82 | 20 | 0 | +2 (0 to +87) | +4 (-354 to +150) |
-| empty `volatile` barrier | 20 of 82 | 20 | 0 | +2 (0 to +103) | +4 (-354 to +150) |
-| XOR with a volatile zero | 20 of 82 | 20 | 0 | +5 (+1 to +120) | +18 (+6 to +292) |
-| `ct_add128`, barrier before the comparison | 20 of 20 | 20 | 20 | 0 | 0 |
-| `ct_add128`, carry by logic operations | 0 of 20 | 0 | 0 | -1 | +4 (+4 to +12) |
-| `ct_add128`, added in 32-bit halves | 0 of 20 | 0 | 0 | -4 | -8 (-8 to 0) |
+| Repair | Builds that branch | Time differs, off → on |
+| --- | --- | --- |
+| none | 82 of 82 | 41 → 59 |
+| empty barrier | 20 of 82 | 20 → 0 |
+| empty `volatile` barrier | 20 of 82 | 20 → 0 |
+| XOR with a volatile zero | 20 of 82 | 20 → 0 |
+| `ct_add128`, barrier before the comparison | 20 of 20 | 20 → 20 |
+| `ct_add128`, carry by logic operations | 0 of 20 | 0 → 0 |
+| `ct_add128`, added in 32-bit halves | 0 of 20 | 0 → 0 |
+
+The price is the change of the slower path in cycles, with the mode off, and of the code size of the function in bytes. The median comes first, then the least and the most:
+
+| Repair | Cycles | Bytes |
+| --- | --- | --- |
+| empty barrier | +2 (0 to +87) | +4 (-354 to +150) |
+| empty `volatile` barrier | +2 (0 to +103) | +4 (-354 to +150) |
+| XOR with a volatile zero | +5 (+1 to +120) | +18 (+6 to +292) |
+| `ct_add128`, barrier before the comparison | 0 | 0 |
+| `ct_add128`, carry by logic operations | -1 | +4 (+4 to +12) |
+| `ct_add128`, added in 32-bit halves | -4 | -8 (-8 to 0) |
 
 **The mode alone** is not a repair. It takes the difference away from some builds and gives one to others.
 
@@ -19,9 +30,9 @@ All numbers on this page are for Ibex `opentitan` with the cache off and memory 
 **`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
 
 ```c
-    x[0] += y[0];
-    uint64_t carry = barrier(x[0] < y[0]);
-    x[1] += y[1] + carry;
+x[0] += y[0];
+uint64_t carry = barrier(x[0] < y[0]);
+x[1] += y[1] + carry;
 ```
 
 RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0, and it is back in all 15 builds that can begin at 2.
@@ -29,8 +40,11 @@ RV32 has no instruction that compares 64 bits. The compiler splits the compariso
 **What works is not to compare.** [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
 
 ```c
-    uint64_t low = (x[0] & 0xffffffff) + (y[0] & 0xffffffff);
-    uint64_t high = (x[0] >> 32) + (y[0] >> 32) + (low >> 32);
+uint64_t low  = (x[0] & 0xffffffff)
+              + (y[0] & 0xffffffff);
+uint64_t high = (x[0] >> 32)
+              + (y[0] >> 32)
+              + (low >> 32);
 ```
 
 All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.

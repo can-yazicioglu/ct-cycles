@@ -7,19 +7,22 @@ The rule predicts how many cycles a function takes. It knows two things: which i
 clang 18.1.3 compiles `ct_sel_and_or`, which selects one of two words with a mask, into five instructions at every level:
 
 ```
-    andi  a3, a0, 1      the secret bit
+    andi  a3, a0, 1
     mv    a0, a2
-    beqz  a3, 1f         a branch on the secret
+    beqz  a3, 1f
     mv    a0, a1
 1:  ret
 ```
 
-If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once:
+The `andi` takes the secret bit, and `beqz` branches on it. If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once:
 
-| Path | Branch, mode off | Branch, mode on | Second `mv` | Whole call, mode off | Whole call, mode on |
-|---|---|---|---|---|---|
-| bit 0, branch taken | 2 | 3 | skipped | 9 | 10 |
-| bit 1, falls through | 1 | 3 | 1 | 9 | 11 |
+| Cycles | bit 0, taken | bit 1, falls through |
+| --- | --- | --- |
+| Branch, mode off | 2 | 1 |
+| Branch, mode on | 3 | 3 |
+| Second `mv` | skipped | 1 |
+| Whole call, mode off | 9 | 9 |
+| Whole call, mode on | 10 | 11 |
 
 With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on the branch costs three cycles either way, and what is left is the `mv`.
 
@@ -27,17 +30,23 @@ clang makes this shape often. RV32IMC has no conditional move, so the compiler t
 
 ## The costs
 
-With memory that answers at once, every instruction has a fixed cost. Only the sequence of instructions matters.
+With memory that answers at once, every instruction has a fixed cost. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
 
-| Cycles | Ibex `small` | Ibex `opentitan` off, on | CV32E40S off, on | CV32E40S without PC hardening off, on | Hazard3 |
-| --- | --- | --- | --- | --- | --- |
-| Arithmetic | 1 | 1, 1 | 1, 1 | 1, 1 | 1 |
-| Load | 2 | 1, 1 | 1, 1 | 1, 1 | 1 |
-| Next instruction needs the loaded value | 0 | +1, +1 | +1, +1 | +1, +1 | +1 |
-| Store | 2 | 1, 1 | 1, 1 | 1, 1 | 1 |
-| Jump | 2 | 2, 2 | 2, 2 | 2, 2 | 2 |
-| Branch, taken | 3 | 2, 3 | 3, 3 | 3, 3 | 2 |
-| Branch, falls through | 1 | 1, 3 | 2, 3 | 1, 3 | 1 |
+| Cost of a branch | Taken | Falls through |
+| --- | --- | --- |
+| Ibex `small` | 3 | 1 |
+| Ibex `opentitan` | 2 → 3 | 1 → 3 |
+| CV32E40S | 3 → 3 | 2 → 3 |
+| CV32E40S without PC hardening | 3 → 3 | 1 → 3 |
+| Hazard3 | 2 | 1 |
+
+| Cycles | Ibex `small` | The others |
+| --- | --- | --- |
+| Arithmetic | 1 | 1 |
+| Load | 2 | 1 |
+| Next instruction needs the loaded value | 0 | +1 |
+| Store | 2 | 1 |
+| Jump | 2 | 2 |
 
 One addition: where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on it also concerns a branch that falls through, because the core then fetches anew right behind it.
 
@@ -58,16 +67,16 @@ Hazard3 has an optional branch predictor with one entry. It makes the cost of a 
 
 ## How well they predict
 
-One count is one path in one setting. A core that remembers the past gives two, one for each call.
+How many counts each rule misses, of all that it predicts. The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. One count is one path in one setting. A core that remembers the past gives two, one for each call.
 
-| Programs | Simple rule, memory answers at once | Replay, 0 to 3 extra cycles per fetch |
+| Programs | Simple rule | Replay |
 | --- | --- | --- |
-| Corpus | 0 of 2,328 wrong | 0 of 11,640 wrong |
-| Corpus with value barriers | 0 of 1,968 wrong | 0 of 9,840 wrong |
-| Other ways to write `ct_add128` | 0 of 192 wrong | 0 of 960 wrong |
-| Single instructions | 4 of 272 wrong | 4 of 1,360 wrong |
-| Sweep | 0 of 2,176 wrong | 0 of 10,880 wrong |
-| Controls | 10 of 190 wrong | 13 of 936 wrong |
+| Corpus | 0 of 2,328 | 0 of 11,640 |
+| Corpus with value barriers | 0 of 1,968 | 0 of 9,840 |
+| Other ways to write `ct_add128` | 0 of 192 | 0 of 960 |
+| Single instructions | 4 of 272 | 4 of 1,360 |
+| Sweep | 0 of 2,176 | 0 of 10,880 |
+| Controls | 10 of 190 | 13 of 936 |
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
 

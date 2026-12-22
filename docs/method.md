@@ -1,5 +1,7 @@
 # How a cycle is counted
 
+This page describes the test bench, one run, the programs and what guards the numbers.
+
 ## The system
 
 A core sits in a test bench with one memory for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
@@ -8,15 +10,15 @@ A core sits in a test bench with one memory for instructions and one for data ([
 - The data memory always answers in the next cycle.
 - There are no interrupts, no debugger and no second master on the bus.
 
-| Name | Core and configuration | Timing mode |
-|---|---|---|
-| `ibex-small` | Ibex, entry `small` of its `ibex_configs.yaml` | none |
-| `ibex-opentitan` | Ibex, entry `opentitan`, instruction cache off | bit 1 of `cpuctrl` |
-| `ibex-opentitan-cache` | the same with the instruction cache on | bit 1 of `cpuctrl` |
-| `cv32e40s` | CV32E40S with PC hardening and integrity checks, as after reset | bit 0 of `cpuctrl` |
-| `cv32e40s-unhardened-pc` | the same without PC hardening | bit 0 of `cpuctrl` |
-| `hazard3-default` | Hazard3 with `config_default.vh` of its own test bench | none |
-| `hazard3-parameters` | Hazard3 with the defaults of its parameters: no fast multiplier, no branch predictor | none |
+The results name the cores and their configurations like this:
+
+- `ibex-small`: Ibex, entry `small` of its `ibex_configs.yaml`. It has no mode.
+- `ibex-opentitan`: Ibex, entry `opentitan`, with the instruction cache off. The mode is bit 1 of `cpuctrl`.
+- `ibex-opentitan-cache`: the same with the instruction cache on.
+- `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. The mode is bit 0 of `cpuctrl`.
+- `cv32e40s-unhardened-pc`: the same without PC hardening.
+- `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode.
+- `hazard3-parameters`: Hazard3 with the defaults of its parameters, that is without a fast multiplier and without a branch predictor.
 
 CV32E40S has its mode on after reset. Here every run sets the mode, reads the register back and fails if the core reports another value.
 
@@ -25,12 +27,12 @@ CV32E40S has its mode on after reset. Here every run sets the mode, reads the re
 Every input runs on a fresh model, from reset. A short program ([bench/runner.S](../bench/runner.S)) sets the mode, loads the arguments and calls the function twice, with freshly written buffers each time:
 
 ```
-    sw    x0, MARK(s0)      the clock starts when the memory accepts this store
+    sw    x0, MARK(s0)
     jalr  ra, 0(t1)
-    sw    x0, MARK(s0)      and stops when it accepts this one
+    sw    x0, MARK(s0)
 ```
 
-The clock is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted. The second call is the one that counts. On cores without a cache and without a branch predictor both calls have to take the same time, or the run fails.
+The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted. The second call is the one that counts. On cores without a cache and without a branch predictor both calls have to take the same time, or the run fails.
 
 The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when two secrets give different counts. The inputs of a function agree in everything that is public.
 

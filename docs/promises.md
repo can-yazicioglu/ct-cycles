@@ -1,15 +1,14 @@
 # What the cores promise about timing
 
-## In their own words
+This page compares what the manuals of the three cores say about timing with what the simulation shows.
 
-| Core | Promise | Where |
-|---|---|---|
-| Ibex with `SecureIbex` | With `data_ind_timing` set, execution times of all instructions are independent of input data. Branches execute the same way taken or not, and multiplication and division no longer finish early. | `doc/03_reference/security.rst` |
-| CV32E40S | With `dataindtiming` set, division, remainder and branches have a fixed latency. | `docs/user_manual/source/xsecure.rst` |
-| CV32E40S | Zkt, always. | `docs/user_manual/source/intro.rst` |
-| Hazard3 | Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`. | `doc/sections/introduction.adoc` |
+## The promises in short
 
-Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list.
+- **Ibex with `SecureIbex`** (`doc/03_reference/security.rst`): with `data_ind_timing` set, the execution time and the power consumption of an instruction shall not depend on input data. Branches behave the same way taken or not, and multiplication and division no longer finish early.
+- **CV32E40S** (`docs/user_manual/source/xsecure.rst`): with `dataindtiming` set, division, remainder and branches have a fixed latency. Zkt holds always (`intro.rst`).
+- **Hazard3** (`doc/sections/introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
+
+Only time is looked at here, not power. Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list.
 
 **What the manuals leave open, and say so**
 - Ibex: accesses to addresses that are not aligned, the instruction cache, fetching from a slow memory, and the optional branch predictor.
@@ -39,15 +38,15 @@ The branches in this test lead to the next instruction. Nothing is skipped, and 
 
 ## Controls
 
-Small programs whose answer follows from the rule. Each cell shows the cycles of the two paths, mode off and then mode on.
+Small programs whose answer follows from the rule. The table shows how many cycles longer the path takes on which the branch falls through. An arrow leads from the mode off to the mode on.
 
 | Control | Ibex `small` | Ibex `opentitan` | CV32E40S | CV32E40S without PC hardening |
 | --- | --- | --- | --- | --- |
-| branch to the next instruction | 8 and 10 | 7 and 8, then 9 and 9 | 8 and 9, then 9 and 9 | 7 and 9, then 9 and 9 |
-| two arms with the same work | 11 and 13 | 10 and 11, then 12 and 12 | 11 and 12, then 12 and 12 | 10 and 12, then 12 and 12 |
-| padded for one cycle more | 11 and 12 | 10 and 10, then 12 and 11 | 11 and 11, then 12 and 11 | 10 and 11, then 12 and 11 |
-| padded for two cycles more | 11 and 11 | 10 and 9, then 12 and 10 | 11 and 10, then 12 and 10 | 10 and 10, then 12 and 10 |
-| padded with a branch that is always taken | 11 and 11 | 9 and 9, then 12 and 10 | 11 and 10, then 12 and 10 | 10 and 10, then 12 and 10 |
+| branch to the next instruction | -2 | -1 → 0 | -1 → 0 | -2 → 0 |
+| two arms with the same work | -2 | -1 → 0 | -1 → 0 | -2 → 0 |
+| padded for one cycle more | -1 | 0 → +1 | 0 → +1 | -1 → +1 |
+| padded for two cycles more | 0 | +1 → +2 | +1 → +2 | 0 → +2 |
+| padded with a branch that is always taken | 0 | 0 → +2 | +1 → +2 | 0 → +2 |
 
 The first two rows show the mode at work: a branch with nothing to skip, and two arms that do the same work. The other three are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off this works on both configurations of Ibex. With the mode on the paths are two cycles apart.
 

@@ -189,6 +189,21 @@ def builds_and_functions_by_word():
     return {name: {"builds": len(builds), "functions": len(functions)} for name, (builds, functions) in out.items()}
 
 
+def exposed_codes_by_branches():
+    """The exposed codes by the number of branches on the secret that one run executes: how many codes
+    there are, and which differences they have with the mode on."""
+    out = {}
+    for cell in cells("corpus"):
+        if cell.start == 0 and len(cell.paths) > 1:
+            off, on = (difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))
+            if word(off, on) == "exposed":
+                (branches,) = {len(pairs.secret_branches(path)) for path in cell.paths}
+                entry = out.setdefault(str(branches), {"codes": 0, "differences": []})
+                entry["codes"] += 1
+                entry["differences"] = sorted({*entry["differences"], on})
+    return out
+
+
 def is_move(instruction):
     """mv is an addition of zero, c.mv one with the register that always holds zero."""
     return (instruction.name == "add" and instruction.rs1 == 0) or (
@@ -285,6 +300,7 @@ def summary(differences_table, repairs_table):
         "functions": len({p.function for p in plain}),
         "main result": words_of(differences_table, MAIN, 0, "any", start=0),
         "main result in builds and functions": builds_and_functions_by_word(),
+        "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "all cells by setting": {f"{t}, {w} wait states, call {c}": words_of(differences_table, t, w, c)
                                  for t, w, c in settings},
         "start 0 by setting": {f"{t}, {w} wait states, call {c}": words_of(differences_table, t, w, c, start=0)

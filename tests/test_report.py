@@ -36,6 +36,12 @@ class Summary(unittest.TestCase):
         self.assertEqual(main["differ off"], words["hidden"] + words["turned"] + words["larger"])
         self.assertEqual(main["differ on"], words["exposed"] + words["turned"] + words["larger"])
 
+    def test_the_exposed_codes_grouped_by_branches_end_at_the_differences_of_the_table(self):
+        ends = Counter(int(r["on"]) for r in self.differences if r["word"] == "exposed"
+                       and (r["target"], r["wait"], r["start"]) == ("ibex-opentitan", "0", "0"))
+        groups = self.summary["exposed codes by executed branches on the secret"].values()
+        self.assertEqual({on: group["codes"] for group in groups for on in group["differences"]}, dict(ends))
+
     def test_the_main_result_in_builds_matches_the_table_of_repairs(self):
         words = self.summary["main result in builds and functions"]
         plain = [r for r in rows("repairs.tsv") if r["variant"] == "plain" and r["start"] == "0"]

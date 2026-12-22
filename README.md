@@ -6,16 +6,16 @@
 
 Compilers sometimes turn constant-time C back into a branch on the secret. [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) found this in 82 of 340 RV32IMC builds of 17 small functions. Some RISC-V cores have a mode in which a branch costs the same whether it is taken or not. This repository runs the builds on the public source code of such cores and counts every cycle. The 82 with a branch are 31 different machine codes.
 
-**Answer.** On Ibex in its `opentitan` configuration, with the cache off and memory that answers at once, the mode exposes the branch in 14 of the 31 codes and hides it in 3. The 14 codes take the same time for both secrets until the mode is switched on.
+**Answer.** On Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions that begin on a word boundary, the mode exposes the branch in 14 of the 31 codes and hides it in 3. The 14 codes take the same time for both secrets until the mode is switched on.
 
 The mode does what its manual says: the branch itself costs the same either way. What shows is the instructions that the branch skips. With the mode off, the extra cost of a taken branch can happen to make up for them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">
-  <img src="docs/figure-light.svg" width="480" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines end at zero. The others differ in both states or in none.">
+  <img src="docs/figure-light.svg" width="480" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none.">
 </picture>
 
-Each line is one machine code. Its height is the extra time of the path on which the branch falls through, in cycles.
+Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through. Lines with the same value lie side by side. Codes with more than two paths are compared at two secrets ([docs/method.md](docs/method.md)).
 
 ## Why
 
@@ -27,7 +27,9 @@ taken          2 + 0 = 2  3 + 0 = 3
 falls through  1 + 1 = 2  3 + 1 = 4
 ```
 
-The two paths took the same time by coincidence, and the mode ends the coincidence. That a fixed cost per branch cannot hide which instructions run is no surprise. What matters in practice: in this setting a timing test with the mode off passes 17 of the 31 codes, and 14 of these fail once the mode is on. These 14 are 38 of the 82 builds and come from 4 functions.
+The two paths took the same time by coincidence, and the mode ends the coincidence. Of the 14 codes, 7 execute one such branch and end 1 cycle apart. The other 7 execute 4 of them and end 4 cycles apart.
+
+That a fixed cost per branch cannot hide which instructions run is no surprise. What matters in practice: in this setting a timing test with the mode off passes 17 of the 31 codes, and 14 of these fail once the mode is on. These 14 are 38 of the 82 builds and come from 4 functions.
 
 A rule that knows only the executed instructions and a short list of costs predicts every count of the corpus at this memory speed, as long as there is no cache and no branch predictor. [docs/rule.md](docs/rule.md) has the costs, the limits of the rule and its version for slower memory.
 
@@ -35,26 +37,28 @@ A rule that knows only the executed instructions and a short list of costs predi
 
 In how many of the 31 codes the time depends on the secret, with the mode off and on:
 
-| Setting | Off → on | Exposed | Hidden |
-| --- | --- | --- | --- |
-| Ibex, as above | 14 → 25 | 14 | 3 |
-| Ibex, 1 extra cycle per fetch | 26 → 26 | 2 | 2 |
-| Ibex, 3 extra cycles | 23 → 26 | 5 | 2 |
-| Ibex, 1 extra cycle, warm cache | 14 → 25 | 14 | 3 |
-| CV32E40S as after reset | 14 → 25 | 14 | 3 |
-| CV32E40S without PC hardening | 26 → 25 | 2 | 3 |
+| Setting | Time differs, off → on | Exposed / hidden |
+| --- | --- | --- |
+| Ibex, as above | 14 → 25 | 14 / 3 |
+| 1 extra cycle per fetch | 26 → 26 | 2 / 2 |
+| 3 extra cycles | 23 → 26 | 5 / 2 |
+| 1 extra cycle, warm cache | 14 → 25 | 14 / 3 |
+| CV32E40S as after reset | 14 → 25 | 14 / 3 |
+| CV32E40S without PC hardening | 26 → 25 | 2 / 3 |
 
 The mode never clears the table. It does help where its manual says so: a division by a secret takes 7 to 42 cycles with the mode off and 42 with it on. More settings, start addresses and cores without a mode are in [docs/settings.md](docs/settings.md), the promises of each core in [docs/promises.md](docs/promises.md).
 
 ## What removes the difference
 
-| What is done | Builds that still branch | Time differs, off → on | Cycles, median |
-| --- | --- | --- | --- |
-| as compiled | 82 of 82 | 41 → 59 |  |
-| value barrier in the source | 20 of 82 | 20 → 0 | +2 |
-| sum in 32-bit halves | 0 of 20 | 0 → 0 | -4 |
+The 82 builds with a branch on the secret, in the setting of the figure:
 
-A value barrier works where it hides the mask from the compiler. It does not work in the 20 builds of `ct_add128`, where the compiler itself builds the branch when it splits a 64-bit comparison. Barrier and mode together hide this branch at one start address and not at another. Written as a sum in 32-bit halves, the function needs no comparison. [docs/repairs.md](docs/repairs.md) has the details.
+| Repair | Builds that branch | Time differs, off → on |
+| --- | --- | --- |
+| none | 82 of 82 | 41 → 59 |
+| value barrier in the source | 20 of 82 | 20 → 0 |
+| `ct_add128` in 32-bit halves | 0 of 20 | 0 → 0 |
+
+A value barrier works where it hides the mask from the compiler, and costs 2 cycles in the median. It does not work in the 20 builds of `ct_add128`, where the compiler itself builds the branch when it splits a 64-bit comparison. Barrier and mode together hide this branch at one start address and not at another. Written as a sum in 32-bit halves, the function needs no comparison and is 4 cycles faster. [docs/repairs.md](docs/repairs.md) has the details.
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which the product runs.
 
