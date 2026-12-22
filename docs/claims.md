@@ -47,7 +47,7 @@ Every claim is in the file named above it, word for word, with its numbers fille
 | A difference in cycles is not an attack, and nothing was attacked. | docs/method.md, What this does not show |
 | In 22 of the 31 codes the secret also chooses data addresses. Here all addresses are equally fast, so this does not show. | results/summary.json, docs/method.md, Paths and secrets |
 | It covers 17 functions, four versions of clang, five levels and total cycles. It makes no statement about current libraries. | docs/method.md, The programs |
-| Deutschmann and others proved that the mode of Ibex makes a branch independent of its operands, and noted that it then allows balanced branches. The manual of CV32E40S lists every cost that the rule needs for that core. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. Architectural Mimicry balances code on RISC-V. | docs/sources.md, Related work |
+| Deutschmann and others proved for the two-stage pipeline of Ibex that the mode makes a branch independent of its operands, and noted that it then allows balanced branches. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. | docs/sources.md, Related work |
 | The cores and the compilers are fetched, not copied, and keep their own licences (THIRD_PARTY.md). | THIRD_PARTY.md |
 | The table "branch_plus_move" | ctcycles/rule.py, results/cost/ |
 | The table "readme_settings" | results/corpus/ |

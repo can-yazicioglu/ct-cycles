@@ -410,10 +410,9 @@ CLAIMS = [Claim(*c) for c in (
      "addresses are equally fast, so this does not show.", f"{NUMBERS}, docs/method.md, Paths and secrets"),
     ("README.md", f"It covers {S['functions']} functions, four versions of clang, five levels and total cycles. It makes no "
      "statement about current libraries.", "docs/method.md, The programs"),
-    ("README.md", "Deutschmann and others proved that the mode of Ibex makes a branch independent of its operands, and noted "
-     "that it then allows balanced branches. The manual of CV32E40S lists every cost that the rule needs for that core. "
-     "Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost "
-     "for a taken branch. Architectural Mimicry balances code on RISC-V.", "docs/sources.md, Related work"),
+    ("README.md", "Deutschmann and others proved for the two-stage pipeline of Ibex that the mode makes a branch independent "
+     "of its operands, and noted that it then allows balanced branches. Dewald and others and Pouyanrad and others have the "
+     "balance condition for processors with and without an extra cost for a taken branch.", "docs/sources.md, Related work"),
     ("README.md", "The cores and the compilers are fetched, not copied, and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
 
@@ -560,8 +559,8 @@ NAMES = re.compile(r"""
 NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w-])")
 
 # Sentences of the README that only point to a place.
-POINTERS = ("docs/settings.md has more settings.", "docs/sources.md names them all.", "MIT, see LICENSE.",
-            "To cite this repository, use CITATION.cff.")
+POINTERS = ("docs/settings.md has more settings.", "docs/sources.md names more.", "MIT (LICENSE).",
+            "To cite this repository: CITATION.cff.")
 
 
 def flat(text):

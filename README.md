@@ -92,12 +92,12 @@ The demo takes one to two minutes. `make check` runs the tests and compares the 
 
 ## Related work
 
-Deutschmann and others proved that the mode of Ibex makes a branch independent of its operands, and noted that it then allows balanced branches. The manual of CV32E40S lists every cost that the rule needs for that core. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. Architectural Mimicry balances code on RISC-V. [docs/sources.md](docs/sources.md) names them all.
+Deutschmann and others proved for the two-stage pipeline of Ibex that the mode makes a branch independent of its operands, and noted that it then allows balanced branches. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. [docs/sources.md](docs/sources.md) names more.
 
 ## Layout
 
-`bench/`, `rtl/` test bench and wrappers · `ctcycles/` model, rule, evaluation · `programs/`, `repairs/` machine code and sources · `crosscheck/` second way · `formal/` proof · `results/` all tables · [docs/method.md](docs/method.md) how a cycle is counted
+`bench/`, `rtl/` test bench and wrappers · `ctcycles/` model, rule, evaluation · `programs/`, `repairs/` machine code and sources · `crosscheck/` second way · `formal/` proof · `results/` all tables
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The cores and the compilers are fetched, not copied, and keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). To cite this repository, use [CITATION.cff](CITATION.cff).
+MIT ([LICENSE](LICENSE)). The cores and the compilers are fetched, not copied, and keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). To cite this repository: [CITATION.cff](CITATION.cff).
