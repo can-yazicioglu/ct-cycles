@@ -1,3 +1,0 @@
-# For formal/prove.py only. Everything else needs nothing but Python.
-yowasp-yosys==0.72.0.0.post1310
-z3-solver==5.5.0.0

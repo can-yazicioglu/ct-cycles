@@ -10,7 +10,7 @@ operands and for every sequence of operations (see pair.sv):
 The solver reads the source file of the pinned commit. This script only adds output ports to a copy
 of it, so that pair.sv can speak about the state. Writes results/formal.json.
 
-Usage: python3 formal/prove.py [--check]      (needs the packages in requirements-formal.txt)
+Usage: python3 formal/prove.py [--check]      (needs the packages in requirements.txt)
 """
 import json
 import re
