@@ -15,7 +15,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 - Ibex: accesses to addresses that are not aligned, the instruction cache, fetching from a slow memory, and the optional branch predictor.
 - CV32E40S: accesses to addresses that are not aligned, stores to bufferable memory with wait states, and one more cycle for a branch or jump to a wide instruction that is not aligned.
 
-Neither manual says anything about the instructions that a branch skips. For Ibex the extra cycle behind a branch is only described for the branch predictor.
+Neither manual says anything about the instructions that a branch skips. The manual of Ibex says that an instruction across two words takes two fetches (`instruction_fetch.rst`). It names the cycle that this costs behind a branch for the optional branch predictor only.
 
 ## What was measured
 

@@ -44,8 +44,8 @@ One addition: where a core fetches anew, it loses one more cycle if the next ins
 So switching the mode on changes the difference between two paths in one way only. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch, and one more cycle if the instruction behind it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
 
 **Where the costs are documented**
-- Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. That every branch takes two cycles in the decode stage with the mode on stands in `rtl/ibex_id_stage.sv`. The cycle for a wide instruction that is not aligned stands in `doc/03_reference/instruction_fetch.rst`, for the optional branch predictor only.
-- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on. The table gives a jump three cycles with PC hardening. The programs measured here take two: PC hardening keeps a jump in the decode stage for a second cycle (`rtl/cv32e40s_id_stage.sv`), and in that cycle the core fetches the target anyway.
+- Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. That every branch takes two cycles in the decode stage with the mode on stands in `rtl/ibex_id_stage.sv`. That an instruction across two words takes two fetches stands in `doc/03_reference/instruction_fetch.rst`. The page names the cycle that this costs behind a branch for the optional branch predictor only.
+- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
 - Hazard3, `doc/sections/instruction_timings.adoc`: all of them. Without its fast multiplier a `mul` takes 34 cycles, which was read off a small program.
 
 [ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.
@@ -62,11 +62,11 @@ One count is one path in one setting. A core that remembers the past gives two, 
 
 | Programs | Simple rule, memory answers at once | Replay, 0 to 3 extra cycles per fetch |
 | --- | --- | --- |
-| Corpus | 0 of 2328 wrong | 0 of 11640 wrong |
-| Corpus with value barriers | 0 of 1968 wrong | 0 of 9840 wrong |
+| Corpus | 0 of 2,328 wrong | 0 of 11,640 wrong |
+| Corpus with value barriers | 0 of 1,968 wrong | 0 of 9,840 wrong |
 | Other ways to write `ct_add128` | 0 of 192 wrong | 0 of 960 wrong |
-| Single instructions | 4 of 272 wrong | 4 of 1360 wrong |
-| Sweep | 0 of 2176 wrong | 0 of 10880 wrong |
+| Single instructions | 4 of 272 wrong | 4 of 1,360 wrong |
+| Sweep | 0 of 2,176 wrong | 0 of 10,880 wrong |
 | Controls | 10 of 190 wrong | 13 of 936 wrong |
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
