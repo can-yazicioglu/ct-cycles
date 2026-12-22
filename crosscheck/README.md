@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, with memory that answers at once. It shares no code with the rest of the repository, only the programs, the inputs and the definition of a count.
+This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares no code with the rest of the repository, only the programs, the inputs and the definition of a count.
 
 | | First way | Second way |
 |---|---|---|
@@ -14,7 +14,7 @@ This folder measures and evaluates the corpus again, with memory that answers at
 
 ## Use
 
-Ubuntu 24.04 with the packages `clang` and `llvm`, and the Python packages of [requirements.txt](../requirements.txt):
+Ubuntu 24.04 with the packages `clang`, `llvm` and `python3-venv`, and the Python packages of [requirements.txt](../requirements.txt):
 
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -25,7 +25,7 @@ This builds both simulators, measures every program and compares the tables in [
 
 ## Tables
 
-`counts.tsv` and `counts_barrier.tsv` have one line for each program, start and input, and one column for each core and mode. `start` is the entry address of the function modulo 4.
+`counts.tsv` holds the corpus, `counts_barrier.tsv` its variants with a value barrier, `counts_arms.tsv` the programs with two equal arms and `counts_random.tsv` the random ones. They have one line for each program, start and input, and one column for each core and mode. `start` is the entry address of the function modulo 4.
 
 `verdicts.tsv` has one line for each core and program that executes different instructions for different secrets. `off` and `on` are the differences in cycles between two paths, `word` says what the mode does to them: `none` (zero in both), `exposed` (zero only with the mode off), `hidden` (zero only with the mode on), `turned` (the sign changes), `larger`, `smaller` or `same`.
 

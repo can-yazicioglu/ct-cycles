@@ -3,7 +3,7 @@ import json
 import unittest
 from collections import Counter
 
-from ctcycles import cores, measure, report
+from ctcycles import assembly, cores, measure, report
 
 
 def rows(name):
@@ -29,12 +29,12 @@ class Summary(unittest.TestCase):
     def test_the_main_result_counted_from_the_table(self):
         chosen = [r for r in self.differences
                   if r["target"] == "ibex-opentitan" and r["wait"] == "0" and r["start"] == "0"]
-        words = Counter(r["word"] for r in chosen)
-        main = self.summary["main result"]
-        self.assertEqual({k: v for k, v in main.items() if k in words}, dict(words))
-        self.assertEqual(main["codes"], len({r["program"] for r in chosen}))
-        self.assertEqual(main["differ off"], words["hidden"] + words["turned"] + words["larger"])
-        self.assertEqual(main["differ on"], words["exposed"] + words["turned"] + words["larger"])
+        words, both = Counter(r["word"] for r in chosen), 0
+        for word in ("turned", "larger", "smaller", "same"):
+            both += words.pop(word, 0)
+        self.assertEqual(self.summary["main result"], {
+            "codes": len({r["program"] for r in chosen}), "both": both, **words,
+            "differ off": words["hidden"] + both, "differ on": words["exposed"] + both})
 
     def test_the_exposed_codes_grouped_by_branches_end_at_the_differences_of_the_table(self):
         ends = Counter(int(r["on"]) for r in self.differences if r["word"] == "exposed"
@@ -62,6 +62,16 @@ class Summary(unittest.TestCase):
             if r["wait"] == "0" and r["call"] == "any" and (r["target"], r["mode"]) in by_setting:
                 self.assertEqual(int(r["path and cycles"]), by_setting[r["target"], r["mode"]])
 
+    def test_the_time_depends_on_the_secret_if_any_two_secrets_differ(self):
+        """The two compared paths are not enough once there is a cache. Counted here from the table of
+        verdicts, in every setting that has a mode."""
+        for r in rows("verdicts.tsv"):
+            if r["target"] in report.WITH_MODE:
+                call = -1 if r["call"] == "any" else int(r["call"]) - 1
+                found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]), call)
+                            for cell in report.cells("corpus"))
+                self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"], r["call"]))
+
     def test_without_a_branch_on_a_secret_no_count_depends_on_it(self):
         self.assertEqual({r["only cycles"] for r in rows("verdicts.tsv")}, {"0"})
 
@@ -72,6 +82,38 @@ class Summary(unittest.TestCase):
                     if r["target"] == target and r["wait"] == "0"}
         self.assertEqual(of("ibex-opentitan"), of("cv32e40s"))
         self.assertNotEqual(of("ibex-opentitan"), of("cv32e40s-unhardened-pc"))
+
+
+class Instructions(unittest.TestCase):
+    def test_every_instruction_of_zkt_has_one_count(self):
+        """Except mulh and mulhsu on Hazard3 without its fast multiplier, as its manual says."""
+        summary = json.loads((measure.RESULTS / "summary.json").read_text())
+        tried = {cell.program.name.removeprefix("operand.") for cell in report.cells("operand")}
+        self.assertLessEqual(set(assembly.ZKT), tried)
+        for target, found in summary["instructions with more than one count"].items():
+            expected = {"mulh", "mulhsu"} if target.startswith("hazard3-parameters") else set()
+            self.assertEqual(set(found) & set(assembly.ZKT), expected, target)
+
+
+class EqualArms(unittest.TestCase):
+    """Two arms with the same instructions, read straight from the tables. No cache."""
+
+    def test_the_mode_hides_the_branch_if_the_arms_begin_at_the_same_alignment(self):
+        for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
+            table = {(r["program"], r["path"]): r for r in rows(f"arms/{target}.tsv")}
+            unequal = 0
+            for (program, path), row in table.items():
+                if path == "1":
+                    continue
+                other = table[program, "1"]
+                first, second = (int(at) % 4 for at in program.split(".")[2:])
+                for wait in measure.WAITS:
+                    if first == second:
+                        self.assertEqual(row[f"on.{wait}"], other[f"on.{wait}"], (target, program, wait))
+                        self.assertNotEqual(row[f"off.{wait}"], other[f"off.{wait}"], (target, program, wait))
+                    else:
+                        unequal += row[f"on.{wait}"] != other[f"on.{wait}"]
+            self.assertGreater(unequal, 0, target)
 
 
 class SameDifferences(unittest.TestCase):

@@ -1,5 +1,6 @@
 """Programs of a few lines of assembly: the costs of single instructions, the sweep of the rule, the
 controls and the operand tests. tools/make_assembly.py turns the text into machine code."""
+import itertools
 import random
 
 from . import layout, programs
@@ -75,6 +76,85 @@ def sweep_programs():
     return out
 
 
+# ---------------------------------------------------------------- two equal arms
+
+# What an arm is made of, by letter. A capital letter is a wide instruction.
+PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": compressed("c.lw a3, 0(a1)"),
+         "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a4")}
+SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
+          "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu")
+
+
+def arm_programs():
+    """A branch on the secret between two arms that hold the same instructions, each with a jump at
+    its end. The name says where the arm that falls through and the other arm begin, modulo 8. The
+    padding stands in front of the branch and behind the jumps, so it adds nothing to one path only."""
+    def padding(at, wanted):
+        return [compressed("c.nop")] * ((wanted - at) % 8 // 2)
+
+    jump, end = compressed("c.j 1f"), ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
+    out = {}
+    for shape in SHAPES:
+        arm = [*(PARTS[letter] for letter in shape), jump]
+        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2
+        for first in range(0, 8, 2):
+            for second in range(0, 8, 2):
+                body = [*padding(2, first), compressed("c.beqz a0, 2f"), *arm, *padding(first + size, second),
+                        "2:", *arm, *padding(second + size, 0), *end]
+                out[f"arms.{shape}.{first}.{second}"] = "arms", body
+    return out
+
+
+# ---------------------------------------------------------------- random programs
+
+RANDOM_PROGRAMS = 50
+
+
+def random_programs():
+    """Programs that nobody chose. Blocks of additions, loads, stores and multiplications, with a
+    branch, a jump, a call or nothing behind each. All of them lead forward, so every program ends."""
+    r = random.Random(SEED)
+    registers = ("a2", "a3", "a4", "a5", "t1", "t2")
+
+    def either(line):
+        return (compressed if r.random() < 0.6 else full)(line)
+
+    def plain():
+        to, by, memory = r.choice(registers), r.choice(registers), f"{4 * r.randrange(4)}({r.choice(('a1', 'sp'))})"
+        return either(r.choice((
+            f"addi {to}, {by}, {r.randrange(-30, 30)}", f"add {to}, {to}, {by}", f"mv {to}, {by}",
+            f"xor {to}, {by}, {to}", f"sltu {to}, {by}, {to}", f"mul {to}, {by}, {to}", f"lw {to}, {memory}",
+            f"lw {to}, {memory}", f"lbu {to}, {memory}", f"sw {by}, {memory}", f"sh {by}, {memory}")))
+
+    def body(name):
+        blocks, leaves = r.randrange(5, 12), 0
+        out = [full("addi sp, sp, -32"), full("sw ra, 28(sp)"),
+               *(full(f"sw {register}, {4 * n}(sp)") for n, register in enumerate(("a0", "a1", "a2", "a3"))),
+               *(full(f"li {register}, {n}") for n, register in enumerate(registers))]
+        for block in range(blocks):
+            out += [f"{name}_{block}:", *(plain() for _ in range(r.randrange(4)))]
+            forward = f"{name}_{r.randrange(block + 1, min(block + 3, blocks) + 1)}"
+            end = r.random()
+            if end < 0.3:
+                out += [either(f"andi a5, a0, {r.choice((1, 2))}"),
+                        either(f"{r.choice(('beqz', 'bnez'))} a5, {forward}")]
+            elif end < 0.6:
+                compare, register = r.choice(("beq", "bne", "blt", "bgeu")), r.choice(registers)
+                out += [either(f"{compare} {register}, {r.choice(('x0', 'a0', 'a4'))}, {forward}")]
+            elif end < 0.75:
+                out += [either(f"j {forward}")]
+            elif end < 0.9:
+                out += [either(f"jal ra, {name}_leaf_{leaves}")]
+                leaves += 1
+        out += [f"{name}_{blocks}:", either("lw ra, 28(sp)"), *(plain() for _ in range(r.randrange(2))),
+                either("addi sp, sp, 32"), either("ret")]
+        for leaf in range(leaves):
+            out += [f"{name}_leaf_{leaf}:", *(plain() for _ in range(r.randrange(3))), either("ret")]
+        return out
+
+    return {f"random.{n}": ("random", body(f".L{n}")) for n in range(RANDOM_PROGRAMS)}
+
+
 # ---------------------------------------------------------------- controls
 
 def control_programs():
@@ -143,8 +223,10 @@ def operand_programs():
     return {name: ("operands", body) for name, body in out.items()}
 
 
-GROUPS = {"cost": cost_programs, "sweep": sweep_programs, "control": control_programs,
-          "operand": operand_programs}
+GROUPS = {"cost": cost_programs, "sweep": sweep_programs, "arms": arm_programs, "random": random_programs,
+          "control": control_programs, "operand": operand_programs}
+# The names of the equal arms already say where they begin, so one start address is enough.
+STARTS_OF = {group: (0,) if group == "arms" else programs.STARTS for group in GROUPS}
 
 
 def source(body):
@@ -181,6 +263,8 @@ def functions():
     return {f.name: f for f in (
         make("buffer", (), [(0, layout.BUFFER_BASE, 5, 7)], buffer),
         make("decision", (0,), [(0, 11, 5, 7), (1, 11, 5, 7)]),
+        make("arms", (0,), [(0, layout.BUFFER_BASE, 5, 7), (1, layout.BUFFER_BASE, 5, 7)], buffer),
+        make("random", (0,), [(secret, layout.BUFFER_BASE, 5, 7) for secret in range(4)], buffer),
         make("operands", (0, 1), operand_pairs()),
         make("offset", (0,), [(n, layout.BUFFER_BASE, 5, 7) for n in range(4)], buffer),
     )}

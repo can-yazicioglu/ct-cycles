@@ -44,6 +44,18 @@ def counts(group, target, cell, mode, wait, call):
     return [v[0][call] for v in values]
 
 
+def differs(group, target, cell, mode, wait, call=-1):
+    """Whether any two secrets give different counts."""
+    return len(set(counts(group, target, cell, mode, wait, call))) > 1
+
+
+def branching(start):
+    """The codes of the corpus that branch on a secret, at one start address, or at 0 where a code
+    cannot begin there."""
+    by_start = {(cell.program.name, cell.start): cell for cell in cells("corpus") if len(cell.paths) > 1}
+    return [by_start.get((name, start), cell) for (name, at), cell in by_start.items() if at == 0]
+
+
 # ---------------------------------------------------------------- one word for a pair of differences
 
 def word(off, on):
@@ -141,8 +153,8 @@ def repair_numbers(rows, start):
 # ---------------------------------------------------------------- single instructions
 
 def instructions():
-    """For every target and mode: the instructions with more than one count, as {name: [least, most]}.
-    The second call at start 0, so that a cache is warm."""
+    """For every target and mode: the instructions with more than one count, as {name: [least, most, how
+    many different ones]}. The second call at start 0, so that a cache is warm."""
     out = {}
     for target, settings in cores.TARGETS.items():
         for mode in settings.modes:
@@ -154,7 +166,7 @@ def instructions():
                 cycles = {value[-1] for path in cell.paths
                           for value in table[cell.program.name, 0, path.number][mode, 0]}
                 if len(cycles) > 1:
-                    varying[cell.program.name.removeprefix("operand.")] = [min(cycles), max(cycles)]
+                    varying[cell.program.name.removeprefix("operand.")] = [min(cycles), max(cycles), len(cycles)]
             out[f"{target} {mode}"] = varying
     return out
 
@@ -178,14 +190,21 @@ def skipped_by_secret_branches(cell):
     return out
 
 
+def main_words():
+    """The codes that branch on a secret, each with what the mode does to it in the main setting and
+    with its difference when the mode is on."""
+    for cell in branching(0):
+        off, on = (difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))
+        yield cell, word(off, on), on
+
+
 def builds_and_functions_by_word():
     """The main result counted in builds and in functions instead of machine codes."""
     out = {}
-    for cell in cells("corpus"):
-        if cell.start == 0 and len(cell.paths) > 1:
-            entry = out.setdefault(word(*(difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))), ([], set()))
-            entry[0].extend(cell.program.builds)
-            entry[1].add(cell.program.function)
+    for cell, name, _ in main_words():
+        builds, functions = out.setdefault(name, ([], set()))
+        builds.extend(cell.program.builds)
+        functions.add(cell.program.function)
     return {name: {"builds": len(builds), "functions": len(functions)} for name, (builds, functions) in out.items()}
 
 
@@ -193,15 +212,19 @@ def exposed_codes_by_branches():
     """The exposed codes by the number of branches on the secret that one run executes: how many codes
     there are, and which differences they have with the mode on."""
     out = {}
-    for cell in cells("corpus"):
-        if cell.start == 0 and len(cell.paths) > 1:
-            off, on = (difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))
-            if word(off, on) == "exposed":
-                (branches,) = {len(pairs.secret_branches(path)) for path in cell.paths}
-                entry = out.setdefault(str(branches), {"codes": 0, "differences": []})
-                entry["codes"] += 1
-                entry["differences"] = sorted({*entry["differences"], on})
+    for cell, name, on in main_words():
+        if name == "exposed":
+            (branches,) = {len(pairs.secret_branches(path)) for path in cell.paths}
+            entry = out.setdefault(str(branches), {"codes": 0, "differences": []})
+            entry["codes"] += 1
+            entry["differences"] = sorted({*entry["differences"], on})
     return out
+
+
+def hidden_codes_with_slower_memory():
+    """How many of the hidden codes still take the same time with the mode on, by extra cycles per fetch."""
+    hidden = [cell for cell, name, _ in main_words() if name == "hidden"]
+    return {str(wait): sum(not differs("corpus", MAIN, cell, "on", wait) for cell in hidden) for wait in measure.WAITS}
 
 
 def is_move(instruction):
@@ -214,16 +237,21 @@ def codes_that_skip_one_instruction():
     """For each word of the main result: all codes, those in which every branch on the secret jumps
     over exactly one instruction, and those in which this instruction is a move."""
     out = {}
-    for cell in cells("corpus"):
-        if cell.start == 0 and len(cell.paths) > 1:
-            entry = out.setdefault(word(*(difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))),
-                                   {"codes": 0, "one instruction": 0, "one move": 0})
-            skipped = skipped_by_secret_branches(cell).values()
-            single = all(s is not None and len(s) == 1 for s in skipped)
-            entry["codes"] += 1
-            entry["one instruction"] += single
-            entry["one move"] += single and all(is_move(s[0]) for s in skipped)
+    for cell, name, _ in main_words():
+        entry = out.setdefault(name, {"codes": 0, "one instruction": 0, "one move": 0})
+        skipped = skipped_by_secret_branches(cell).values()
+        single = all(s is not None and len(s) == 1 for s in skipped)
+        entry["codes"] += 1
+        entry["one instruction"] += single
+        entry["one move"] += single and all(is_move(s[0]) for s in skipped)
     return out
+
+
+def codes_that_choose_addresses():
+    """The branching codes in which the sequence of data addresses depends on the secret, too."""
+    chosen = [cell for cell in branching(0)
+              if len({tuple(s.data for s in path.steps if s.data is not None) for path in cell.paths}) > 1]
+    return {"codes": len(chosen), "builds": sum(len(cell.program.builds) for cell in chosen)}
 
 
 def differences_of_partial_fetches():
@@ -241,12 +269,14 @@ def differences_of_partial_fetches():
 
 # ---------------------------------------------------------------- the summary
 
-def words_of(rows, target, wait, call, start=None):
-    """How many cells get which word in one setting."""
-    chosen = [r for r in rows[1:] if r[0] == target and r[1] == wait and r[2] == call and start in (None, r[4])]
-    return {"codes" if start is not None else "cells": len(chosen),
-            "differ off": sum(r[5] != 0 for r in chosen), "differ on": sum(r[6] != 0 for r in chosen),
-            **Counter(r[7] for r in chosen)}
+def codes_that_differ(chosen, target, wait, call):
+    """In how many of the chosen codes the time depends on the secret, with the mode off and on, and
+    in how many the mode exposes or hides that."""
+    found = Counter(tuple(differs("corpus", target, cell, mode, wait, call) for mode in ("off", "on"))
+                    for cell in chosen)
+    return {"codes": len(chosen), "differ off": found[True, False] + found[True, True],
+            "differ on": found[False, True] + found[True, True], "exposed": found[False, True],
+            "hidden": found[True, False], "both": found[True, True], "none": found[False, False]}
 
 
 def prediction_numbers():
@@ -262,13 +292,18 @@ def prediction_numbers():
     return out
 
 
-def start_numbers(rows, target, wait):
-    """For the codes that can begin at 0 and at 2 modulo 4: how much the start address matters."""
-    by_start = {(r[3], r[4]): r for r in rows[1:] if r[0] == target and r[1] == wait}
-    both = [(by_start[program, 0], r) for (program, start), r in by_start.items() if start == 2]
-    return {"codes": len(both),
-            "other differences": sum(a[5:7] != b[5:7] for a, b in both),
-            "mode on, differ at one start only": sum((a[6] != 0) != (b[6] != 0) for a, b in both)}
+def start_numbers(target, wait):
+    """How much the start address matters to the codes that can begin at 0 and at 2 modulo 4."""
+    movable = {cell.program.name: cell for cell in cells("corpus") if cell.start == 2 and len(cell.paths) > 1}
+    both = [(cell, movable[cell.program.name]) for cell in branching(0) if cell.program.name in movable]
+
+    def off_and_on(cell):
+        return [difference("corpus", target, cell, mode, wait) for mode in ("off", "on")]
+
+    return {"codes": len(both), "other differences": sum(off_and_on(a) != off_and_on(b) for a, b in both),
+            "mode on, differ at one start only": sum(
+                differs("corpus", target, a, "on", wait) != differs("corpus", target, b, "on", wait) for a, b in both),
+            "all codes, these at 2": codes_that_differ(branching(2), target, wait, -1)}
 
 
 def warm_cache_numbers(rows):
@@ -280,34 +315,61 @@ def warm_cache_numbers(rows):
             for wait in measure.WAITS}
 
 
+def barrier_with_slower_memory():
+    """The builds of ct_add128 with an empty barrier: in how many the time depends on the secret, with
+    the mode off and on, by extra cycles per fetch."""
+    chosen = [(cell, sum(build.variant == "asm_barrier" for build in cell.program.builds))
+              for cell in cells("barrier") if cell.program.function == "ct_add128" and cell.start == 0]
+    return {str(wait): [sum(builds for cell, builds in chosen if differs("barrier", MAIN, cell, mode, wait))
+                        for mode in ("off", "on")] for wait in measure.WAITS}
+
+
+def equal_arms():
+    """Two arms with the same instructions: in how many pairs both paths take the same time, by
+    whether the arms begin at the same address modulo 4. All memory speeds together."""
+    out = {}
+    for target in WITH_MODE:
+        for call in calls_of(target):
+            entry = out.setdefault(f"{target}, call {'any' if call < 0 else call + 1}", {})
+            for cell in cells("arms"):
+                first, second = map(int, cell.program.name.split(".")[2:])
+                found = entry.setdefault("same alignment" if (first - second) % 4 == 0 else "another alignment",
+                                         {"pairs": 0, "off": 0, "on": 0})
+                for wait in measure.WAITS:
+                    found["pairs"] += 1
+                    for mode in ("off", "on"):
+                        found[mode] += not differs("arms", target, cell, mode, wait, call)
+    return out
+
+
 def summary(differences_table, repairs_table):
     plain = [cell.program for cell in cells("corpus") if cell.start == 0]
-    branching = [cell.program for cell in cells("corpus") if cell.start == 0 and len(cell.paths) > 1]
+    branches = [cell.program for cell in branching(0)]
     first = {code for cell in cells("corpus") for code in cell.program.code.values()}
     unseen = [cell for cell in cells("barrier") if cell.program.code[cell.start] not in first]
-    settings = [(target, wait, "any" if call < 0 else call + 1)
-                for target in WITH_MODE for wait in measure.WAITS for call in calls_of(target)]
+    settings = [(target, wait, call) for target in WITH_MODE for wait in measure.WAITS for call in calls_of(target)]
     return {
         "builds": sum(len(p.builds) for p in plain),
         "machine codes": len(plain),
         "cells": len(cells("corpus")),
         "paths": sum(len(cell.paths) for cell in cells("corpus")),
-        "builds that branch on a secret": sum(len(p.builds) for p in branching),
-        "object files that branch on a secret": len({o for p in branching for o in p.objects}),
-        "machine codes that branch on a secret": len(branching),
+        "builds that branch on a secret": sum(len(p.builds) for p in branches),
+        "object files that branch on a secret": len({o for p in branches for o in p.objects}),
+        "machine codes that branch on a secret": len(branches),
         "cells that branch on a secret": sum(len(cell.paths) > 1 for cell in cells("corpus")),
-        "functions that branch on a secret": len({p.function for p in branching}),
+        "functions that branch on a secret": len({p.function for p in branches}),
         "functions": len({p.function for p in plain}),
-        "main result": words_of(differences_table, MAIN, 0, "any", start=0),
+        "main result": codes_that_differ(branching(0), MAIN, 0, -1),
         "main result in builds and functions": builds_and_functions_by_word(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
-        "all cells by setting": {f"{t}, {w} wait states, call {c}": words_of(differences_table, t, w, c)
-                                 for t, w, c in settings},
-        "start 0 by setting": {f"{t}, {w} wait states, call {c}": words_of(differences_table, t, w, c, start=0)
-                               for t, w, c in settings},
+        "hidden codes that stay hidden, by extra cycles per fetch": hidden_codes_with_slower_memory(),
+        "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
+        "start 0 by setting": {f"{target}, {wait} wait states, call {'any' if call < 0 else call + 1}":
+                               codes_that_differ(branching(0), target, wait, call) for target, wait, call in settings},
         "cells with the differences of the main setting, warm cache": warm_cache_numbers(differences_table),
-        "start address": {f"{target}, {wait} wait states": start_numbers(differences_table, target, wait)
+        "start address": {f"{target}, {wait} wait states": start_numbers(target, wait)
                           for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
+        "equal arms": equal_arms(),
         "codes whose branches skip": codes_that_skip_one_instruction(),
         "differences that are no whole number of fetches": differences_of_partial_fetches(),
         "barrier programs": len({cell.program.name for cell in cells("barrier")}),
@@ -316,6 +378,7 @@ def summary(differences_table, repairs_table):
         "predictions": prediction_numbers(),
         "repairs, start 0": repair_numbers(repairs_table, 0),
         "repairs, start 2": repair_numbers(repairs_table, 2),
+        "ct_add128 with a barrier, by extra cycles per fetch": barrier_with_slower_memory(),
         "operand pairs": len(assembly.operand_pairs()),
         "instructions tried": len({cell.program.name for cell in cells("operand")}),
         "instructions with more than one count": instructions(),

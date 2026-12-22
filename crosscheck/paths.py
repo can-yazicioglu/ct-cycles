@@ -30,6 +30,7 @@ def trace_inputs(cell):
             right = right and trace.result == item.result
         if not right:
             raise RuntimeError(f"{cell.program}, start {cell.start}, {item.name}: wrong output")
+        trace.buffers = tuple((address, machine.read(address, len(data))) for address, data in item.fill)
         traces.append(trace)
     return traces
 
@@ -56,8 +57,8 @@ def compared_inputs(cell, traces):
     difference = traces[a].branches_not_taken - traces[b].branches_not_taken
     if difference == 0 and cell.function not in EXTREMES:
         raise RuntimeError(f"{cell.program}: the branches do not tell which path comes first")
-    # Two extremes with the same number keep their order, the smaller one comes first.
-    return (b, a) if difference < 0 else (a, b)
+    # If both extremes have the same number, the larger secret comes first.
+    return (a, b) if difference > 0 else (b, a)
 
 
 def check_counts(cell, traces, counts):

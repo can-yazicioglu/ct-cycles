@@ -1,7 +1,7 @@
 """What the functional model says about paths and secrets."""
 import unittest
 
-from ctcycles import measure, pairs
+from ctcycles import measure, pairs, trace
 
 
 def secret_steps(cell, *kinds):
@@ -22,10 +22,23 @@ class Secrets(unittest.TestCase):
         branches = [s for s in cell.paths[0].steps if s.instruction.kind == "branch"]
         self.assertEqual({s.secret for s in branches}, {True, False})
 
-    def test_no_secret_reaches_an_address_or_a_multiplier(self):
+    def test_no_address_and_no_factor_is_computed_from_a_secret(self):
         """So in the corpus only branches can make the time depend on a secret."""
         for cell in self.cells:
             self.assertEqual(secret_steps(cell, "load", "store", "mul", "div"), [], cell.program.name)
+
+    def test_a_branch_on_a_secret_can_choose_an_address(self):
+        """The compiler turns the choice between two words into one between two pointers. Then the
+        same load reads from one buffer or from the other. Without a branch no address changes."""
+        for cell in self.cells:
+            by_path = {}
+            for r in trace.run_all(cell.program.code[cell.start], cell.function):
+                by_path.setdefault(r.path, set()).add(tuple(s.data for s in r.steps if s.data is not None))
+            self.assertEqual({len(found) for found in by_path.values()}, {1}, cell.program.name)
+        cell = next(c for c in self.cells if c.program.name == "ct_cmovznz_u64.clang18-Os")
+        read = [{s.data & ~0xFF for s in p.steps if s.instruction.kind == "load"} for p in cell.paths]
+        self.assertEqual(sorted(map(len, read)), [1, 1])
+        self.assertNotEqual(*read)
 
     def test_every_branch_on_a_secret_was_seen_in_both_directions(self):
         """Random inputs miss rare directions, see extra_inputs.py. In one program some branches can

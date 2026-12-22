@@ -64,6 +64,8 @@ def compare(what, first, second):
 def main():
     answers = [compare("counts of the corpus", first_counts("corpus"), second_counts("counts.tsv")),
                compare("counts with a value barrier", first_counts("barrier"), second_counts("counts_barrier.tsv")),
+               compare("counts of equal arms", first_counts("arms"), second_counts("counts_arms.tsv")),
+               compare("counts of random programs", first_counts("random"), second_counts("counts_random.tsv")),
                compare("verdicts", first_verdicts(), second_verdicts())]
     return any(answers)
 

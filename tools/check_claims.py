@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the README and the pages in docs/ with the results they speak about.
 
-A claim is a piece of text that has to stand in a file, word for word. Its numbers are filled in
+A claim is a piece of text that has to be in a file, word for word. Its numbers are filled in
 from results/, so a sentence with an old number is not found any more. Three things are checked:
   1. every claim and every table below is found in its file,
   2. every number in these files lies inside a claim or is in the list of names and versions,
@@ -26,6 +26,7 @@ import plant_faults  # noqa: E402
 NO_BREAK = "\N{NO-BREAK SPACE}"
 RESULTS = ROOT / "results"
 S = json.loads((RESULTS / "summary.json").read_text())
+ARMS = S["equal arms"]["ibex-opentitan, call any"]["same alignment"]
 
 
 class Claim(NamedTuple):
@@ -67,7 +68,7 @@ def readme_settings():
               ("1 extra cycle per fetch", "ibex-opentitan", 1, "any"),
               ("3 extra cycles", "ibex-opentitan", 3, "any"),
               ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1, 2),
-              ("CV32E40S as after reset", "cv32e40s", 0, "any"),
+              ("CV32E40S with PC hardening", "cv32e40s", 0, "any"),
               ("CV32E40S without PC hardening", "cv32e40s-unhardened-pc", 0, "any"))
     return markdown(["Setting", "Time differs, off → on", "Exposed / hidden"],
                     [[name, off_to_on(setting(*key)), exposed_and_hidden(setting(*key))] for name, *key in chosen])
@@ -144,11 +145,10 @@ def operands():
     body = []
     for key, name in OPERAND_TARGETS.items():
         by_range = {}
-        for instruction, span in S["instructions with more than one count"][key].items():
+        for instruction, (least, most, different) in S["instructions with more than one count"][key].items():
             group = "branches" if instruction.startswith(("b", "c.b")) else f"`{instruction}`"
-            by_range.setdefault(tuple(span), []).append(group)
-        text = ", ".join(f"{' '.join(dict.fromkeys(names))} {least} to {most}"
-                         for (least, most), names in by_range.items())
+            by_range.setdefault(f"{least} {'or' if different == 2 else 'to'} {most}", []).append(group)
+        text = ", ".join(f"{' '.join(dict.fromkeys(names))} {span}" for span, names in by_range.items())
         body.append([name, text or "none"])
     return markdown(["Core", "Instructions with more than one count"], body)
 
@@ -159,20 +159,20 @@ CONTROLS = {
     "padded-with-a-branch": "padded with a branch that is always taken"}
 
 
-def control_differences(target, name):
-    """The extra time of the path that falls through, by mode."""
-    table = {r["path"]: r for r in rows(f"control/{target}.tsv")
-             if r["program"] == f"control.{name}" and r["start"] == "0"}
-    # The first input is the secret 0, which takes the branch.
-    modes = [mode for mode in table["0"] if mode.endswith(".0")]
-    return " → ".join(signed(int(table["1"][mode]) - int(table["0"][mode])) for mode in modes).replace(" ", NO_BREAK)
+def control_difference(target, name, column):
+    """The extra time of the path that falls through. The first input is the secret 0, which takes the branch."""
+    taken, falls = (int(r[column]) for r in rows(f"control/{target}.tsv")
+                    if r["program"] == f"control.{name}" and r["start"] == "0")
+    return signed(falls - taken)
 
 
 def controls():
-    columns = {"ibex-small": "Ibex `small`", "ibex-opentitan": "Ibex `opentitan`", "cv32e40s": "CV32E40S",
-               "cv32e40s-unhardened-pc": "CV32E40S without PC hardening"}
-    return markdown(["Control", *columns.values()], [
-        [text] + [control_differences(target, name) for target in columns] for name, text in CONTROLS.items()])
+    columns = {"ibex-small": ("Ibex `small`", ("none.0",)), "ibex-opentitan": ("Ibex `opentitan`", ("off.0", "on.0")),
+               "cv32e40s": ("CV32E40S", ("off.0", "on.0")),
+               "cv32e40s-unhardened-pc": ("CV32E40S without PC hardening", ("off.0", "on.0"))}
+    return markdown(["Control", *(title for title, _ in columns.values())], [
+        [text] + [" → ".join(control_difference(target, name, c) for c in chosen).replace(" ", NO_BREAK)
+                  for target, (_, chosen) in columns.items()] for name, text in CONTROLS.items()])
 
 
 COST_ROWS = {"Arithmetic": "alu", "Load": "load", "Next instruction needs the loaded value": "load_use",
@@ -207,6 +207,16 @@ def branch_costs():
                     [[name, cell(targets, "taken"), cell(targets, "untaken")] for name, targets in BRANCH_ROWS.items()])
 
 
+def branch_plus_move():
+    """The block in the README. The branch comes from the rule, and the move is one instruction."""
+    off, on = (rule.COSTS["ibex-opentitan", mode] for mode in ("off", "on"))
+    lines = [f"{'':15}{'mode off':11}mode on"]
+    for name, field, move in (("taken", "taken", 0), ("falls through", "untaken", 1)):
+        sums = [f"{getattr(costs, field)} + {move} = {getattr(costs, field) + move}" for costs in (off, on)]
+        lines.append(f"{name:15}{sums[0]:11}{sums[1]}")
+    return "\n".join(lines)
+
+
 def one_function():
     """The example of docs/rule.md. Path 0 of this code is the one that takes the branch."""
     program = "ct_sel_and_or.clang18-O1"
@@ -219,13 +229,25 @@ def one_function():
         + [[f"Whole call, mode {mode}", counts["0"][f"{mode}.0"], counts["1"][f"{mode}.0"]] for mode in costs])
 
 
+def equal_arms():
+    """One row for each core and cache, out of the same number of pairs everywhere."""
+    names = {"ibex-opentitan, call any": "Ibex `opentitan`", "ibex-opentitan-cache, call 2": "the same, warm cache",
+             "cv32e40s, call any": "CV32E40S", "cv32e40s-unhardened-pc, call any": "CV32E40S without PC hardening"}
+    places = ("same alignment", "another alignment")
+    assert one(S["equal arms"][key][place]["pairs"] for key in names for place in places) == ARMS['pairs']
+    return markdown(["Equal time, off → on", "same address modulo 4", "another address"], [
+        [name] + [f"{found['off']} → {found['on']}".replace(" ", NO_BREAK)
+                  for found in (S["equal arms"][key][place] for place in places)] for key, name in names.items()])
+
+
 PROGRAM_GROUPS = {"corpus": "Corpus", "barrier": "Corpus with value barriers", "repair": "Other ways to write `ct_add128`",
-                  "cost": "Single instructions", "sweep": "Sweep", "control": "Controls"}
+                  "arms": "Two equal arms", "random": "Random programs", "cost": "Single instructions", "sweep": "Sweep",
+                  "control": "Controls"}
 
 
 def wrong(name):
     predicted, missed = S["predictions"][name]
-    return f"{missed} of {predicted:,}".replace(" ", NO_BREAK)
+    return f"{missed}{NO_BREAK}of {predicted:,}"
 
 
 def predictions():
@@ -235,8 +257,9 @@ def predictions():
 
 TABLES = {
     ("docs/rule.md", "one_function"): one_function, ("docs/rule.md", "branch_costs"): branch_costs,
-    ("docs/rule.md", "other_costs"): other_costs, ("docs/rule.md", "predictions"): predictions,
-    ("README.md", "readme_settings"): readme_settings,
+    ("docs/rule.md", "other_costs"): other_costs, ("docs/rule.md", "equal_arms"): equal_arms,
+    ("docs/rule.md", "predictions"): predictions,
+    ("README.md", "branch_plus_move"): branch_plus_move, ("README.md", "readme_settings"): readme_settings,
     ("README.md", "readme_repairs"): lambda: effects({
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
     ("docs/settings.md", "differences"): lambda: grid(off_to_on),
@@ -251,17 +274,21 @@ TABLES = {
 # ---------------------------------------------------------------- claims
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
+STAY_HIDDEN = list(S["hidden codes that stay hidden, by extra cycles per fetch"].values())
+ADDRESSES = S["branching codes whose data addresses depend on the secret"]
+WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
 ZEROES = MAIN["codes"] - MAIN["differ off"]
-COMPILED = [PREDICTED[f"fetch {group}"] for group in ("corpus", "barrier", "repair")]
+UNSEEN = [PREDICTED[f"fetch {group}"] for group in ("barrier", "repair", "arms", "random")]  # see docs/rule.md
 DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
 WARM = S["cells with the differences of the main setting, warm cache"]
 COLD = [setting("ibex-opentitan-cache", wait, 1)["differ off"] for wait in range(4)]
 START = S["start address"]["ibex-opentitan, 0 wait states"]
+AT_2 = START["all codes, these at 2"]
 BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
-EXPOSED = S["main result in builds and functions"]["exposed"]
+EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
 (_, ONCE), (often, OFTEN) = sorted(S["exposed codes by executed branches on the secret"].items())
 ORIGIN, DECISIONS = rows("origin.tsv"), "decisions in intermediate code"
 
@@ -276,7 +303,18 @@ def ends(word, side):
 def division(target, mode):
     row = next(r for r in DIVISION[target] if r["program"] == "control.divide" and r["start"] == "0")
     counts = [int(n) for n in row[f"{mode}.0"].split(",")]
-    return f"{min(counts)} to {max(counts)}" if len(counts) > 1 else str(counts[0])
+    return {1: "{0}", 2: "{0} or {1}"}.get(len(counts), "{0} to {1}").format(min(counts), max(counts))
+
+
+def none_of(counts):
+    """The word for a list of counts that all have to be zero."""
+    return "SOME" if any(counts) else "none"
+
+
+def with_slower_memory(name):
+    """The differences of a control with the mode on, for one, two and three extra cycles per fetch."""
+    return "{}, {} and {}".format(*(one(control_difference(target, name, f"on.{wait}") for target in ("ibex-opentitan", "cv32e40s"))
+                                    for wait in (1, 2, 3)))
 
 
 def second_counts():
@@ -292,18 +330,23 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "Compilers sometimes turn constant-time C back into a branch on the secret.", "docs/sources.md, Compilers"),
     ("README.md", f"constant-time-mcu found this in {S['builds that branch on a secret']} of {S['builds']} RV32IMC builds of "
      f"{S['functions']} small functions.", f"{NUMBERS}, and the results of constant-time-mcu"),
-    ("README.md", "Some RISC-V cores have a mode in which a branch costs the same whether it is taken or not.",
-     "docs/promises.md, The promises in short"),
-    ("README.md", "This repository runs the builds on the public source code of such cores and counts every cycle. The "
-     f"{S['builds that branch on a secret']} with a branch are {MAIN['codes']} different machine codes.", f"{NUMBERS}, docs/method.md"),
+    ("README.md", "Some RISC-V cores have a mode for data-independent timing, in which a branch that falls through costs as "
+     "much as a taken one.", "docs/promises.md, The promises in short"),
+    ("README.md", "This repository simulates such cores from their public source code and counts cycles. The observer sees "
+     "only the total time of a call.", "docs/method.md"),
+    ("README.md", "The mode hides a branch between two equal arms.", "docs/rule.md, When the mode hides a branch"),
+    ("README.md", "It exposes a branch that skips exactly as much work as a taken branch costs extra.",
+     "docs/rule.md, One function, step by step"),
+    ("README.md", f"The {S['builds that branch on a secret']} builds are {MAIN['codes']} different machine codes.",
+     f"{NUMBERS}, docs/method.md"),
     ("README.md", "On Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions "
-     f"that begin on a word boundary, the mode exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} codes and hides it in {MAIN['hidden']}. The "
-     f"{MAIN['exposed']} codes take the same time for both secrets until the mode is switched on.", f"{NUMBERS}, main result"),
-    ("README.md", "The mode does what its manual says: the branch itself costs the same either way. What shows is the "
-     "instructions that the branch skips. With the mode off, the extra cost of a taken branch can happen to make up for "
-     "them.", "docs/promises.md, docs/rule.md"),
+     f"that begin on a word boundary, the mode exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} codes and hides "
+     f"it in {MAIN['hidden']}. The {MAIN['exposed']} codes take the same time for both secrets until the mode is switched on.",
+     f"{NUMBERS}, main result"),
+    ("README.md", "The mode does what its manual says. The branch is there in both states, and the mode only changes whether "
+     "the total time shows it.", "docs/promises.md, tests/test_trace.py"),
     ("README.md", "Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch "
-     "falls through. Lines with the same value lie side by side.", "ctcycles/pairs.py, tools/make_figure.py"),
+     "falls through. Lines with the same two values lie side by side.", "ctcycles/pairs.py, tools/make_figure.py"),
     ("README.md", "Codes with more than two paths are compared at two secrets (docs/method.md).", "ctcycles/pairs.py"),
     ("README.md", f"one line for each of {MAIN['codes']} machine codes", "results/differences.tsv"),
     ("README.md", f"{MAIN['exposed']} lines start at zero and end at {ends('exposed', 'on')} cycles. {MAIN['hidden']} lines "
@@ -311,55 +354,60 @@ CLAIMS = [Claim(*c) for c in (
      f"differ in both states and {MAIN['none']} in none.", "results/differences.tsv"),
     ("README.md", "clang often turns a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "With the mode off, skipping the move saves one cycle and the taken branch costs one more. Branch plus "
-     "move, in cycles:",
-     "docs/rule.md, The costs"),
+     "move, in cycles:", "docs/rule.md, The costs"),
     ("README.md", "The two paths took the same time by coincidence, and the mode ends the coincidence.", "docs/rule.md"),
     ("README.md", f"Of the {MAIN['exposed']} codes, {ONCE['codes']} execute one such branch and end {ONCE['differences'][0]} "
-     f"cycle apart. The other {OFTEN['codes']} execute {often} of them and end {OFTEN['differences'][0]} cycles apart.",
+     f"cycle apart. The other {OFTEN['codes']} execute {often} and end {OFTEN['differences'][0]} cycles apart.",
      f"{NUMBERS}, exposed codes by executed branches on the secret"),
     ("README.md", "That a fixed cost per branch cannot hide which instructions run is no surprise.", "docs/sources.md"),
-    ("README.md", f"What matters in practice: in this setting a timing test with the mode off passes {ZEROES} of the {MAIN['codes']} "
-     f"codes, and {MAIN['exposed']} of these fail once the mode is on. These {MAIN['exposed']} are {EXPOSED['builds']} of the "
-     f"{S['builds that branch on a secret']} builds and come from {EXPOSED['functions']} functions.",
-     f"{NUMBERS}, main result"),
-    ("README.md", "A rule that knows only the executed instructions and a short list of costs predicts every count of the "
-     "corpus at this memory speed, as long as there is no cache and no branch predictor.", "results/predictions.tsv, docs/rule.md"),
-    ("README.md", f"In how many of the {MAIN['codes']} codes the time depends on the secret, with the mode off and on:",
-     "results/differences.tsv"),
-    ("README.md", "The mode never clears the table.", "results/differences.tsv"),
-    ("README.md", f"It does help where its manual says so: a division by a secret takes {division('ibex-opentitan', 'off')} cycles with the mode off and "
-     f"{division('ibex-opentitan', 'on')} with it on.", "results/control/ibex-opentitan.tsv, control.divide"),
+    ("README.md", f"But a timing test with the mode off passes {ZEROES} of the {MAIN['codes']} codes, and "
+     f" {MAIN['exposed']} of these fail once the mode is on. These {MAIN['exposed']} are {EXPOSED['builds']} of the "
+     f"{S['builds that branch on a secret']} builds, from {EXPOSED['functions']} functions.",
+     f"{NUMBERS}, main result in builds and functions"),
+    ("README.md", f"The {MAIN['hidden']} hidden codes are the {HIDDEN['builds']} builds of `ct_add128`, and with slower memory "
+     f"the mode hides {none_of(STAY_HIDDEN[1:])} of them.", f"{NUMBERS}, hidden codes that stay hidden"),
+    ("README.md", "Equal arms do stay hidden. With the same instructions at the same address modulo 4, both paths took the "
+     f"same time in all {ARMS['on']} cases with the mode on, and in {none_of([ARMS['off']])} with it off.",
+     "results/arms/ibex-opentitan.tsv, tests/test_report.py"),
+    ("README.md", f"In how many of the {MAIN['codes']} codes the time depends on the secret:", f"{NUMBERS}, start 0 by setting"),
+    ("README.md", "In no setting does the mode bring the number to zero.", f"{NUMBERS}, start 0 by setting"),
+    ("README.md", "It does help where its manual says so: on Ibex a call that divides by a secret takes "
+     f"{division('ibex-opentitan', 'off')} cycles with the mode off and always {division('ibex-opentitan', 'on')} with it on "
+     "(docs/promises.md).", "results/control/ibex-opentitan.tsv, control.divide"),
     ("README.md", f"The {S['builds that branch on a secret']} builds with a branch on the secret, in the setting of the "
      "figure:", "results/repairs.tsv"),
-    ("README.md", "A value barrier works where it hides the mask from the compiler, and costs "
-     f"{BARRIER['cycles'][1]:g} cycles in the median. It does not work in the {BARRIER['still branch']} builds of `ct_add128`, where "
-     "the compiler itself builds the branch when it splits a 64-bit comparison.",
+    ("README.md", f"A value barrier hides the mask from the compiler, for {BARRIER['cycles'][1]:g} cycles in the median. It does "
+     "not help `ct_add128`, where the compiler makes the branch when it splits a 64-bit comparison.",
      "results/repairs.tsv, results/origin.tsv"),
-    ("README.md", "Barrier and mode together hide this branch at one start address and not at another.",
-     "results/repairs.tsv, ct_add128 with asm_barrier"),
-    ("README.md", "Written as a sum in 32-bit halves, the function needs no comparison and is "
-     f"{-REPAIRED['halves']['cycles'][2]} cycles faster.", "repairs/add128_halves.c, results/repairs.tsv"),
+    ("README.md", "There the mode helps only at one start address and with fast memory.",
+     f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),
+    ("README.md", "Added in 32-bit halves, the function needs no comparison and is "
+     f"{-REPAIRED['halves']['cycles'][2]} cycles faster (docs/repairs.md).", "repairs/add128_halves.c, results/repairs.tsv"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare "
      "nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which "
      "the product runs.", "docs/repairs.md, A rule for firmware"),
-    ("README.md", "In every run the outputs have to be right, and the core has to execute exactly the instructions that a "
-     "separate model of RV32IMC expects.", "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
-    ("README.md", "Every branch on a secret was seen in both directions where that is possible.", "tests/test_trace.py"),
-    ("README.md", "The rule never sees a count. Its version for slower memory predicts "
-     f"{sum(predicted for predicted, _ in COMPILED):,} counts of the compiled programs. "
-     + ("None is wrong." if not sum(missed for _, missed in COMPILED) else "SOME ARE WRONG."), "results/predictions.tsv"),
-    ("README.md", "A second simulator with a second evaluation, which share no code with the first, give the same count in "
-     f"all {second_counts():,} cases.", "crosscheck/compare.py"),
-    ("README.md", "For the sequential multiplier of Hazard3 a proof covers all operands of `mul` and `mulhu`.",
+    ("README.md", "Every run has to give the right output and to execute exactly the instructions that a separate model "
+     "expects.", "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
+    ("README.md", "A rule that knows only the executed instructions and a few costs predicts "
+     f"{sum(predicted for predicted, _ in UNSEEN):,} counts of programs that played no part in making it. "
+     f"{none_of(missed for _, missed in UNSEEN).capitalize()} is wrong (docs/rule.md).", "results/predictions.tsv"),
+    ("README.md", "A second simulator and a second evaluation, which share no code with the first, repeat Ibex `opentitan` "
+     f"and CV32E40S in the setting of the figure. All {second_counts():,} counts are equal.",
+     "crosscheck/compare.py"),
+    ("README.md", "For the sequential multiplier of Hazard3, a third core, a proof covers all operands of `mul` and `mulhu`.",
      "formal/prove.py, results/formal.json"),
     ("README.md", f"{len(plant_faults.FAULTS)} planted faults, on every layer, are each caught by the check named for them.",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
-    ("README.md", "On Ubuntu 24.04, in about a minute and without downloading a compiler:", "Makefile, demo"),
-    ("README.md", "`make check` repeats the tests and compares every number on this page with the results. `make all` "
-     "measures everything again.", "Makefile"),
-    ("README.md", "This is a simulation of published source code with an ideal memory. It says nothing about finished chips, "
-     "power, contention or fault attacks.", "docs/method.md"),
-    ("README.md", "A difference in cycles is not an attack, and nothing was attacked.", "docs/method.md"),
+    ("README.md", "On Ubuntu 24.04, without a compiler for RISC-V:", "Makefile, demo"),
+    ("README.md", "The demo takes one to two minutes. `make check` runs the tests and compares the numbers on this page with "
+     "the results (about five minutes). `make verify` measures everything again (about an hour).", "Makefile"),
+    ("README.md", "This is a simulation of published source code with an ideal memory that serves one fetch at a time. It "
+     "says nothing about finished chips, power, contention or fault attacks.",
+     "bench/bench.cpp, docs/method.md, What this does not show"),
+    ("README.md", "A difference in cycles is not an attack, and nothing was attacked.",
+     "docs/method.md, What this does not show"),
+    ("README.md", f"In {ADDRESSES['codes']} of the {MAIN['codes']} codes the secret also chooses data addresses. Here all "
+     "addresses are equally fast, so this does not show.", f"{NUMBERS}, docs/method.md, Paths and secrets"),
     ("README.md", f"It covers {S['functions']} functions, four versions of clang, five levels and total cycles. It makes no "
      "statement about current libraries.", "docs/method.md, The programs"),
     ("README.md", "Deutschmann and others proved that the mode of Ibex makes a branch independent of its operands, and noted "
@@ -382,6 +430,12 @@ CLAIMS = [Claim(*c) for c in (
      f"{rule.COSTS['hazard3-parameters', 'none'].multiply}.", "ctcycles/rule.py, results/cost/"),
     ("docs/rule.md", f"except the {rule.COSTS['hazard3-parameters', 'none'].multiply} cycles of a `mul` without its fast "
      "multiplier, which were read off a small program.", "results/cost/hazard3-parameters.tsv"),
+    ("docs/rule.md", "begin at the same address modulo 4 and end with a jump, the core does the same on both paths.",
+     "ctcycles/rule.py, tests/test_report.py"),
+    ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this. They have {len(assembly.SHAPES)} arms of one to six "
+     "additions, loads and multiplications, narrow and wide, and place the two copies of an arm at every pair of even "
+     "addresses modulo 8. How often both paths take the same time, with the mode off and on, out of "
+     f"{ARMS['pairs']} cases for all four memory speeds:", "ctcycles/assembly.py, results/arms/"),
     ("docs/rule.md", "the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "
@@ -390,20 +444,27 @@ CLAIMS = [Claim(*c) for c in (
      f"{measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles per fetch.", "ctcycles/predict.py"),
     ("docs/rule.md", "With it, {1} of {0} counts of the corpus are wrong.".format(
         *PREDICTED["costs corpus with a branch predictor"]), "results/predictions.tsv"),
+    ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", f"Of the {S['barrier cells']} pairs of a barrier program and a start address, "
      f"{S['barrier cells that the corpus does not have']} hold machine code that the corpus does not have.", NUMBERS),
 
     # ---- docs/settings.md
     ("docs/settings.md", "code at an address that is 0 modulo 4.", "docs/method.md"),
-    ("docs/settings.md", f"In how many of the {MAIN['codes']} machine codes the time depends on the secret, with the mode "
-     "off and on, at start address 0 modulo 4:", "results/differences.tsv"),
-    ("docs/settings.md", f"In every setting at least {min(v['differ on'] for v in S['start 0 by setting'].values())} of the "
-     f"{MAIN['codes']} codes still differ with the mode on.", "results/differences.tsv"),
+    ("docs/settings.md", f"The instruction memory serves one fetch at a time and takes {measure.WAITS[0]} to "
+     f"{measure.WAITS[-1]} extra cycles for it. In how many of the {MAIN['codes']} machine codes the time depends on the "
+     "secret, with the mode off and on, at start address 0 modulo 4:", "bench/bench.cpp, results/corpus/"),
+    ("docs/settings.md", f"At least {min(v['differ on'] for v in S['start 0 by setting'].values())} of the {MAIN['codes']} "
+     "codes differ with the mode on in every field.", "results/corpus/"),
+    ("docs/settings.md", f"The mode hides {MAIN['hidden']} codes in the main setting, all of them `ct_add128`. With one, two "
+     f"or three extra cycles per fetch it hides {none_of(STAY_HIDDEN[1:])} of these.",
+     f"{NUMBERS}, hidden codes that stay hidden"),
     ("docs/settings.md", f"With no extra cycles behind it {WARM['0']} of the {S['cells that branch on a secret']} cells below "
      "have the same two differences as without a cache, with one extra cycle all "
      f"{WARM['1']}.", f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
+    ("docs/settings.md", "The two rows with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not "
+     "measured,", "bench/layout.h, CODE_BASE"),
     ("docs/settings.md", f"In the first call between {min(COLD)} and {max(COLD)} of the {MAIN['codes']} codes differ with the "
      "mode off", "results/differences.tsv"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
@@ -413,8 +474,10 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"{START['codes']} of the {MAIN['codes']} codes can begin at an address that is 0 or 2 modulo 4.",
      f"{NUMBERS}, start address"),
     ("docs/settings.md", f"{START['other differences']} of the {START['codes']} have other differences at the other address on "
-     f"Ibex `opentitan`. In {START['mode on, differ at one start only']} of them the time differs at one of the two addresses "
-     "only while the mode is on.", f"{NUMBERS}, start address"),
+     f"Ibex `opentitan`. With the mode on, {START['mode on, differ at one start only']} of them differ at only one of the two "
+     "addresses.", f"{NUMBERS}, start address"),
+    ("docs/settings.md", f"If all {START['codes']} begin at 2 modulo 4, the mode exposes {AT_2['exposed']} of the "
+     f"{MAIN['codes']} codes and hides {AT_2['hidden']}.", f"{NUMBERS}, start address"),
     ("docs/settings.md", f"The corpus has {S['cells']} cells of a code and a start address. In "
      f"{S['cells that branch on a secret']} of them the path, that is the sequence of executed instructions, depends on the "
      "secret.", NUMBERS),
@@ -431,8 +494,13 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/repairs.md", f"with every barrier, in all {BARRIER['still branch']} builds.", "results/repairs.tsv"),
     ("docs/repairs.md", f"Its optimised intermediate code contains no branch and no select in any of the "
      f"{sum(r['variant'] == 'plain' for r in ORIGIN if r[DECISIONS] == '0')} builds", "results/origin.tsv"),
-    ("docs/repairs.md", "With barrier and mode together the difference is gone at start address 0, and it is back in all "
-     f"{REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2.", "results/repairs.tsv"),
+    ("docs/repairs.md", f"It takes the difference away from {HIDDEN['builds']} of these builds, all of `ct_add128`, and gives "
+     f"one to {EXPOSED['builds']} others.", f"{NUMBERS}, main result in builds and functions"),
+    ("docs/repairs.md", "With barrier and mode together the difference is gone at start address 0 as long as memory answers "
+     f"at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
+     f"memory in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
+     f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),
+    ("docs/repairs.md", "begin at the same address modulo 4 and end with a jump", "results/arms/, docs/rule.md"),
     ("docs/repairs.md", "All four compilers turn this into code without a branch at all five levels. It is "
      f"{-REPAIRED['halves']['cycles'][2]} cycles faster than the slower path of the original and never larger.",
      "results/repairs.tsv, results/origin.tsv"),
@@ -448,12 +516,14 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/promises.md", "at start address 0 modulo 4.", "results/operand/"),
     ("docs/promises.md", f"With the mode on, each of the {S['instructions tried']} instructions has one count on Ibex "
      "`opentitan` and on CV32E40S.", f"{NUMBERS}, instructions with more than one count"),
-    ("docs/promises.md", "Every instruction of the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 "
-     "without its fast multiplier, as its manual says.", "tests/test_report.py"),
+    ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
+     "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
     ("docs/promises.md", f"{S['operand pairs']} pairs are a sample.", "ctcycles/assembly.py"),
-    ("docs/promises.md", f"On Ibex `opentitan` it takes {division('ibex-opentitan', 'off')} cycles with the mode off and "
-     f"{division('ibex-opentitan', 'on')} with it on, on CV32E40S {division('cv32e40s', 'off')} and "
+    ("docs/promises.md", f"On Ibex `opentitan` a call takes {division('ibex-opentitan', 'off')} cycles with the mode off and "
+     f"always {division('ibex-opentitan', 'on')} with it on, on CV32E40S {division('cv32e40s', 'off')} and always "
      f"{division('cv32e40s', 'on')}.", "results/control/"),
+    ("docs/promises.md", f"The second goes to {with_slower_memory('equal-arms')} cycles for one, two and three extra cycles per fetch, on Ibex "
+     "`opentitan` and on CV32E40S.", "results/control/, control.equal-arms"),
     ("docs/promises.md", "**`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per "
      "cycle.", "results/formal.json"),
     ("docs/promises.md", "The solver returns two pairs of operands for each, and the simulated core takes a different time for "
@@ -471,9 +541,12 @@ CLAIMS = [Claim(*c) for c in (
      NUMBERS),
     ("docs/method.md", "A code can begin at an address that is 0 or 2 modulo 4. Code from clang 15.0.6 asks for 0. This gives "
      f"{S['cells']} cells of a code and a start, {S['cells that branch on a secret']} of them with a branch on a secret.", NUMBERS),
+    ("docs/method.md", f"In {ADDRESSES['codes']} of the {MAIN['codes']} codes, which are {ADDRESSES['builds']} of the "
+     f"{S['builds that branch on a secret']} builds, the sequence of data addresses depends on the secret.",
+     f"{NUMBERS}, branching codes whose data addresses depend on the secret"),
     ("docs/method.md", "where an earlier branch already fixes the outcome of 14 later ones. There all 16 values of the secret "
      "were run.", "tests/test_trace.py"),
-    ("docs/method.md", "There index 0 is compared with index 15, and a message of zeros with a message of ones.",
+    ("docs/method.md", "index 0 is compared with index 15, and a message of zeros with a message of ones.",
      "ctcycles/pairs.py"),
 )]
 
@@ -487,12 +560,8 @@ NAMES = re.compile(r"""
 NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w-])")
 
 # Sentences of the README that only point to a place.
-POINTERS = (
-    "docs/rule.md has the costs, the limits of the rule and its version for slower memory.",
-    "More settings, start addresses and cores without a mode are in docs/settings.md, the promises of each core in "
-    "docs/promises.md.",
-    "docs/repairs.md has the details.", "docs/sources.md names them all.", "MIT, see LICENSE.",
-    "To cite this repository, use CITATION.cff.")
+POINTERS = ("docs/settings.md has more settings.", "docs/sources.md names them all.", "MIT, see LICENSE.",
+            "To cite this repository, use CITATION.cff.")
 
 
 def flat(text):
@@ -561,8 +630,8 @@ def check_sentences(problems):
 
 def list_of_claims():
     lines = ["# Claims and their evidence", "",
-             "Every claim stands word for word in the file named above it, with its numbers filled in from the results. "
-             "`python3 tools/check_claims.py` checks that, and that no other number stands in these files. The script "
+             "Every claim is in the file named above it, word for word, with its numbers filled in from the results. "
+             "`python3 tools/check_claims.py` checks that, and that these files hold no other number. The script "
              "also writes this list.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):
         lines += [f"## {name}", "", "| Claim | Evidence |", "|---|---|"]
@@ -577,8 +646,10 @@ TABLE_EVIDENCE = {
     ("docs/rule.md", "one_function"): "ctcycles/rule.py, results/corpus/ibex-opentitan.tsv",
     ("docs/rule.md", "other_costs"): "ctcycles/rule.py, results/cost/",
     ("docs/rule.md", "branch_costs"): "ctcycles/rule.py, results/cost/, results/sweep/",
+    ("docs/rule.md", "equal_arms"): "results/arms/",
     ("docs/rule.md", "predictions"): "results/predictions.tsv",
-    ("README.md", "readme_settings"): "results/differences.tsv", ("README.md", "readme_repairs"): "results/repairs.tsv",
+    ("README.md", "branch_plus_move"): "ctcycles/rule.py, results/cost/",
+    ("README.md", "readme_settings"): "results/corpus/", ("README.md", "readme_repairs"): "results/repairs.tsv",
     ("docs/settings.md", "differences"): "results/differences.tsv",
     ("docs/settings.md", "changes"): "results/differences.tsv", ("docs/settings.md", "nomode"): "results/verdicts.tsv",
     ("docs/settings.md", "cells"): "results/verdicts.tsv", ("docs/repairs.md", "effects"): "results/repairs.tsv",

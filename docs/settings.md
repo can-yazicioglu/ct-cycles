@@ -4,30 +4,33 @@ The main result holds for one setting: Ibex `opentitan`, instruction cache off, 
 
 ## Memory speed, cache and core
 
-In how many of the 31 machine codes the time depends on the secret, with the mode off and on, at start address 0 modulo 4:
+The instruction memory serves one fetch at a time and takes 0 to 3 extra cycles for it. In how many of the 31 machine codes the time depends on the secret, with the mode off and on, at start address 0 modulo 4:
 
 | Extra cycles per fetch | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
 | Ibex `opentitan` | 14 → 25 | 26 → 26 | 23 → 26 | 23 → 26 |
-| the same, cold cache | 31 → 28 | 30 → 26 | 26 → 25 | 27 → 26 |
-| the same, warm cache | 14 → 25 | 14 → 25 | 17 → 23 | 19 → 26 |
+| the same, cold cache | 31 → 28 | 31 → 26 | 28 → 26 | 28 → 26 |
+| the same, warm cache | 14 → 25 | 14 → 25 | 18 → 23 | 19 → 26 |
 | CV32E40S | 14 → 25 | 26 → 23 | 25 → 23 | 25 → 23 |
 | CV32E40S without PC hardening | 26 → 25 | 25 → 23 | 25 → 23 | 25 → 23 |
 
-In how many of them the mode exposes a difference that was zero, and in how many it hides one:
+In how many of them the mode exposes such a dependence, and in how many it hides one:
 
 | Extra cycles per fetch | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
 | Ibex `opentitan` | 14 / 3 | 2 / 2 | 5 / 2 | 5 / 2 |
-| the same, cold cache | 0 / 3 | 1 / 5 | 5 / 6 | 4 / 5 |
-| the same, warm cache | 14 / 3 | 14 / 3 | 13 / 7 | 12 / 5 |
+| the same, cold cache | 0 / 3 | 0 / 5 | 3 / 5 | 3 / 5 |
+| the same, warm cache | 14 / 3 | 14 / 3 | 12 / 7 | 12 / 5 |
 | CV32E40S | 14 / 3 | 2 / 5 | 3 / 5 | 3 / 5 |
 | CV32E40S without PC hardening | 2 / 3 | 3 / 5 | 3 / 5 | 3 / 5 |
 
-- **The mode never clears the table.** In every setting at least 23 of the 31 codes still differ with the mode on.
+- **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on in every field.
+- **The hidden codes do not stay hidden.** The mode hides 3 codes in the main setting, all of them `ct_add128`. With one, two or three extra cycles per fetch it hides none of these.
 - **How often a difference appears depends on the speed of the memory.** With memory that answers at once, a branch over one short instruction costs nothing, and the mode uncovers it. A warm cache looks almost the same to the core. With no extra cycles behind it 45 of the 46 cells below have the same two differences as without a cache, with one extra cycle all 46. With slower memory and no cache most codes already differ with the mode off, because a taken branch then throws away words that are on their way. The mode still changes the size and often the sign.
-- **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. The total is the same, the moment of the odd branch is not. This study compares totals only.
-- **A cold cache leaves few codes without a difference.** In the first call between 26 and 31 of the 31 codes differ with the mode off, because two paths load different lines.
+- **Another bus gives other numbers.** With slower memory they hold for a bus on which a fetch starts when the one before it has ended. A bus on which fetches overlap was not measured.
+- **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. The total is the same. The moment of the odd branch and the address that is read are not. This study compares totals only.
+- **With the cache, more than the word boundary counts.** A line of this cache has eight bytes. The two rows with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, two paths share the lines in another way.
+- **A cold cache leaves few codes without a difference.** In the first call between 28 and 31 of the 31 codes differ with the mode off, because two paths load different lines.
 
 ## Cores without a mode
 
@@ -43,7 +46,9 @@ On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the 
 
 ## The start address
 
-15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. In 3 of them the time differs at one of the two addresses only while the mode is on. `ct_add128` is one of them. A timing test of one build can pass and the next build fail without a change in this function.
+15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. With the mode on, 3 of them differ at only one of the two addresses. `ct_add128` is one of these. So a timing test of one build can pass and the next build fail without a change in this function.
+
+If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
 
 ## Path and time
 

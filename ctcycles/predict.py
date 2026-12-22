@@ -12,7 +12,7 @@ import sys
 
 from . import bench, cores, fetch, measure, rule
 
-GROUPS = ("cost", "sweep", "control", "corpus", "barrier", "repair")
+GROUPS = ("cost", "sweep", "arms", "random", "control", "corpus", "barrier", "repair")
 OUTPUT = measure.RESULTS / "predictions.tsv"
 
 

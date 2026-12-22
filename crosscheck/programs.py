@@ -42,15 +42,26 @@ def _input(item):
     )
 
 
+# These programs take a secret, the address of a buffer and two numbers. They come without expected
+# outputs, so the interpreter supplies them.
+ASSEMBLY = {"arms": range(2), "random": range(4)}  # group to the values of the secret
+BUFFER = 0x00130000
+
+
+def _assembly_inputs(secrets):
+    return tuple(Input(name=f"i{secret}", arguments=(secret, BUFFER, 5, 7),
+                       fill=((BUFFER, bytes(range(16))),), want=(), result=None) for secret in secrets)
+
+
 def load_cells(folder, group):
     """Reads all cells of one group of programs, sorted by program and start."""
     folder = Path(folder)
     inputs = {
         item["function"]: tuple(_input(entry) for entry in item["inputs"])
         for item in json.loads((folder / "corpus_inputs.json").read_text())
-    }
+    } | {name: _assembly_inputs(secrets) for name, secrets in ASSEMBLY.items()}
     cells = []
-    for item in json.loads((folder / "corpus.json").read_text()):
+    for item in json.loads((folder / ("assembly.json" if group in ASSEMBLY else "corpus.json")).read_text()):
         if item["group"] != group:
             continue
         for start, (entry, segments) in item["code"].items():

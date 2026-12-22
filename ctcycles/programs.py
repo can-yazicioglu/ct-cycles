@@ -115,4 +115,4 @@ def load_group(group):
     return [p for p in listing if p.group == group], functions
 
 
-GROUPS = ("corpus", "barrier", "repair", "cost", "sweep", "control", "operand")
+GROUPS = ("corpus", "barrier", "repair", "cost", "sweep", "arms", "random", "control", "operand")

@@ -223,9 +223,10 @@ class Trace:
     """What one call did."""
 
     result: int
-    path: bytes  # address of every executed instruction, in order
+    path: bytes  # address of every executed instruction, in order, with the lowest bit set for a taken branch
     branches_not_taken: int
     branches_taken: int
+    buffers: tuple = ()  # (address, bytes) of the filled buffers at the end
 
 
 class Machine:
@@ -280,6 +281,7 @@ class Machine:
             elif name in BRANCHES:
                 if BRANCHES[name](a, b):
                     taken += 1
+                    path[-1] |= 1
                     next_pc = pc + immediate
                 else:
                     not_taken += 1

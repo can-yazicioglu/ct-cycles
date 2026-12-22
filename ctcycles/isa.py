@@ -180,6 +180,7 @@ class Step(NamedTuple):
     next: int
     taken: bool
     secret: bool
+    data: int = None  # the address that a load or store uses
 
 
 class WrongPath(Exception):
@@ -190,8 +191,8 @@ class Machine:
     """Registers and memory of one hart, laid out like the memory of the test bench.
 
     Next to every register and every byte of memory it keeps one bit that says whether the value
-    was computed from a secret. The bit follows the data. It does not follow a branch, because a
-    branch on a secret is what the caller looks for."""
+    was computed from a secret. The bit follows the data. It does not follow a branch: a value that
+    a branch on a secret chose is not marked. Such branches are what the caller looks for."""
 
     def __init__(self, segments):
         self.memory = bytearray(layout.RAM_SIZE)
@@ -230,10 +231,9 @@ class Machine:
         x[10:10 + len(arguments)] = [a & MASK for a in arguments]
         steps, pc = [], entry
         while pc != return_address:
-            instruction = self.fetch(pc)
-            following, taken, secret = self._execute(instruction)
-            steps.append(Step(instruction, following, taken, secret))
-            pc = following
+            step = self._execute(self.fetch(pc))
+            steps.append(step)
+            pc = step.next
             if len(steps) > limit:
                 raise WrongPath("the function does not return")
         return steps
@@ -242,7 +242,7 @@ class Machine:
         x, marks = self.registers, self.secret_registers
         a, b, kind, name = x[i.rs1], x[i.rs2], i.kind, i.name
         secret = marks[i.rs1] or marks[i.rs2]
-        following, taken, value, value_secret = i.end, False, None, secret
+        following, taken, address, value, value_secret = i.end, False, None, None, secret
         if kind == "alu":
             value = self._alu(i, a, b)
         elif kind == "branch":
@@ -270,7 +270,7 @@ class Machine:
             value = MULTIPLY[name](a, b) & MASK
         if value is not None and i.rd:
             x[i.rd], marks[i.rd] = value, value_secret
-        return following, taken, secret
+        return Step(i, following, taken, secret, address)
 
     @staticmethod
     def _alu(i, a, b):

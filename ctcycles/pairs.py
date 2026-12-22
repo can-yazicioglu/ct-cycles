@@ -5,7 +5,8 @@ a table or every pattern of message bits. There the paths of the smallest and of
 are compared: index 0 against index 15, a message of zeros against a message of ones.
 
 The difference is always counted in one direction: the path on which more of the secret-dependent
-branches fall through, minus the other one.
+branches fall through, minus the other one. If both have the same number, it is the path of the
+larger secret minus that of the smaller one.
 """
 from typing import NamedTuple
 
@@ -39,5 +40,5 @@ def pair_of(cell):
         extreme = EXTREMES[cell.program.function]
         kinds = {extreme(i): i.name for i in cell.function.inputs}
         paths = [cell.path_of(kinds["smallest"]), cell.path_of(kinds["largest"])]
-    low, high = sorted(paths, key=not_taken)
+    low, high = sorted(paths, key=not_taken)  # keeps the order of two equal ones
     return Pair(falls_through=high, jumps=low)

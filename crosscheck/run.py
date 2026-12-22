@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Measures all programs on both cores, with the timing mode off and on.
 
-Writes three tables to results/. counts.tsv and counts_barrier.tsv hold the cycles of every run, of
-the corpus and of its variants with a value barrier. verdicts.tsv has a line for each program of the
+Writes five tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
+hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
+with two equal arms and of the random programs. verdicts.tsv has a line for each program of the
 corpus whose executed instructions depend on a secret, with the difference in cycles between two
 paths in both modes and a word for what the mode does to it. With --check nothing is written, and
 the tables have to be the same as before.
@@ -13,12 +14,15 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 
 from cores import BUILD, CORES, HERE, ROOT
 from paths import check_counts, compared_inputs, effect, trace_inputs
-from programs import load_cells
+from programs import ASSEMBLY, load_cells
 
 MODES = ("off", "on")
+COUNTS = {"corpus": "counts.tsv", "barrier": "counts_barrier.tsv", "arms": "counts_arms.tsv",
+          "random": "counts_random.tsv"}
 
 
 def job_text(cell, mode_value):
@@ -56,6 +60,12 @@ def measure(core, mode, cell):
             raise RuntimeError(f"{where}, {name}: first call {first}, second call {second}")
         counts.append(second)
     return counts
+
+
+def with_results(cell, traces):
+    """The program with the outputs of the interpreter as those that the core must produce."""
+    return replace(cell, inputs=tuple(replace(item, result=trace.result, want=trace.buffers)
+                                      for item, trace in zip(cell.inputs, traces, strict=True)))
 
 
 def measure_all(cells, jobs):
@@ -108,9 +118,11 @@ def main():
     arguments = parser.parse_args()
 
     tables = {}
-    for group, name in (("corpus", "counts.tsv"), ("barrier", "counts_barrier.tsv")):
+    for group, name in COUNTS.items():
         cells = load_cells(ROOT / "programs", group)
         traces = [trace_inputs(cell) for cell in cells]
+        if group in ASSEMBLY:
+            cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
         counts = measure_all(cells, arguments.jobs)
         tables[name] = count_table(cells, traces, counts)
         if group == "corpus":

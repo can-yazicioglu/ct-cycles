@@ -24,6 +24,8 @@ rule	request-taken-back	A core can take back a request that the memory has not a
 rule	predictor-not-cleared	The branch predictor of Hazard3 keeps an entry that was wrong.	python3 -m ctcycles.predict --check	caught
 report	sign-ignored	A difference that turns its sign is not noticed.	python3 -m unittest tests.test_report.Words	caught
 report	both-starts-counted	The main result counts every code twice, once for each start.	python3 -m ctcycles.report && python3 tools/check_claims.py	caught
+report	two-secrets-only	Only the smallest and the largest secret are compared.	python3 -m unittest tests.test_report.Summary	caught
+report	alignment-misjudged	Equal arms count as aligned alike if the first one is word aligned.	python3 -m ctcycles.report && python3 tools/check_claims.py	caught
 report	wrong-pair	Index 14 of a table is taken for the largest one.	python3 -m ctcycles.report && python3 crosscheck/compare.py	caught
 results	count-edited	One count in a table is changed by one.	python3 -m ctcycles.measure --check --groups corpus --targets hazard3-parameters --waits 0	caught
 results	readme-number	The README names one code too many.	python3 tools/check_claims.py	caught

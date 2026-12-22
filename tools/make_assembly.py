@@ -39,7 +39,7 @@ def main():
             listing.append(programs.Program(
                 name=name, function=function, group=group, builds=(), objects=(), size=len(data),
                 code={s: programs.Code(layout.CODE_BASE + s, ((layout.CODE_BASE + s, data),))
-                      for s in programs.STARTS}))
+                      for s in assembly.STARTS_OF[group]}))
     text = programs.dump_programs(listing)
     path = programs.FOLDER / "assembly.json"
     if "--check" in sys.argv:

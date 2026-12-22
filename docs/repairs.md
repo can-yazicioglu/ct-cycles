@@ -23,7 +23,7 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 | `ct_add128`, carry by logic operations | -1 | +4 (+4 to +12) |
 | `ct_add128`, added in 32-bit halves | -4 | -8 (-8 to 0) |
 
-**The mode alone** is not a repair. It takes the difference away from some builds and gives one to others.
+**The mode alone** is not a repair. It takes the difference away from 20 of these builds, all of `ct_add128`, and gives one to 38 others.
 
 **A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved: from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
@@ -35,7 +35,7 @@ uint64_t carry = barrier(x[0] < y[0]);
 x[1] += y[1] + carry;
 ```
 
-RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0, and it is back in all 15 builds that can begin at 2.
+RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory in all 20.
 
 **What works is not to compare.** [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
 
@@ -49,9 +49,11 @@ uint64_t high = (x[0] >> 32)
 
 All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.
 
+**Two equal arms.** Without a cache the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump ([rule.md](rule.md)). A compiler gives no such promise, so this is a way for assembly code only. It equals the total time and nothing else.
+
 ## A rule for firmware
 
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. Its time depends on the compiler, the memory, the cache and the address.
 2. Put a value barrier on the mask, and compare nothing that is wider than a register. A 64-bit comparison on a 32-bit core is a branch in the making.
-3. Then look at the machine code, not at the source. A search for conditional branches on a secret takes seconds and does not depend on the core.
+3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. A core with a data cache shows those, too.
 4. Switch the timing mode on for what it names: division, remainder, and on some cores multiplication. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.

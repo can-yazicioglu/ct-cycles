@@ -6,8 +6,8 @@ This page describes the test bench, one run, the programs and what guards the nu
 
 A core sits in a test bench with one memory for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
 
-- The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle.
-- The data memory always answers in the next cycle.
+- The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
+- The data memory always answers in the next cycle, whatever the address is.
 - There are no interrupts, no debugger and no second master on the bus.
 
 The results name the cores and their configurations like this:
@@ -34,7 +34,7 @@ Every input runs on a fresh model, from reset. A short program ([bench/runner.S]
 
 The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted. The second call is the one that counts. On cores without a cache and without a branch predictor both calls have to take the same time, or the run fails.
 
-The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when two secrets give different counts. The inputs of a function agree in everything that is public.
+The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when any two secrets give different counts. The inputs of a function agree in everything that is public.
 
 ## The programs
 
@@ -42,7 +42,7 @@ The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yaz
 
 Many builds give the same machine code. The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.) A code can begin at an address that is 0 or 2 modulo 4. Code from clang 15.0.6 asks for 0. This gives 169 cells of a code and a start, 46 of them with a branch on a secret.
 
-[programs/assembly.json](../programs/assembly.json) holds programs of a few lines: single instructions, a sweep over branches, controls, and one instruction on many operands ([ctcycles/assembly.py](../ctcycles/assembly.py)).
+[programs/assembly.json](../programs/assembly.json) holds short programs: single instructions, a sweep over branches, two equal arms, random programs, controls, and one instruction on many operands ([ctcycles/assembly.py](../ctcycles/assembly.py)).
 
 ## Paths and secrets
 
@@ -50,18 +50,25 @@ A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every 
 
 - In every run the core has to retire exactly the instructions of the path that the model expects.
 - More than one path exists exactly where a branch depends on a secret.
-- No address, no multiplication and no division in the corpus depends on a secret.
-- Every branch on a secret was seen in both directions. The exception is `ct_table_scan` of clang 15.0.6 at `-O2`, where an earlier branch already fixes the outcome of 14 later ones. There all 16 values of the secret were run.
+- No address, no factor of a multiplication and no operand of a division in the corpus is computed from a secret.
+- A branch on a secret can still choose an address. In 22 of the 31 codes, which are 45 of the 82 builds, the sequence of data addresses depends on the secret. `ct_cmovznz_u64` reads through one of two pointers, for example. This does not show here, because all data addresses are equally fast.
+- Every branch on a secret was seen in both directions. The exception is `ct_table_scan` of clang 15.0.6 at `-O2` and `-O3`, where an earlier branch already fixes the outcome of 14 later ones. There all 16 values of the secret were run.
 
-The last point matters. A test with random values would call `ct_add128` clean, because its rare direction needs an upper half that is zero.
+The last point matters. A test with random values would call `ct_add128` clean. Its rare direction needs a sum of the lower words that has the same upper 32 bits as one of them.
 
-Most codes have two paths, and the difference is the count of the path on which more of these branches fall through, minus the count of the other one. Two functions have more paths, one for every index of a table or every pattern of message bits. There index 0 is compared with index 15, and a message of zeros with a message of ones.
+Most codes have two paths, and the difference is the count of the path on which more of these branches fall through, minus the count of the other one. Two functions have more paths, one for every index of a table or every pattern of message bits. Whether their time depends on the secret is decided by all inputs. Where one difference is given for them, index 0 is compared with index 15, and a message of zeros with a message of ones.
 
 ## What guards the numbers
 
-- [tests/](../tests) compare the decoder with LLVM on every program and on all 16-bit patterns, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
+- [tests/](../tests) compare the decoder with LLVM on every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates the corpus a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It shares no code with the rest. Its results have to be equal in every count and every verdict.
+- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It shares no code with the rest. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once. There every count and every verdict has to be equal.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
-- [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on every layer, and checks that the check named for it fails, and for the right reason. The answers stand in [results/faults.tsv](../results/faults.tsv).
-- [tools/check_claims.py](../tools/check_claims.py) compares every number in the README and in these pages with the results. [claims.md](claims.md) is its list.
+- [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on every layer, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
+- [tools/check_claims.py](../tools/check_claims.py) compares every number that is written in digits in the README and in these pages, except [sources.md](sources.md), with the results. [claims.md](claims.md) is its list.
+
+## What this does not show
+
+- A simulation of source code says nothing about a finished chip, and a count of cycles says nothing about power.
+- Nothing competes for the bus here, and no fault is injected.
+- A difference in cycles means that the total time depends on the secret. Whether somebody could measure it in a product, and what it would tell, is another question. No attack was tried.

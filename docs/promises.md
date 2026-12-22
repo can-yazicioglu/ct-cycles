@@ -4,17 +4,20 @@ This page compares what the manuals of the three cores say about timing with wha
 
 ## The promises in short
 
-- **Ibex with `SecureIbex`** (`doc/03_reference/security.rst`): with `data_ind_timing` set, the execution time and the power consumption of an instruction shall not depend on input data. Branches behave the same way taken or not, and multiplication and division no longer finish early.
-- **CV32E40S** (`docs/user_manual/source/xsecure.rst`): with `dataindtiming` set, division, remainder and branches have a fixed latency. Zkt holds always (`intro.rst`).
+- **Ibex with `SecureIbex`** (`doc/03_reference/security.rst`): with `data_ind_timing` set, the execution time and the power consumption of all instructions shall not depend on input data. Three changes are named. A branch acts the same taken or not, and multiplication by zero or one and division by zero no longer end early.
+- **CV32E40S** (`docs/user_manual/source/xsecure.rst`): with `dataindtiming` set, the execution times of all instructions do not depend on the input data. Division, remainder and branches are named, which then have a fixed latency. Zkt holds always (`intro.rst`).
 - **Hazard3** (`doc/sections/introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
 
-Only time is looked at here, not power. Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list.
+Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list. This repository looks at time only, not at power.
 
 **What the manuals leave open, and say so**
-- Ibex: accesses to addresses that are not aligned, the instruction cache, fetching from a slow memory, and the optional branch predictor.
-- CV32E40S: accesses to addresses that are not aligned, stores to bufferable memory with wait states, and one more cycle for a branch or jump to a wide instruction that is not aligned.
+- Ibex: data addresses that are not aligned, the instruction cache, the memory from which it fetches, and the optional branch predictor.
+- CV32E40S: data addresses that are not aligned, stores to bufferable memory with wait states, and one more cycle for a branch or jump to a wide instruction that is not aligned. It names alignment rules for branch targets and data as a remedy.
+- Hazard3: the alignment of instructions, and waiting for the bus.
 
-Neither manual says anything about the instructions that a branch skips. The manual of Ibex says that an instruction across two words takes two fetches (`instruction_fetch.rst`). It names the cycle that this costs behind a branch for the optional branch predictor only.
+**What to know besides**
+- No manual says anything about the instructions that a branch skips.
+- On Ibex, too, a branch is followed by one more cycle if the next instruction is wide and not aligned. So with the mode on the two directions of a branch can still end one cycle apart. The security page does not mention this. The page on fetching says that an instruction across two words takes two fetches, and names the cycle behind a branch for the optional branch predictor only (`instruction_fetch.rst`).
 
 ## What was measured
 
@@ -22,23 +25,23 @@ Neither manual says anything about the instructions that a branch skips. The man
 
 | Core | Instructions with more than one count |
 | --- | --- |
-| Ibex `small` | `div` `divu` `rem` `remu` 9 to 44, branches 8 to 10 |
-| Ibex `opentitan`, mode off | `div` `divu` `rem` `remu` 8 to 43, branches 7 to 8 |
+| Ibex `small` | `div` `divu` `rem` `remu` 9 or 44, branches 8 or 10 |
+| Ibex `opentitan`, mode off | `div` `divu` `rem` `remu` 8 or 43, branches 7 or 8 |
 | Ibex `opentitan`, mode on | none |
-| CV32E40S, mode off | `div` `divu` `rem` `remu` 9 to 41, branches 8 to 9 |
+| CV32E40S, mode off | `div` `divu` `rem` `remu` 9 to 41, branches 8 or 9 |
 | CV32E40S, mode on | none |
-| Hazard3 with a fast multiplier | `div` `rem` 25 to 26, branches 7 to 8 |
-| Hazard3 without one | `mulh` `mulhsu` 40 to 43, `div` `rem` 41 to 42, branches 7 to 8 |
+| Hazard3 with a fast multiplier | `div` `rem` 25 or 26, branches 7 or 8 |
+| Hazard3 without one | `mulh` `mulhsu` 40 to 43, `div` `rem` 41 or 42, branches 7 or 8 |
 
 - With the mode on, each of the 50 instructions has one count on Ibex `opentitan` and on CV32E40S.
-- Every instruction of the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
+- Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
 - 300 pairs are a sample. For one circuit there is a proof, see below.
 
 The branches in this test lead to the next instruction. Nothing is skipped, and both directions go on with the same code.
 
 ## Controls
 
-Small programs whose answer follows from the rule. The table shows how many cycles longer the path takes on which the branch falls through. An arrow leads from the mode off to the mode on.
+Small programs whose answer follows from the rule. The table shows how many cycles longer the path takes on which the branch falls through, with memory that answers at once. An arrow leads from the mode off to the mode on.
 
 | Control | Ibex `small` | Ibex `opentitan` | CV32E40S | CV32E40S without PC hardening |
 | --- | --- | --- | --- | --- |
@@ -48,9 +51,11 @@ Small programs whose answer follows from the rule. The table shows how many cycl
 | padded for two cycles more | 0 | +1 → +2 | +1 → +2 | 0 → +2 |
 | padded with a branch that is always taken | 0 | 0 → +2 | +1 → +2 | 0 → +2 |
 
-The first two rows show the mode at work: a branch with nothing to skip, and two arms that do the same work. The other three are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off this works on both configurations of Ibex. With the mode on the paths are two cycles apart.
+The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on both rows are zero. With slower memory only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S. [rule.md](rule.md) says what two arms need so that the mode hides the branch.
 
-`control.divide` divides by a secret. On Ibex `opentitan` it takes 7 to 42 cycles with the mode off and 42 with it on, on CV32E40S 8 to 40 and 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. It takes one cycle more there, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
+The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off this works on both configurations of Ibex. With the mode on the paths are two cycles apart.
+
+`control.divide` is a function that divides by a secret. On Ibex `opentitan` a call takes 7 or 42 cycles with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
 
 ## A proof for Hazard3's sequential circuit
 
@@ -59,4 +64,4 @@ Without the fast multiplier Hazard3 multiplies and divides in one sequential cir
 - **`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per cycle. A second check shows that such an operation does come to its last step, so the claim is not empty.
 - **`mulh` and `mulhsu`: refuted**, as the manual says. The solver returns two pairs of operands for each, and the simulated core takes a different time for them, too.
 
-The proof covers this circuit at the pinned commit. It says nothing about the rest of the core. [formal/prove.py](../formal/prove.py) runs it in under a minute.
+The proof covers this circuit at the pinned commit. It says nothing about the rest of the core. [formal/prove.py](../formal/prove.py) runs it in one to three minutes.

@@ -14,10 +14,9 @@
   "differ off": 14,
   "differ on": 25,
   "exposed": 14,
-  "none": 3,
-  "larger": 10,
-  "turned": 1,
-  "hidden": 3
+  "hidden": 3,
+  "both": 11,
+  "none": 3
  },
  "main result in builds and functions": {
   "exposed": {
@@ -55,207 +54,15 @@
    ]
   }
  },
- "all cells by setting": {
-  "ibex-opentitan, 0 wait states, call any": {
-   "cells": 46,
-   "differ off": 22,
-   "differ on": 39,
-   "exposed": 21,
-   "none": 3,
-   "larger": 15,
-   "turned": 3,
-   "hidden": 4
-  },
-  "ibex-opentitan, 1 wait states, call any": {
-   "cells": 46,
-   "differ off": 41,
-   "differ on": 36,
-   "turned": 20,
-   "hidden": 7,
-   "none": 3,
-   "larger": 14,
-   "exposed": 2
-  },
-  "ibex-opentitan, 2 wait states, call any": {
-   "cells": 46,
-   "differ off": 38,
-   "differ on": 36,
-   "turned": 17,
-   "hidden": 7,
-   "none": 3,
-   "larger": 14,
-   "exposed": 5
-  },
-  "ibex-opentitan, 3 wait states, call any": {
-   "cells": 46,
-   "differ off": 38,
-   "differ on": 36,
-   "turned": 17,
-   "hidden": 7,
-   "none": 3,
-   "larger": 14,
-   "exposed": 5
-  },
-  "ibex-opentitan-cache, 0 wait states, call 1": {
-   "cells": 46,
-   "differ off": 46,
-   "differ on": 40,
-   "turned": 30,
-   "hidden": 6,
-   "larger": 9,
-   "smaller": 1
-  },
-  "ibex-opentitan-cache, 0 wait states, call 2": {
-   "cells": 46,
-   "differ off": 22,
-   "differ on": 39,
-   "exposed": 21,
-   "none": 3,
-   "larger": 15,
-   "turned": 3,
-   "hidden": 4
-  },
-  "ibex-opentitan-cache, 1 wait states, call 1": {
-   "cells": 46,
-   "differ off": 41,
-   "differ on": 37,
-   "turned": 23,
-   "hidden": 9,
-   "exposed": 5,
-   "smaller": 1,
-   "larger": 8
-  },
-  "ibex-opentitan-cache, 1 wait states, call 2": {
-   "cells": 46,
-   "differ off": 22,
-   "differ on": 39,
-   "exposed": 21,
-   "none": 3,
-   "larger": 15,
-   "turned": 3,
-   "hidden": 4
-  },
-  "ibex-opentitan-cache, 2 wait states, call 1": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 36,
-   "turned": 20,
-   "hidden": 10,
-   "exposed": 7,
-   "smaller": 1,
-   "larger": 8
-  },
-  "ibex-opentitan-cache, 2 wait states, call 2": {
-   "cells": 46,
-   "differ off": 26,
-   "differ on": 36,
-   "hidden": 9,
-   "exposed": 19,
-   "larger": 14,
-   "none": 1,
-   "turned": 3
-  },
-  "ibex-opentitan-cache, 3 wait states, call 1": {
-   "cells": 46,
-   "differ off": 40,
-   "differ on": 37,
-   "turned": 22,
-   "hidden": 9,
-   "exposed": 6,
-   "smaller": 1,
-   "larger": 8
-  },
-  "ibex-opentitan-cache, 3 wait states, call 2": {
-   "cells": 46,
-   "differ off": 29,
-   "differ on": 40,
-   "same": 2,
-   "turned": 8,
-   "larger": 13,
-   "hidden": 6,
-   "exposed": 17
-  },
-  "cv32e40s, 0 wait states, call any": {
-   "cells": 46,
-   "differ off": 22,
-   "differ on": 39,
-   "exposed": 21,
-   "none": 3,
-   "larger": 15,
-   "turned": 3,
-   "hidden": 4
-  },
-  "cv32e40s, 1 wait states, call any": {
-   "cells": 46,
-   "differ off": 40,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 18,
-   "exposed": 3,
-   "none": 3,
-   "larger": 11,
-   "same": 1
-  },
-  "cv32e40s, 2 wait states, call any": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 24,
-   "none": 3,
-   "larger": 5,
-   "exposed": 4
-  },
-  "cv32e40s, 3 wait states, call any": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 24,
-   "none": 3,
-   "larger": 5,
-   "exposed": 4
-  },
-  "cv32e40s-unhardened-pc, 0 wait states, call any": {
-   "cells": 46,
-   "differ off": 41,
-   "differ on": 39,
-   "turned": 28,
-   "none": 3,
-   "larger": 9,
-   "exposed": 2,
-   "hidden": 4
-  },
-  "cv32e40s-unhardened-pc, 1 wait states, call any": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 24,
-   "none": 3,
-   "larger": 5,
-   "exposed": 4
-  },
-  "cv32e40s-unhardened-pc, 2 wait states, call any": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 24,
-   "none": 3,
-   "larger": 5,
-   "exposed": 4
-  },
-  "cv32e40s-unhardened-pc, 3 wait states, call any": {
-   "cells": 46,
-   "differ off": 39,
-   "differ on": 33,
-   "hidden": 10,
-   "turned": 24,
-   "none": 3,
-   "larger": 5,
-   "exposed": 4
-  }
+ "hidden codes that stay hidden, by extra cycles per fetch": {
+  "0": 3,
+  "1": 0,
+  "2": 0,
+  "3": 0
+ },
+ "branching codes whose data addresses depend on the secret": {
+  "codes": 22,
+  "builds": 45
  },
  "start 0 by setting": {
   "ibex-opentitan, 0 wait states, call any": {
@@ -263,199 +70,180 @@
    "differ off": 14,
    "differ on": 25,
    "exposed": 14,
-   "none": 3,
-   "larger": 10,
-   "turned": 1,
-   "hidden": 3
+   "hidden": 3,
+   "both": 11,
+   "none": 3
   },
   "ibex-opentitan, 1 wait states, call any": {
    "codes": 31,
    "differ off": 26,
    "differ on": 26,
-   "turned": 17,
+   "exposed": 2,
    "hidden": 2,
-   "none": 3,
-   "larger": 7,
-   "exposed": 2
+   "both": 24,
+   "none": 3
   },
   "ibex-opentitan, 2 wait states, call any": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
-   "turned": 14,
+   "exposed": 5,
    "hidden": 2,
-   "none": 3,
-   "larger": 7,
-   "exposed": 5
+   "both": 21,
+   "none": 3
   },
   "ibex-opentitan, 3 wait states, call any": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
-   "turned": 14,
+   "exposed": 5,
    "hidden": 2,
-   "none": 3,
-   "larger": 7,
-   "exposed": 5
+   "both": 21,
+   "none": 3
   },
   "ibex-opentitan-cache, 0 wait states, call 1": {
    "codes": 31,
    "differ off": 31,
    "differ on": 28,
-   "turned": 21,
+   "exposed": 0,
    "hidden": 3,
-   "larger": 6,
-   "smaller": 1
+   "both": 28,
+   "none": 0
   },
   "ibex-opentitan-cache, 0 wait states, call 2": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
    "exposed": 14,
-   "none": 3,
-   "larger": 10,
-   "turned": 1,
-   "hidden": 3
+   "hidden": 3,
+   "both": 11,
+   "none": 3
   },
   "ibex-opentitan-cache, 1 wait states, call 1": {
    "codes": 31,
-   "differ off": 30,
+   "differ off": 31,
    "differ on": 26,
-   "turned": 19,
+   "exposed": 0,
    "hidden": 5,
-   "exposed": 1,
-   "smaller": 1,
-   "larger": 5
+   "both": 26,
+   "none": 0
   },
   "ibex-opentitan-cache, 1 wait states, call 2": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
    "exposed": 14,
-   "none": 3,
-   "larger": 10,
-   "turned": 1,
-   "hidden": 3
+   "hidden": 3,
+   "both": 11,
+   "none": 3
   },
   "ibex-opentitan-cache, 2 wait states, call 1": {
    "codes": 31,
-   "differ off": 26,
-   "differ on": 25,
-   "turned": 14,
-   "hidden": 6,
-   "exposed": 5,
-   "smaller": 1,
-   "larger": 5
+   "differ off": 28,
+   "differ on": 26,
+   "exposed": 3,
+   "hidden": 5,
+   "both": 23,
+   "none": 0
   },
   "ibex-opentitan-cache, 2 wait states, call 2": {
    "codes": 31,
-   "differ off": 17,
+   "differ off": 18,
    "differ on": 23,
+   "exposed": 12,
    "hidden": 7,
-   "exposed": 13,
-   "larger": 9,
-   "none": 1,
-   "turned": 1
+   "both": 11,
+   "none": 1
   },
   "ibex-opentitan-cache, 3 wait states, call 1": {
    "codes": 31,
-   "differ off": 27,
+   "differ off": 28,
    "differ on": 26,
-   "turned": 16,
+   "exposed": 3,
    "hidden": 5,
-   "exposed": 4,
-   "smaller": 1,
-   "larger": 5
+   "both": 23,
+   "none": 0
   },
   "ibex-opentitan-cache, 3 wait states, call 2": {
    "codes": 31,
    "differ off": 19,
    "differ on": 26,
-   "same": 2,
-   "turned": 5,
+   "exposed": 12,
    "hidden": 5,
-   "larger": 7,
-   "exposed": 12
+   "both": 14,
+   "none": 0
   },
   "cv32e40s, 0 wait states, call any": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
    "exposed": 14,
-   "none": 3,
-   "larger": 10,
-   "turned": 1,
-   "hidden": 3
+   "hidden": 3,
+   "both": 11,
+   "none": 3
   },
   "cv32e40s, 1 wait states, call any": {
    "codes": 31,
    "differ off": 26,
    "differ on": 23,
+   "exposed": 2,
    "hidden": 5,
-   "none": 3,
-   "larger": 8,
-   "turned": 13,
-   "exposed": 2
+   "both": 21,
+   "none": 3
   },
   "cv32e40s, 2 wait states, call any": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
+   "exposed": 3,
    "hidden": 5,
-   "none": 3,
-   "larger": 3,
-   "turned": 17,
-   "exposed": 3
+   "both": 20,
+   "none": 3
   },
   "cv32e40s, 3 wait states, call any": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
+   "exposed": 3,
    "hidden": 5,
-   "none": 3,
-   "larger": 3,
-   "turned": 17,
-   "exposed": 3
+   "both": 20,
+   "none": 3
   },
   "cv32e40s-unhardened-pc, 0 wait states, call any": {
    "codes": 31,
    "differ off": 26,
    "differ on": 25,
-   "turned": 17,
-   "none": 3,
-   "larger": 6,
    "exposed": 2,
-   "hidden": 3
+   "hidden": 3,
+   "both": 23,
+   "none": 3
   },
   "cv32e40s-unhardened-pc, 1 wait states, call any": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
+   "exposed": 3,
    "hidden": 5,
-   "none": 3,
-   "larger": 3,
-   "turned": 17,
-   "exposed": 3
+   "both": 20,
+   "none": 3
   },
   "cv32e40s-unhardened-pc, 2 wait states, call any": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
+   "exposed": 3,
    "hidden": 5,
-   "none": 3,
-   "larger": 3,
-   "turned": 17,
-   "exposed": 3
+   "both": 20,
+   "none": 3
   },
   "cv32e40s-unhardened-pc, 3 wait states, call any": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
+   "exposed": 3,
    "hidden": 5,
-   "none": 3,
-   "larger": 3,
-   "turned": 17,
-   "exposed": 3
+   "both": 20,
+   "none": 3
   }
  },
  "cells with the differences of the main setting, warm cache": {
@@ -468,42 +256,176 @@
   "ibex-opentitan, 0 wait states": {
    "codes": 15,
    "other differences": 5,
-   "mode on, differ at one start only": 3
+   "mode on, differ at one start only": 3,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 15,
+    "differ on": 26,
+    "exposed": 13,
+    "hidden": 2,
+    "both": 13,
+    "none": 3
+   }
   },
   "ibex-opentitan, 1 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7
+   "mode on, differ at one start only": 7,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 26,
+    "differ on": 23,
+    "exposed": 2,
+    "hidden": 5,
+    "both": 21,
+    "none": 3
+   }
   },
   "ibex-opentitan, 2 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7
+   "mode on, differ at one start only": 7,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 25,
+    "differ on": 23,
+    "exposed": 3,
+    "hidden": 5,
+    "both": 20,
+    "none": 3
+   }
   },
   "ibex-opentitan, 3 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7
+   "mode on, differ at one start only": 7,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 25,
+    "differ on": 23,
+    "exposed": 3,
+    "hidden": 5,
+    "both": 20,
+    "none": 3
+   }
   },
   "cv32e40s, 0 wait states": {
    "codes": 15,
    "other differences": 5,
-   "mode on, differ at one start only": 3
+   "mode on, differ at one start only": 3,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 15,
+    "differ on": 26,
+    "exposed": 13,
+    "hidden": 2,
+    "both": 13,
+    "none": 3
+   }
   },
   "cv32e40s, 1 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8
+   "mode on, differ at one start only": 8,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 27,
+    "differ on": 21,
+    "exposed": 1,
+    "hidden": 7,
+    "both": 20,
+    "none": 3
+   }
   },
   "cv32e40s, 2 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8
+   "mode on, differ at one start only": 8,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 26,
+    "differ on": 21,
+    "exposed": 2,
+    "hidden": 7,
+    "both": 19,
+    "none": 3
+   }
   },
   "cv32e40s, 3 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8
+   "mode on, differ at one start only": 8,
+   "all codes, these at 2": {
+    "codes": 31,
+    "differ off": 26,
+    "differ on": 21,
+    "exposed": 2,
+    "hidden": 7,
+    "both": 19,
+    "none": 3
+   }
+  }
+ },
+ "equal arms": {
+  "ibex-opentitan, call any": {
+   "same alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 768
+   },
+   "another alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 384
+   }
+  },
+  "ibex-opentitan-cache, call 1": {
+   "same alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 403
+   },
+   "another alignment": {
+    "pairs": 768,
+    "off": 6,
+    "on": 377
+   }
+  },
+  "ibex-opentitan-cache, call 2": {
+   "same alignment": {
+    "pairs": 768,
+    "off": 16,
+    "on": 739
+   },
+   "another alignment": {
+    "pairs": 768,
+    "off": 22,
+    "on": 374
+   }
+  },
+  "cv32e40s, call any": {
+   "same alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 768
+   },
+   "another alignment": {
+    "pairs": 768,
+    "off": 8,
+    "on": 376
+   }
+  },
+  "cv32e40s-unhardened-pc, call any": {
+   "same alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 768
+   },
+   "another alignment": {
+    "pairs": 768,
+    "off": 0,
+    "on": 376
+   }
   }
  },
  "codes whose branches skip": {
@@ -573,6 +495,30 @@
   ],
   "fetch sweep": [
    10880,
+   0
+  ],
+  "costs arms": [
+   6144,
+   0
+  ],
+  "costs arms with a branch predictor": [
+   1536,
+   0
+  ],
+  "fetch arms": [
+   30720,
+   0
+  ],
+  "costs random": [
+   2256,
+   0
+  ],
+  "costs random with a branch predictor": [
+   564,
+   0
+  ],
+  "fetch random": [
+   11280,
    0
   ],
   "costs control": [
@@ -852,353 +798,453 @@
    ]
   }
  },
+ "ct_add128 with a barrier, by extra cycles per fetch": {
+  "0": [
+   20,
+   0
+  ],
+  "1": [
+   20,
+   20
+  ],
+  "2": [
+   0,
+   20
+  ],
+  "3": [
+   0,
+   20
+  ]
+ },
  "operand pairs": 300,
  "instructions tried": 50,
  "instructions with more than one count": {
   "ibex-small none": {
    "div": [
     9,
-    44
+    44,
+    2
    ],
    "divu": [
     9,
-    44
+    44,
+    2
    ],
    "rem": [
     9,
-    44
+    44,
+    2
    ],
    "remu": [
     9,
-    44
+    44,
+    2
    ],
    "beq": [
     8,
-    10
+    10,
+    2
    ],
    "bne": [
     8,
-    10
+    10,
+    2
    ],
    "blt": [
     8,
-    10
+    10,
+    2
    ],
    "bge": [
     8,
-    10
+    10,
+    2
    ],
    "bltu": [
     8,
-    10
+    10,
+    2
    ],
    "bgeu": [
     8,
-    10
+    10,
+    2
    ],
    "c.beqz": [
     8,
-    10
+    10,
+    2
    ],
    "c.bnez": [
     8,
-    10
+    10,
+    2
    ]
   },
   "ibex-opentitan off": {
    "div": [
     8,
-    43
+    43,
+    2
    ],
    "divu": [
     8,
-    43
+    43,
+    2
    ],
    "rem": [
     8,
-    43
+    43,
+    2
    ],
    "remu": [
     8,
-    43
+    43,
+    2
    ],
    "beq": [
     7,
-    8
+    8,
+    2
    ],
    "bne": [
     7,
-    8
+    8,
+    2
    ],
    "blt": [
     7,
-    8
+    8,
+    2
    ],
    "bge": [
     7,
-    8
+    8,
+    2
    ],
    "bltu": [
     7,
-    8
+    8,
+    2
    ],
    "bgeu": [
     7,
-    8
+    8,
+    2
    ],
    "c.beqz": [
     7,
-    8
+    8,
+    2
    ],
    "c.bnez": [
     7,
-    8
+    8,
+    2
    ]
   },
   "ibex-opentitan on": {},
   "ibex-opentitan-cache off": {
    "div": [
     8,
-    43
+    43,
+    2
    ],
    "divu": [
     8,
-    43
+    43,
+    2
    ],
    "rem": [
     8,
-    43
+    43,
+    2
    ],
    "remu": [
     8,
-    43
+    43,
+    2
    ],
    "beq": [
     7,
-    8
+    8,
+    2
    ],
    "bne": [
     7,
-    8
+    8,
+    2
    ],
    "blt": [
     7,
-    8
+    8,
+    2
    ],
    "bge": [
     7,
-    8
+    8,
+    2
    ],
    "bltu": [
     7,
-    8
+    8,
+    2
    ],
    "bgeu": [
     7,
-    8
+    8,
+    2
    ],
    "c.beqz": [
     7,
-    8
+    8,
+    2
    ],
    "c.bnez": [
     7,
-    8
+    8,
+    2
    ]
   },
   "ibex-opentitan-cache on": {},
   "cv32e40s off": {
    "div": [
     9,
-    41
+    41,
+    13
    ],
    "divu": [
     9,
-    41
+    41,
+    12
    ],
    "rem": [
     9,
-    41
+    41,
+    13
    ],
    "remu": [
     9,
-    41
+    41,
+    12
    ],
    "beq": [
     8,
-    9
+    9,
+    2
    ],
    "bne": [
     8,
-    9
+    9,
+    2
    ],
    "blt": [
     8,
-    9
+    9,
+    2
    ],
    "bge": [
     8,
-    9
+    9,
+    2
    ],
    "bltu": [
     8,
-    9
+    9,
+    2
    ],
    "bgeu": [
     8,
-    9
+    9,
+    2
    ],
    "c.beqz": [
     8,
-    9
+    9,
+    2
    ],
    "c.bnez": [
     8,
-    9
+    9,
+    2
    ]
   },
   "cv32e40s on": {},
   "cv32e40s-unhardened-pc off": {
    "div": [
     9,
-    41
+    41,
+    13
    ],
    "divu": [
     9,
-    41
+    41,
+    12
    ],
    "rem": [
     9,
-    41
+    41,
+    13
    ],
    "remu": [
     9,
-    41
+    41,
+    12
    ],
    "beq": [
     7,
-    9
+    9,
+    2
    ],
    "bne": [
     7,
-    9
+    9,
+    2
    ],
    "blt": [
     7,
-    9
+    9,
+    2
    ],
    "bge": [
     7,
-    9
+    9,
+    2
    ],
    "bltu": [
     7,
-    9
+    9,
+    2
    ],
    "bgeu": [
     7,
-    9
+    9,
+    2
    ],
    "c.beqz": [
     7,
-    9
+    9,
+    2
    ],
    "c.bnez": [
     7,
-    9
+    9,
+    2
    ]
   },
   "cv32e40s-unhardened-pc on": {},
   "hazard3-default none": {
    "div": [
     25,
-    26
+    26,
+    2
    ],
    "rem": [
     25,
-    26
+    26,
+    2
    ],
    "beq": [
     7,
-    8
+    8,
+    2
    ],
    "bne": [
     7,
-    8
+    8,
+    2
    ],
    "blt": [
     7,
-    8
+    8,
+    2
    ],
    "bge": [
     7,
-    8
+    8,
+    2
    ],
    "bltu": [
     7,
-    8
+    8,
+    2
    ],
    "bgeu": [
     7,
-    8
+    8,
+    2
    ],
    "c.beqz": [
     7,
-    8
+    8,
+    2
    ],
    "c.bnez": [
     7,
-    8
+    8,
+    2
    ]
   },
   "hazard3-parameters none": {
    "mulh": [
     40,
-    43
+    43,
+    4
    ],
    "mulhsu": [
     40,
-    43
+    43,
+    3
    ],
    "div": [
     41,
-    42
+    42,
+    2
    ],
    "rem": [
     41,
-    42
+    42,
+    2
    ],
    "beq": [
     7,
-    8
+    8,
+    2
    ],
    "bne": [
     7,
-    8
+    8,
+    2
    ],
    "blt": [
     7,
-    8
+    8,
+    2
    ],
    "bge": [
     7,
-    8
+    8,
+    2
    ],
    "bltu": [
     7,
-    8
+    8,
+    2
    ],
    "bgeu": [
     7,
-    8
+    8,
+    2
    ],
    "c.beqz": [
     7,
-    8
+    8,
+    2
    ],
    "c.bnez": [
     7,
-    8
+    8,
+    2
    ]
   }
  }
