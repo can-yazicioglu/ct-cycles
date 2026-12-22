@@ -1,0 +1,33 @@
+{
+  "comment": "Everything that is fetched and never copied into this repository. tools/fetch.py checks out exactly these commits.",
+  "ibex": {
+    "url": "https://github.com/lowRISC/ibex",
+    "commit": "85b41d552f14f17c3ef7e45d49f92fa216289785",
+    "date": "2026-12-21",
+    "licence": "Apache-2.0",
+    "use": "core"
+  },
+  "cv32e40s": {
+    "url": "https://github.com/openhwgroup/cv32e40s",
+    "commit": "9d9cae78b01a11458953133d1173c61933a2ba86",
+    "date": "2024-10-31",
+    "licence": "Solderpad Hardware Licence 2.0",
+    "use": "core"
+  },
+  "hazard3": {
+    "url": "https://github.com/Wren6991/Hazard3",
+    "commit": "8af992930f71a69b0e06c38734c1094f41a05ca0",
+    "date": "2026-03-12",
+    "tag": "v1.1.1",
+    "licence": "Apache-2.0",
+    "use": "core"
+  },
+  "constant-time-mcu": {
+    "url": "https://github.com/can-yazicioglu/constant-time-mcu",
+    "commit": "3237a070ee0196c725d797d9cd9324f8fb8547a5",
+    "date": "2026-12-15",
+    "tag": "v0.1.1",
+    "licence": "MIT",
+    "use": "corpus"
+  }
+}

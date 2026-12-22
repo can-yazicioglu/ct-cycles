@@ -1,0 +1,4 @@
+`verilator_config
+// The array of event counters is part register and part constant. Verilator can only schedule it
+// when it treats every counter on its own.
+split_var -module "cv32e40s_cs_registers" -var "mhpmcounter_q"
