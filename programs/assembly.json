@@ -89,6 +89,7 @@
 {"name":"control.equal-arms","function":"decision","group":"control","size":16,"builds":[],"objects":[],"code":{"0":["110000",[["110000","19c1050621a005060100010032958280"]]],"2":["110002",[["110002","19c1050621a005060100010032958280"]]]}},
 {"name":"control.padded-for-one","function":"decision","group":"control","size":14,"builds":[],"objects":[],"code":{"0":["110000",[["110000","19c1050619a00506010032958280"]]],"2":["110002",[["110002","19c1050619a00506010032958280"]]]}},
 {"name":"control.padded-for-two","function":"decision","group":"control","size":12,"builds":[],"objects":[],"code":{"0":["110000",[["110000","19c1050611a0050632958280"]]],"2":["110002",[["110002","19c1050611a0050632958280"]]]}},
+{"name":"control.padded-with-a-branch","function":"decision","group":"control","size":16,"builds":[],"objects":[],"code":{"0":["110000",[["110000","09c50506630200008280050601008280"]]],"2":["110002",[["110002","09c50506630200008280050601008280"]]]}},
 {"name":"control.divide","function":"operands","group":"control","size":6,"builds":[],"objects":[],"code":{"0":["110000",[["110000","33d5a5028280"]]],"2":["110002",[["110002","33d5a5028280"]]]}},
 {"name":"control.multiply-high","function":"operands","group":"control","size":6,"builds":[],"objects":[],"code":{"0":["110000",[["110000","3395a5028280"]]],"2":["110002",[["110002","3395a5028280"]]]}},
 {"name":"control.misaligned-load","function":"offset","group":"control","size":6,"builds":[],"objects":[],"code":{"0":["110000",[["110000","2e9508418280"]]],"2":["110002",[["110002","2e9508418280"]]]}},

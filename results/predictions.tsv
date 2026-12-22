@@ -89,51 +89,51 @@ fetch	sweep	hazard3-default	none	0	544	0
 fetch	sweep	hazard3-default	none	1	544	0	
 fetch	sweep	hazard3-default	none	2	544	0	
 fetch	sweep	hazard3-default	none	3	544	0	
-costs	control	ibex-small	none	0	20	2	control.misaligned-load
-costs	control	ibex-opentitan	off	0	20	2	control.misaligned-load
-costs	control	ibex-opentitan	on	0	20	2	control.misaligned-load
-costs	control	cv32e40s	off	0	20	2	control.misaligned-load
-costs	control	cv32e40s	on	0	20	2	control.misaligned-load
-costs	control	cv32e40s-unhardened-pc	off	0	20	0	
-costs	control	cv32e40s-unhardened-pc	on	0	20	0	
-costs	control	hazard3-parameters	none	0	18	0	
-costs	control	hazard3-default	none	0	36	0	
-fetch	control	ibex-small	none	0	20	2	control.misaligned-load
-fetch	control	ibex-small	none	1	20	0	
-fetch	control	ibex-small	none	2	20	1	control.misaligned-load
-fetch	control	ibex-small	none	3	20	0	
-fetch	control	ibex-opentitan	off	0	20	2	control.misaligned-load
-fetch	control	ibex-opentitan	off	1	20	1	control.misaligned-load
-fetch	control	ibex-opentitan	off	2	20	0	
-fetch	control	ibex-opentitan	off	3	20	0	
-fetch	control	ibex-opentitan	on	0	20	2	control.misaligned-load
-fetch	control	ibex-opentitan	on	1	20	1	control.misaligned-load
-fetch	control	ibex-opentitan	on	2	20	0	
-fetch	control	ibex-opentitan	on	3	20	0	
-fetch	control	cv32e40s	off	0	20	2	control.misaligned-load
-fetch	control	cv32e40s	off	1	20	0	
-fetch	control	cv32e40s	off	2	20	0	
-fetch	control	cv32e40s	off	3	20	0	
-fetch	control	cv32e40s	on	0	20	2	control.misaligned-load
-fetch	control	cv32e40s	on	1	20	0	
-fetch	control	cv32e40s	on	2	20	0	
-fetch	control	cv32e40s	on	3	20	0	
-fetch	control	cv32e40s-unhardened-pc	off	0	20	0	
-fetch	control	cv32e40s-unhardened-pc	off	1	20	0	
-fetch	control	cv32e40s-unhardened-pc	off	2	20	0	
-fetch	control	cv32e40s-unhardened-pc	off	3	20	0	
-fetch	control	cv32e40s-unhardened-pc	on	0	20	0	
-fetch	control	cv32e40s-unhardened-pc	on	1	20	0	
-fetch	control	cv32e40s-unhardened-pc	on	2	20	0	
-fetch	control	cv32e40s-unhardened-pc	on	3	20	0	
-fetch	control	hazard3-parameters	none	0	18	0	
-fetch	control	hazard3-parameters	none	1	18	0	
-fetch	control	hazard3-parameters	none	2	18	0	
-fetch	control	hazard3-parameters	none	3	18	0	
-fetch	control	hazard3-default	none	0	36	0	
-fetch	control	hazard3-default	none	1	36	0	
-fetch	control	hazard3-default	none	2	36	0	
-fetch	control	hazard3-default	none	3	36	0	
+costs	control	ibex-small	none	0	24	2	control.misaligned-load
+costs	control	ibex-opentitan	off	0	24	2	control.misaligned-load
+costs	control	ibex-opentitan	on	0	24	2	control.misaligned-load
+costs	control	cv32e40s	off	0	24	2	control.misaligned-load
+costs	control	cv32e40s	on	0	24	2	control.misaligned-load
+costs	control	cv32e40s-unhardened-pc	off	0	24	0	
+costs	control	cv32e40s-unhardened-pc	on	0	24	0	
+costs	control	hazard3-parameters	none	0	22	0	
+costs	control	hazard3-default	none	0	44	0	
+fetch	control	ibex-small	none	0	24	2	control.misaligned-load
+fetch	control	ibex-small	none	1	24	0	
+fetch	control	ibex-small	none	2	24	1	control.misaligned-load
+fetch	control	ibex-small	none	3	24	0	
+fetch	control	ibex-opentitan	off	0	24	2	control.misaligned-load
+fetch	control	ibex-opentitan	off	1	24	1	control.misaligned-load
+fetch	control	ibex-opentitan	off	2	24	0	
+fetch	control	ibex-opentitan	off	3	24	0	
+fetch	control	ibex-opentitan	on	0	24	2	control.misaligned-load
+fetch	control	ibex-opentitan	on	1	24	1	control.misaligned-load
+fetch	control	ibex-opentitan	on	2	24	0	
+fetch	control	ibex-opentitan	on	3	24	0	
+fetch	control	cv32e40s	off	0	24	2	control.misaligned-load
+fetch	control	cv32e40s	off	1	24	0	
+fetch	control	cv32e40s	off	2	24	0	
+fetch	control	cv32e40s	off	3	24	0	
+fetch	control	cv32e40s	on	0	24	2	control.misaligned-load
+fetch	control	cv32e40s	on	1	24	0	
+fetch	control	cv32e40s	on	2	24	0	
+fetch	control	cv32e40s	on	3	24	0	
+fetch	control	cv32e40s-unhardened-pc	off	0	24	0	
+fetch	control	cv32e40s-unhardened-pc	off	1	24	0	
+fetch	control	cv32e40s-unhardened-pc	off	2	24	0	
+fetch	control	cv32e40s-unhardened-pc	off	3	24	0	
+fetch	control	cv32e40s-unhardened-pc	on	0	24	0	
+fetch	control	cv32e40s-unhardened-pc	on	1	24	0	
+fetch	control	cv32e40s-unhardened-pc	on	2	24	0	
+fetch	control	cv32e40s-unhardened-pc	on	3	24	0	
+fetch	control	hazard3-parameters	none	0	22	0	
+fetch	control	hazard3-parameters	none	1	22	0	
+fetch	control	hazard3-parameters	none	2	22	0	
+fetch	control	hazard3-parameters	none	3	22	0	
+fetch	control	hazard3-default	none	0	44	0	
+fetch	control	hazard3-default	none	1	44	0	
+fetch	control	hazard3-default	none	2	44	0	
+fetch	control	hazard3-default	none	3	44	0	
 costs	corpus	ibex-small	none	0	291	0	
 costs	corpus	ibex-opentitan	off	0	291	0	
 costs	corpus	ibex-opentitan	on	0	291	0	

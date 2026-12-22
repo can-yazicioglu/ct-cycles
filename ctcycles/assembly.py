@@ -87,6 +87,12 @@ def control_programs():
         # other. This is padding by the clock, for a core on which a taken branch costs more.
         "control.padded-for-one": ("decision", arms(1)),
         "control.padded-for-two": ("decision", arms(0)),
+        # One arm is padded with a branch that is always taken, as in the example branch-padding of
+        # Chroniton (github.com/anishathalye/chroniton). Then both paths pay for one taken branch, on
+        # every core on which a branch that falls through costs as much as a nop.
+        "control.padded-with-a-branch": ("decision", [
+            compressed("c.beqz a0, 2f"), work, full("beq x0, x0, 1f"), "1:", compressed("c.jr ra"),
+            "2:", work, nop, compressed("c.jr ra")]),
         # Instructions whose own time can depend on a secret operand.
         "control.divide": ("operands", [full("divu a0, a1, a0"), compressed("c.jr ra")]),
         "control.multiply-high": ("operands", [full("mulh a0, a1, a0"), compressed("c.jr ra")]),

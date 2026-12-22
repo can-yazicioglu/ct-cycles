@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Plant one fault at a time and see whether the check that is meant to catch it does.
+
+Each fault changes one place in a copy of this repository. The command next to it has to fail, and
+its output has to contain the words that name the reason, so that a check which fails for another
+reason does not count. Before that, the same command has to pass on a copy without a fault.
+Writes results/faults.tsv.
+
+Usage: python3 tools/plant_faults.py [--check] [name ...]
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Callable, NamedTuple
+
+ROOT = Path(__file__).resolve().parent.parent
+COPIES = ROOT / "build/faults"
+OUTPUT = ROOT / "results/faults.tsv"
+CORPUS_PYTHON = "third_party/constant-time-mcu/.venv/bin/python"
+FORMAL_PYTHON = os.environ.get("FORMAL_PYTHON", "python3")
+
+
+class Fault(NamedTuple):
+    name: str
+    layer: str
+    what: str       # in plain words
+    path: str       # of the changed file
+    edit: Callable  # the text of the file to the text with the fault
+    command: str    # has to fail
+    reason: str     # a pattern that the output has to contain
+
+
+def swap(old, new):
+    """An edit that replaces a text which occurs exactly once."""
+    def edit(text):
+        if text.count(old) != 1:
+            raise SystemExit(f"{text.count(old)} times in the file, expected once: {old}")
+        return text.replace(old, new)
+    return edit
+
+
+def without_inputs(function, names):
+    """An edit that takes inputs out of programs/corpus_inputs.json."""
+    def edit(text):
+        listing = json.loads(text)
+        entry = next(f for f in listing if f["function"] == function)
+        kept = [i for i in entry["inputs"] if i["name"] not in names]
+        assert len(kept) == len(entry["inputs"]) - len(names)
+        entry["inputs"] = kept
+        return json.dumps(listing)
+    return edit
+
+
+def measured(group, target, wait=0):
+    return f"python3 -m ctcycles.measure --check --groups {group} --targets {target} --waits {wait}"
+
+
+def tested(name):
+    return f"python3 -m unittest tests.{name}"
+
+
+PREDICTED = "python3 -m ctcycles.predict --check"
+CLAIMED = "python3 tools/check_claims.py"
+REPORTED = "python3 -m ctcycles.report && "
+SECOND = "python3 crosscheck/compare.py"
+PROVED = f"{FORMAL_PYTHON} formal/prove.py --check"
+SMALL = "hazard3-parameters"  # the model that builds fastest
+
+FAULTS = (
+    # ---- the bench
+    Fault("clock-starts-late", "bench", "The clock starts one cycle late.", "bench/bench.cpp",
+          swap("if (marks_ % 2 == 1) started_ = cycle_;", "if (marks_ % 2 == 1) started_ = cycle_ + 1;"),
+          measured("cost", SMALL), "DIFFERENT"),
+    Fault("results-not-compared", "bench", "The result of the function is not compared.", "bench/bench.cpp",
+          swap("if (input_.returns && result != input_.result)", "if (false)"),
+          tested("test_bench.Alarms"), "FAIL: test_a_wrong_result_ends_the_run"),
+    Fault("buffers-not-compared", "bench", "The buffers are not compared.", "bench/bench.cpp",
+          swap("if (!memory_.holds(s))", "if (false)"),
+          tested("test_bench.Alarms"), "FAIL: test_a_wrong_buffer_ends_the_run"),
+    Fault("slower-memory", "bench", "Every fetch waits one cycle more than asked for.", "bench/bench.cpp",
+          swap("left_ = wait_;", "left_ = wait_ + 1;"),
+          measured("cost", SMALL, 1), "DIFFERENT"),
+    Fault("buffers-written-once", "bench", "The buffers are not written again before the second call.",
+          "bench/bench.cpp",
+          swap("for (const Segment& s : input_.fill) memory_.load(s);",
+               "if (outcome_.calls.empty()) for (const Segment& s : input_.fill) memory_.load(s);"),
+          measured("corpus", SMALL), "wrong buffer"),
+    Fault("byte-stores-wrong", "bench", "A store writes the whole word instead of the bytes it names.",
+          "bench/bench.cpp", swap("if (byte_enable >> i & 1) ram_[at + i]", "ram_[at + i]"),
+          measured("corpus", SMALL), "wrong buffer"),
+    # ---- the ports of the cores
+    Fault("mode-not-built-in", "port", "Ibex opentitan is built without its security features.",
+          "ctcycles/cores.py",
+          swap('", ".join(f".{k}({v})" for k, v in pairs)',
+               '", ".join(f".{k}({0 if k == \'SecureIbex\' else v})" for k, v in pairs)'),
+          measured("cost", "ibex-opentitan"), "expected mode"),
+    Fault("wrong-configuration", "port", "Hazard3 gets a fast multiplier in the configuration without one.",
+          "ctcycles/cores.py",
+          swap('return "`define HAZARD3_CONFIG\\n"', 'return "`define HAZARD3_CONFIG .MUL_FAST(1),\\n"'),
+          measured("cost", SMALL), "DIFFERENT"),
+    Fault("parity-wrong", "port", "CV32E40S gets a wrong parity bit with every answer.",
+          "rtl/core_port_cv32e40s.sv",
+          swap(".instr_rvalidpar_i   (~instr_rvalid_i)", ".instr_rvalidpar_i   (instr_rvalid_i)"),
+          measured("cost", "cv32e40s"), "alert"),
+    Fault("mode-swapped", "port", "The two settings of CV32E40S are swapped.", "ctcycles/cores.py",
+          swap('"cv32e40s": Target("cv32e40s", {"off": 0x18, "on": 0x19})',
+               '"cv32e40s": Target("cv32e40s", {"off": 0x19, "on": 0x18})'),
+          measured("control", "cv32e40s"), "DIFFERENT"),
+    # ---- the programs
+    Fault("wrong-level", "programs", "The builds for -O1 are compiled with the flags of -O2.",
+          "tools/make_corpus.py",
+          swap("_, record = cell.build_cell(spec, folder)",
+               '_, record = cell.build_cell({**spec, "level": spec["level"].replace("-O1", "-O2")}, folder)'),
+          f"{CORPUS_PYTHON} tools/make_corpus.py --check", "differs from the published one"),
+    Fault("one-bit-flipped", "programs", "One bit of a machine code is flipped, which turns an AND into an OR.",
+          "programs/corpus.json",
+          swap('[["110000","937615001385f6ff718d91c24d8d8280"]]', '[["110000","937615001385f6ff518d91c24d8d8280"]]'),
+          measured("corpus", SMALL), "WrongOutput"),
+    Fault("rare-inputs-missing", "programs", "ct_add128 has no input that takes its rare direction.",
+          "programs/corpus_inputs.json",
+          without_inputs("ct_add128", ("i0", "i1", "equal27", "equal28", "equal29", "equal30")),
+          tested("test_trace.Secrets"), "FAIL: test_every_branch_on_a_secret_was_seen_in_both_directions"),
+    # ---- the functional model
+    Fault("offset-misread", "model", "Two bits in the offset of a compressed branch are swapped.",
+          "ctcycles/isa.py", swap("(12, 12, 8), (6, 5, 6), (2, 2, 5)", "(12, 12, 8), (6, 5, 6), (2, 2, 4)"),
+          tested("test_isa"), "FAIL: test_"),
+    Fault("signed-comparison", "model", "sltu compares its operands as signed numbers.", "ctcycles/isa.py",
+          swap('"sltu": lambda a, b: a < b,', '"sltu": lambda a, b: signed(a) < signed(b),'),
+          tested("test_trace.Secrets"), "WrongOutput"),
+    Fault("secrets-lost-in-memory", "model", "A secret that was stored is no longer marked when it is loaded.",
+          "ctcycles/isa.py",
+          swap("value_secret = secret or not self.secret_bytes.isdisjoint(range(address, address + size))",
+               "value_secret = secret"),
+          tested("test_trace.Secrets"), "FAIL: test_a_path_depends_on_the_secret_exactly_where_a_branch_does"),
+    Fault("direction-forgotten", "model", "A path does not say which way a branch went.", "ctcycles/trace.py",
+          swap("return tuple(s.instruction.address | s.taken for s in self.steps)",
+               "return tuple(s.instruction.address for s in self.steps)"),
+          measured("control", SMALL), "DIFFERENT"),
+    # ---- the rule and its version for slower memory
+    Fault("alignment-forgotten", "rule", "The extra cycle for an instruction across two words is missing.",
+          "ctcycles/rule.py",
+          swap("return cycles + (fetches and following is not None and crosses_a_word(following))", "return cycles"),
+          tested("test_rule.OnePath"), "FAIL: test_a_wide_instruction_across_two_words"),
+    Fault("wrong-cost", "rule", "A branch that falls through costs 2 cycles on CV32E40S without PC hardening.",
+          "ctcycles/rule.py",
+          swap('("cv32e40s-unhardened-pc", "off"): Costs(load=1, store=1, load_use=1, jump=2, taken=3, untaken=1)',
+               '("cv32e40s-unhardened-pc", "off"): Costs(load=1, store=1, load_use=1, jump=2, taken=3, untaken=2)'),
+          PREDICTED, "DIFFERENT"),
+    Fault("queue-too-long", "rule", "The queue of Ibex small holds four words instead of three.",
+          "ctcycles/fetch.py", swap("queue.asked - queue.head // 4 < 3", "queue.asked - queue.head // 4 < 4"),
+          PREDICTED, "DIFFERENT"),
+    Fault("request-taken-back", "rule", "A core can take back a request that the memory has not accepted.",
+          "ctcycles/fetch.py",
+          swap("            queue, asks = Queue(redirect[1], memory), True\n",
+               "            queue, asks = Queue(redirect[1], memory), True\n            bus.offered = None\n"),
+          PREDICTED, "DIFFERENT"),
+    Fault("predictor-not-cleared", "rule", "The branch predictor of Hazard3 keeps an entry that was wrong.",
+          "ctcycles/fetch.py", swap("                elif not step.taken:\n                    prediction = None\n", ""),
+          PREDICTED, "DIFFERENT"),
+    # ---- the report
+    Fault("sign-ignored", "report", "A difference that turns its sign is not noticed.", "ctcycles/report.py",
+          swap("if (off < 0) != (on < 0):", "if False:"),
+          tested("test_report.Words"), "FAIL: test_each_word"),
+    Fault("both-starts-counted", "report", "The main result counts every code twice, once for each start.",
+          "ctcycles/report.py",
+          swap('"main result": words_of(differences_table, MAIN, 0, "any", start=0)',
+               '"main result": words_of(differences_table, MAIN, 0, "any")'),
+          REPORTED + CLAIMED, "README.md"),
+    Fault("wrong-pair", "report", "Index 14 of a table is taken for the largest one.", "ctcycles/pairs.py",
+          swap('{0: "smallest", 15: "largest"}', '{0: "smallest", 14: "largest"}'),
+          REPORTED + SECOND, "differ"),
+    # ---- the published numbers
+    Fault("count-edited", "results", "One count in a table is changed by one.", "results/corpus/hazard3-parameters.tsv",
+          lambda text: re.sub(r"(ct_csubq\.clang15-O1\t0\t0\t)(\d+)", lambda m: m[1] + str(int(m[2]) + 1), text),
+          measured("corpus", SMALL), "DIFFERENT"),
+    Fault("readme-number", "results", "The README names one code too many.", "README.md",
+          None, CLAIMED, "README.md"),
+    Fault("second-count-edited", "results", "One count of the second simulator is changed by one.",
+          "crosscheck/results/counts.tsv", None, SECOND, "differ"),
+    # ---- the proof
+    Fault("circuit-leaves-early", "proof", "The circuit finishes at once when one factor is zero.",
+          "formal/prove.py",
+          swap("    head, end = text.rsplit", '    text = text.replace("assign op_rdy = ", "assign op_rdy = '
+               '!is_div && sign_preadj_done && ~|op_b_r || ")\n    head, end = text.rsplit'),
+          PROVED, "differs from the new answers"),
+    Fault("same-operands", "proof", "Both copies of the circuit get the same operands.", "formal/pair.sv",
+          swap(".op_a(a``n), .op_b(b``n)", ".op_a(a1), .op_b(b1)"),
+          PROVED, "differs from the new answers"),
+    Fault("nothing-free", "proof", "No operation may differ between the copies, so the claim is empty.",
+          "formal/pair.sv", swap("is_free = (`FREE >> code) & 1'b1;", "is_free = 1'b0;"),
+          PROVED, "differs from the new answers"),
+)
+
+
+def copy_of(name, own_build):
+    """A copy of the tracked files. The sources of the cores are shared, and the built models too
+    unless the fault would change them."""
+    folder = COPIES / name
+    if folder.exists():
+        shutil.rmtree(folder)
+    listing = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    for path in filter(None, listing.split("\0")):
+        (folder / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / path, folder / path)
+    (folder / "third_party").symlink_to(ROOT / "third_party")
+    if not own_build:
+        (folder / "build").symlink_to(ROOT / "build")
+    return folder
+
+
+def run(command, folder):
+    done = subprocess.run(command, cwd=folder, shell=True, capture_output=True, text=True,
+                          env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    return done.returncode, done.stdout + done.stderr
+
+
+def changes_a_model(fault):
+    return fault.path.startswith(("bench/", "rtl/", "ctcycles/cores.py"))
+
+
+def plant(fault, passed):
+    if fault.command not in passed:
+        code, output = run(fault.command, copy_of("none", False))
+        if code:
+            raise SystemExit(f"without a fault this fails: {fault.command}\n{output[-3000:]}")
+        passed.add(fault.command)
+    folder = copy_of(fault.name, changes_a_model(fault))
+    path = folder / fault.path
+    before = path.read_text()
+    after = fault.edit(before)
+    assert after != before
+    path.write_text(after)
+    code, output = run(fault.command, folder)
+    if not code:
+        return "MISSED"
+    return "caught" if re.search(fault.reason, output) else "failed for another reason:\n" + output[-2000:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="only these faults")
+    parser.add_argument("--check", action="store_true", help="do not write the table")
+    parser.add_argument("--without", nargs="*", default=[], help="leave out these layers")
+    options = parser.parse_args()
+    chosen = [f for f in FAULTS if (not options.names or f.name in options.names) and f.layer not in options.without]
+    passed, rows, status = set(), [("layer", "fault", "what", "check", "answer")], 0
+    for fault in chosen:
+        answer = plant(fault, passed)
+        print(f"{fault.layer:9} {fault.name:26} {answer}", flush=True)
+        status |= answer != "caught"
+        shown = fault.command.replace(FORMAL_PYTHON, "python3")
+        rows.append((fault.layer, fault.name, fault.what, shown, answer.splitlines()[0]))
+    print(f"{sum(row[-1] == 'caught' for row in rows)} of {len(chosen)} faults caught")
+    if not options.check and len(chosen) == len(FAULTS) and not status:
+        OUTPUT.write_text("\n".join("\t".join(row) for row in rows) + "\n")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

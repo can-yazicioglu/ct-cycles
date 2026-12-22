@@ -17,6 +17,10 @@ control.padded-for-two	0	0	11	20	30	40
 control.padded-for-two	0	1	11	18	27	36
 control.padded-for-two	2	0	11	18	27	36
 control.padded-for-two	2	1	11	20	30	40
+control.padded-with-a-branch	0	0	11	20	30	40
+control.padded-with-a-branch	0	1	11	18	27	36
+control.padded-with-a-branch	2	0	11	18	27	36
+control.padded-with-a-branch	2	1	11	20	30	40
 control.divide	0	0	8,43	12,46	18,50	24,54
 control.divide	2	0	9,44	14,48	21,53	28,58
 control.multiply-high	0	0	10	14	21	24

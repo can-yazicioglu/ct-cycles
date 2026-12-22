@@ -451,15 +451,15 @@
    0
   ],
   "costs control": [
-   158,
+   190,
    10
   ],
   "costs control with a branch predictor": [
-   36,
+   44,
    0
   ],
   "fetch control": [
-   776,
+   936,
    13
   ],
   "costs corpus": [
