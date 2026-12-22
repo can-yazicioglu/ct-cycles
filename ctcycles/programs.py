@@ -8,12 +8,6 @@ from . import layout
 ROOT = layout.ROOT
 FOLDER = ROOT / "programs"
 
-# Every group of programs with the files that hold its programs and its inputs.
-GROUPS = {
-    "corpus": ("corpus", "corpus_inputs"),
-    "barrier": ("corpus", "corpus_inputs"),
-}
-
 STARTS = (0, 2)  # where the code begins, modulo 4: compressed code may start at either
 
 
@@ -112,6 +106,13 @@ def load_functions(name):
 
 
 def load_group(group):
-    """The programs of a group, and all functions that they can belong to."""
-    listing, functions = GROUPS[group]
-    return [p for p in load_programs(listing) if p.group == group], load_functions(functions)
+    """The programs of a group, and the functions that they can belong to."""
+    if group in ("corpus", "barrier"):
+        listing, functions = load_programs("corpus"), load_functions("corpus_inputs")
+    else:
+        from . import assembly
+        listing, functions = load_programs("assembly"), assembly.functions()
+    return [p for p in listing if p.group == group], functions
+
+
+GROUPS = ("corpus", "barrier", "cost", "sweep", "control", "operand")

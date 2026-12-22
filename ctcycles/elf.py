@@ -17,8 +17,10 @@ class Elf:
         self.data = data
         self.entry, _, section_table = struct.unpack_from("<3I", data, 24)
         section_count, = struct.unpack_from("<H", data, 48)
+        name_section, = struct.unpack_from("<H", data, 50)
         self._sections = [struct.unpack_from("<10I", data, section_table + 40 * i)
                           for i in range(section_count)]
+        self._names = self._sections[name_section][4]
 
     @classmethod
     def read(cls, path):
@@ -33,6 +35,14 @@ class Elf:
                 out.append((address, self.data[offset:offset + size] if kind != 8 else bytes(size)))
         return out
 
+    def _text(self, offset):
+        return self.data[offset:self.data.index(b"\0", offset)].decode()
+
+    def named_sections(self):
+        """The bytes of every section that is loaded, by section name."""
+        return {self._text(self._names + name): self.data[offset:offset + size]
+                for name, kind, flags, _, offset, size, _, _, _, _ in self._sections if flags & 2 and kind != 8}
+
     def symbols(self):
         """Every named symbol that is defined in the file, by name."""
         out = {}
@@ -42,7 +52,7 @@ class Elf:
             names = self._sections[link][4]
             for at in range(offset, offset + size, 16):
                 name, value, length, info, _, section = struct.unpack_from("<IIIBBH", self.data, at)
-                text = self.data[names + name:self.data.index(b"\0", names + name)].decode()
+                text = self._text(names + name)
                 if text and section:
                     out[text] = Symbol(text, value, length, info & 15 == 2)
         return out
