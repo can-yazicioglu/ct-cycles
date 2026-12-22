@@ -1,0 +1,83 @@
+"""The rule and its version for slower memory, on paths of a few instructions and on the measured tables."""
+import unittest
+
+from ctcycles import bench, cores, fetch, isa, measure, pairs, predict, rule
+
+ON, OFF = rule.COSTS["ibex-opentitan", "on"], rule.COSTS["ibex-opentitan", "off"]
+
+
+def path(*instructions):
+    """Steps from (size, name, taken) triples, laid out one after the other from address 0."""
+    steps, address = [], 0
+    for size, name, taken in instructions:
+        step = isa.Instruction(address, size, name, 0, 0, 0, 0)
+        address += size
+        steps.append(isa.Step(step, address, taken, False))
+    return steps
+
+
+class OnePath(unittest.TestCase):
+    def test_a_branch_that_falls_through_pays_with_the_mode_on(self):
+        steps = path((2, "beq", False), (2, "addi", False), (2, "jalr", False))
+        self.assertEqual(rule.predict(steps, OFF), 3 + 1 + 1 + 2)
+        self.assertEqual(rule.predict(steps, ON), 3 + 3 + 1 + 2)
+
+    def test_a_wide_instruction_across_two_words_costs_a_cycle_where_the_core_fetches_anew(self):
+        steps = path((2, "beq", False), (4, "addi", False), (2, "jalr", False))
+        self.assertEqual(rule.predict(steps, OFF), 3 + 1 + 1 + 2)
+        self.assertEqual(rule.predict(steps, ON), 3 + 3 + 1 + 1 + 2)
+
+    def test_the_change_is_the_difference_of_two_predictions(self):
+        for steps in (path((2, "beq", False), (4, "addi", False), (2, "jalr", False)),
+                      path((4, "bne", True), (2, "beq", False), (2, "jalr", False))):
+            self.assertEqual(rule.change(steps, OFF, ON), rule.predict(steps, ON) - rule.predict(steps, OFF))
+
+    def test_an_instruction_without_a_fixed_cost_is_refused(self):
+        with self.assertRaises(rule.NoFixedCost):
+            rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)
+
+
+class Tables(unittest.TestCase):
+    """These use the committed tables in results/."""
+
+    def test_the_rule_and_the_replay_agree_when_memory_answers_at_once(self):
+        guests = bench.load_guests()
+        for group in ("sweep", "corpus"):
+            for cell in measure.cells_of(group):
+                for (target, _), costs in rule.COSTS.items():
+                    if target == "hazard3-default":
+                        continue  # its branch predictor is known to the replay only
+                    guest = guests[cores.MODELS[cores.TARGETS[target].model].guest]
+                    for p in cell.paths:
+                        replayed = fetch.predict(target, costs, 0, p, cell.program.code[cell.start], guest)
+                        self.assertEqual(replayed, (rule.predict(p.steps, costs),), (target, cell.program.name))
+
+    def test_every_miss_is_one_of_the_known_ones(self):
+        known = {("cv32e40s", "cost.empty")} | {(t, "control.misaligned-load") for t in cores.TARGETS}
+        for line in predict.OUTPUT.read_text().splitlines()[1:]:
+            name, _, target, _, _, predicted, missed, which = line.split("\t")
+            self.assertGreater(int(predicted), 0)
+            if name == "costs" and target == "hazard3-default":
+                continue  # a branch predictor makes the past count
+            if missed != "0":
+                self.assertIn((target, which), known)
+
+    def test_switching_the_mode_on_changes_a_difference_by_what_the_rule_says(self):
+        for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
+            measured = measure.load("corpus", target)
+            for cell in measure.cells_of("corpus"):
+                pair = pairs.pair_of(cell)
+                if not pair:
+                    continue
+
+                def difference(mode):
+                    first, second = (measured[cell.program.name, cell.start, p.number][mode, 0][0][-1] for p in pair)
+                    return first - second
+
+                costs = rule.COSTS[target, "off"], rule.COSTS[target, "on"]
+                expected = rule.change(pair[0].steps, *costs) - rule.change(pair[1].steps, *costs)
+                self.assertEqual(difference("on") - difference("off"), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
