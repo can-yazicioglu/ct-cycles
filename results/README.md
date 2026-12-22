@@ -1,0 +1,30 @@
+# The tables
+
+Every table is tab-separated text with a head line. `make verify` measures all counts again and compares them with these files.
+
+## Counts
+
+One folder for each group of programs, and in it one file for each core and configuration. [docs/method.md](../docs/method.md) explains the names.
+
+| Folder | Programs |
+| --- | --- |
+| `corpus` | the machine codes of constant-time-mcu |
+| `barrier`, `repair` | the same with a value barrier, and `ct_add128` written in other ways |
+| `cost`, `sweep` | single instructions, and branches that skip a few of them |
+| `arms`, `random` | two equal arms, and random programs |
+| `control`, `operand` | controls, and one instruction on many pairs of operands |
+
+A line is one path of one program, that is one sequence of executed instructions. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. A core with a cache or a branch predictor has two counts, `10/7`, for the first and the second call. Several counts with commas between them mean that inputs with the same path took different times.
+
+## What follows from them
+
+| File | Content |
+| --- | --- |
+| `verdicts.tsv` | does the secret change the path, and does it change the time? One line for each core, mode and speed |
+| `differences.tsv` | for each code that branches on a secret: the difference between two paths with the mode off and on |
+| `repairs.tsv` | for each build that branches: what each repair does to it |
+| `predictions.tsv` | how many counts the rule and the replay predict, and how many of them are wrong |
+| `summary.json` | single numbers, by name. [docs/claims.md](../docs/claims.md) says where each one is used |
+| `origin.tsv` | for each build of `ct_add128`, plain and repaired: the decisions in the intermediate code and the branches in the machine code |
+| `faults.tsv` | the planted faults and what happened to them |
+| `formal.json` | the answers of the proof |

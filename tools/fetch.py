@@ -13,8 +13,10 @@ SOURCES = json.loads((ROOT / "config" / "sources.json").read_text())
 
 
 def git(folder, *arguments):
-    return subprocess.run(["git", "-C", str(folder), *arguments], check=True, capture_output=True,
-                          text=True).stdout.strip()
+    done = subprocess.run(["git", "-C", str(folder), *arguments], capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"git {arguments[0]} failed: {done.stderr.strip()}")
+    return done.stdout.strip()
 
 
 def fetch(name):
@@ -25,9 +27,8 @@ def fetch(name):
         git(folder, "init", "--quiet")
         git(folder, "remote", "add", "origin", source["url"])
     # A commit names its content, so a check-out of this commit is the pinned source.
-    try:
-        git(folder, "cat-file", "-e", source["commit"] + "^{commit}")
-    except subprocess.CalledProcessError:
+    if subprocess.run(["git", "-C", str(folder), "cat-file", "-e", source["commit"] + "^{commit}"],
+                      capture_output=True).returncode:
         print(f"{name}: fetching {source['commit'][:12]} from {source['url']}")
         git(folder, "fetch", "--quiet", "--depth", "1", "origin", source["commit"])
     git(folder, "checkout", "--quiet", "--detach", source["commit"])

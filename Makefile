@@ -7,8 +7,10 @@
 # make formal      the proof
 # make corpus      compile the programs again (downloads three compilers)
 #
-# faults, formal and crosscheck need the packages of requirements.txt. Install them into a
-# virtual environment and name its Python: make formal PYTHON=.venv/bin/python
+# What Ubuntu 24.04 has to provide: git make g++ python3 verilator. Three of the tests compare the
+# decoder with LLVM and need llvm-18, too. crosscheck also needs clang and llvm.
+# faults, formal and crosscheck need the packages of requirements.txt. Install them into a virtual
+# environment (python3-venv) and name its Python: make formal PYTHON=.venv/bin/python
 # One of the faults is planted in a compiler run, so faults also needs make corpus once.
 
 PYTHON := python3
@@ -28,6 +30,7 @@ check: tests numbers
 
 tests: cores
 	$(PYTHON) -m unittest discover tests
+	@command -v llvm-objdump-18 > /dev/null || echo "Three tests were skipped. They need the package llvm-18."
 
 # Needs no simulator.
 numbers:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the main result in about a minute: the codes that branch on a secret, on Ibex opentitan.
+"""Measure the main result: the codes that branch on a secret, on Ibex opentitan. Takes a minute or two.
 
 It takes one input for each of the two paths of a code, runs both with the mode off and on, and
 prints the counts. The machine code is stored in this repository, so no compiler for RISC-V is
@@ -16,7 +16,7 @@ from ctcycles import bench, cores, measure, pairs, report  # noqa: E402
 import fetch  # noqa: E402
 
 TARGETS = {"ibex-opentitan": "Ibex, configuration opentitan, cache off",
-           "cv32e40s": "CV32E40S with PC hardening, as after reset",
+           "cv32e40s": "CV32E40S with PC hardening",
            "cv32e40s-unhardened-pc": "CV32E40S without PC hardening"}
 SHOWN = ("ct_sel_and_or.clang18-O1", "ct_cmovznz_u64.clang18-Os", "ct_add128.clang17-O1", "ct_csubq.clang15-O1")
 
@@ -43,7 +43,7 @@ def main():
         off, on = (found[mode][0] - found[mode][1] for mode in ("off", "on"))
         words[report.word(off, on)] += 1
         shown[cell.program.name] = [f"{a} and {b}, {gap(a - b)}" for a, b in found.values()]
-    print(f"\n{TARGETS[target]}, memory that answers at once.")
+    print(f"\n{TARGETS[target]}, memory that answers at once, code on a word boundary.")
     print("Cycles of the two paths that a secret selects:\n")
     print(f"{'':30}{'mode off':24}mode on")
     for name in SHOWN:
@@ -52,7 +52,7 @@ def main():
     total = sum(words.values())
     print(f"\nOf {total} machine codes, {total - words['none'] - words['exposed']} differ with the mode off "
           f"and {total - words['none'] - words['hidden']} with it on.")
-    print(f"The difference appears in {words['exposed']} and disappears in {words['hidden']}.")
+    print(f"The mode exposes the branch in {words['exposed']} of them and hides it in {words['hidden']}.")
 
 
 if __name__ == "__main__":

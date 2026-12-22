@@ -96,7 +96,7 @@ Deutschmann and others proved for the two-stage pipeline of Ibex that the mode m
 
 ## Layout
 
-`bench/`, `rtl/` test bench and wrappers · `ctcycles/` model, rule, evaluation · `programs/`, `repairs/` machine code and sources · `crosscheck/` second way · `formal/` proof · `results/` all tables
+`bench/`, `rtl/` test bench and wrappers · `ctcycles/` model, rule, evaluation · `programs/`, `repairs/` machine code and sources · `crosscheck/` second way · `formal/` proof · `results/` all tables ([what is in them](results/README.md))
 
 ## Licence
 
