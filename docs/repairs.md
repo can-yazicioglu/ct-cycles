@@ -1,0 +1,43 @@
+# What removes the difference, and what it costs
+
+All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The price is the change of the slower path in cycles, with the mode off, and of the code size of the function in bytes. The table covers the 82 builds that branch on a secret, at start address 0 modulo 4.
+
+| What is done | Still branches on the secret | Time differs, mode off | Time differs, mode on | Cycles | Bytes |
+| --- | --- | --- | --- | --- | --- |
+| as compiled | 82 of 82 | 41 | 59 |  |  |
+| empty barrier | 20 of 82 | 20 | 0 | +2 (0 to +87) | +4 (-354 to +150) |
+| empty `volatile` barrier | 20 of 82 | 20 | 0 | +2 (0 to +103) | +4 (-354 to +150) |
+| XOR with a volatile zero | 20 of 82 | 20 | 0 | +5 (+1 to +120) | +18 (+6 to +292) |
+| `ct_add128`, barrier before the comparison | 20 of 20 | 20 | 20 | 0 | 0 |
+| `ct_add128`, carry by logic operations | 0 of 20 | 0 | 0 | -1 | +4 (+4 to +12) |
+| `ct_add128`, added in 32-bit halves | 0 of 20 | 0 | 0 | -4 | -8 (-8 to 0) |
+
+**The mode alone** is not a repair. It takes the difference away from some builds and gives one to others.
+
+**A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved: from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
+
+**`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
+
+```c
+    x[0] += y[0];
+    uint64_t carry = barrier(x[0] < y[0]);
+    x[1] += y[1] + carry;
+```
+
+RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0, and it is back in all 15 builds that can begin at 2.
+
+**What works is not to compare.** [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
+
+```c
+    uint64_t low = (x[0] & 0xffffffff) + (y[0] & 0xffffffff);
+    uint64_t high = (x[0] >> 32) + (y[0] >> 32) + (low >> 32);
+```
+
+All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.
+
+## A rule for firmware
+
+1. Treat a branch on a secret as an error in the binary, whatever the core promises. Its time depends on the compiler, the memory, the cache and the address.
+2. Put a value barrier on the mask, and compare nothing that is wider than a register. A 64-bit comparison on a 32-bit core is a branch in the making.
+3. Then look at the machine code, not at the source. A search for conditional branches on a secret takes seconds and does not depend on the core.
+4. Switch the timing mode on for what it names: division, remainder, and on some cores multiplication. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.
