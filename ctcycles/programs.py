@@ -107,7 +107,7 @@ def load_functions(name):
 
 def load_group(group):
     """The programs of a group, and the functions that they can belong to."""
-    if group in ("corpus", "barrier"):
+    if group in ("corpus", "barrier", "repair"):
         listing, functions = load_programs("corpus"), load_functions("corpus_inputs")
     else:
         from . import assembly
@@ -115,4 +115,4 @@ def load_group(group):
     return [p for p in listing if p.group == group], functions
 
 
-GROUPS = ("corpus", "barrier", "cost", "sweep", "control", "operand")
+GROUPS = ("corpus", "barrier", "repair", "cost", "sweep", "control", "operand")
