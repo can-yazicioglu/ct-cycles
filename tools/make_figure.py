@@ -15,17 +15,17 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = "ibex-opentitan"
 
 # The figure is narrow on purpose, so that its text stays readable on a phone.
-WIDTH, HEIGHT = 480, 552
-LEFT, RIGHT = 128, 330            # where the lines begin and end
-TOP, UNIT = 114, 22               # the height of +12, and of one cycle
-LINE, STEP = 1.45, 1.75           # thickness of one line, and distance to the next one
+WIDTH, HEIGHT = 424, 668
+LEFT, RIGHT = 118, 306            # where the lines begin and end
+TOP, UNIT = 142, 27               # the height of +12, and of one cycle
+LINE, STEP = 1.25, 1.4            # thickness of one line, and distance to the next one
 HIGHEST = 12
 
 COLOURS = {
-    "light": {"ink": "#191919", "quiet": "#666666", "grid": "#e7e7e7", "zero": "#191919", "rest": "#b4b4b4",
-              "exposed": "#f47230", "hidden": "#257de0"},
-    "dark": {"ink": "#efefef", "quiet": "#9c9c9c", "grid": "#303030", "zero": "#efefef", "rest": "#6f6f6f",
-             "exposed": "#e76624", "hidden": "#338ced"},
+    "light": {"ink": "#191919", "quiet": "#5f5f5f", "zero": "#191919", "rest": "#949494", "exposed": "#e25a12",
+              "hidden": "#257de0"},
+    "dark": {"ink": "#efefef", "quiet": "#a3a3a3", "zero": "#efefef", "rest": "#7c7c7c", "exposed": "#e76624",
+             "hidden": "#338ced"},
 }
 
 
@@ -68,6 +68,19 @@ def codes(count):
     return "1 code" if count == 1 else f"{count} codes"
 
 
+def labels(found, side, x, anchor, c):
+    """How many codes begin or end at each height."""
+    parts = []
+    for value in sorted({key[side] for key in found}, reverse=True):
+        count, y = codes(sum(n for key, n in found.items() if key[side] == value)), height_of(value)
+        if value:
+            parts.append(text(x, y + 5, f"{signed(value)}: {count}", 14, c["quiet"], anchor))
+        else:
+            parts += [text(x, y - 2, "same time", 14, c["ink"], anchor, "600"),
+                      text(x, y + 15, count, 14, c["ink"], anchor)]
+    return parts
+
+
 def draw(theme):
     c, found = COLOURS[theme], groups()
     total = {word: sum(n for key, n in found.items() if key[2] == word) for word in ("exposed", "hidden")}
@@ -78,19 +91,14 @@ def draw(theme):
         'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">',
         f"<title>With the mode on, {total['exposed']} of {everything} machine codes get a difference that was not "
         f"there, and {total['hidden']} lose theirs</title>",
-        text(16, 30, "How many cycles depend on the secret", 19, c["ink"], weight="600"),
-        text(16, 54, f"{everything} machine codes on Ibex, configuration opentitan", 15, c["quiet"]),
-        text(LEFT, 90, "mode off", 16, c["ink"], "middle", "600"),
-        text(RIGHT, 90, "mode on", 16, c["ink"], "middle", "600"),
+        text(16, 28, "How many cycles depend on the secret", 19, c["ink"], weight="600"),
+        text(16, 52, f"{everything} machine codes on Ibex, configuration opentitan,", 15, c["quiet"]),
+        text(16, 72, "cache off, fast memory, code on a word boundary", 15, c["quiet"]),
+        text(LEFT, 116, "mode off", 16, c["ink"], "middle", "600"),
+        text(RIGHT, 116, "mode on", 16, c["ink"], "middle", "600"),
     ]
-    for cycles in (12, 8, 4, -4):
-        y = height_of(cycles)
-        parts.append(f'<line x1="{LEFT}" x2="{RIGHT}" y1="{y}" y2="{y}" stroke="{c["grid"]}" stroke-width="1"/>')
-        parts.append(text(LEFT - 14, y + 5, signed(cycles), 14, c["quiet"], "end"))
     y = height_of(0)
     parts.append(f'<line x1="{LEFT - 6}" x2="{RIGHT + 6}" y1="{y}" y2="{y}" stroke="{c["zero"]}" stroke-width="1"/>')
-    parts.append(text(LEFT - 14, y - 2, "same", 14, c["ink"], "end", "600"))
-    parts.append(text(LEFT - 14, y + 15, "time", 14, c["ink"], "end", "600"))
     # The two groups of the story lie on top.
     for key in sorted(found, key=lambda k: ("exposed", "hidden").index(k[2]) + 1 if k[2] in total else 0):
         colour = c.get(key[2], c["rest"])
@@ -98,10 +106,8 @@ def draw(theme):
             y1, y2 = (at[key] + (n + 0.5) * STEP for at in (starts, ends))
             parts.append(f'<line x1="{LEFT}" y1="{y1:.2f}" x2="{RIGHT}" y2="{y2:.2f}" stroke="{colour}" '
                          f'stroke-width="{LINE}"/>')
-    for value in sorted({key[1] for key in found}, reverse=True):
-        count = sum(n for key, n in found.items() if key[1] == value)
-        parts.append(text(RIGHT + 14, height_of(value) + 5, f"{signed(value)}: {codes(count)}", 14, c["quiet"]))
-    foot = height_of(-4) + 34
+    parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
+    foot = height_of(min(value for key in found for value in key[:2])) + 40
     for n, (word, sentence) in enumerate((("exposed", "no difference until the mode is on"),
                                           ("hidden", "the mode removes the difference"),
                                           (None, "a difference in both states, or in none"))):
