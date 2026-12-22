@@ -162,7 +162,7 @@ def instructions():
 # ---------------------------------------------------------------- why
 
 def skipped_by_secret_branches(cell):
-    """How many instructions each branch on the secret jumps over. None for a branch backwards."""
+    """The instructions that each branch on the secret jumps over. None for a branch backwards."""
     code = isa.Machine(cell.program.code[cell.start].segments)
     out = {}
     for path in cell.paths:
@@ -170,22 +170,33 @@ def skipped_by_secret_branches(cell):
             branch = step.instruction
             if not (step.secret and branch.kind == "branch"):
                 continue
-            address, target, count = branch.end, branch.address + branch.imm, 0
+            address, target, skipped = branch.end, branch.address + branch.imm, []
             while address < target:
-                address, count = code.fetch(address).end, count + 1
-            out[branch.address] = count if target > branch.address else None
+                skipped.append(code.fetch(address))
+                address = skipped[-1].end
+            out[branch.address] = skipped if target > branch.address else None
     return out
 
 
+def is_move(instruction):
+    """mv is an addition of zero, c.mv one with the register that always holds zero."""
+    return (instruction.name == "add" and instruction.rs1 == 0) or (
+        instruction.name == "addi" and instruction.rs1 != 0 and instruction.imm == 0)
+
+
 def codes_that_skip_one_instruction():
-    """For each word of the main result: the codes in which every branch on the secret jumps over
-    exactly one instruction, and all codes with that word."""
+    """For each word of the main result: all codes, those in which every branch on the secret jumps
+    over exactly one instruction, and those in which this instruction is a move."""
     out = {}
     for cell in cells("corpus"):
         if cell.start == 0 and len(cell.paths) > 1:
-            entry = out.setdefault(word(*(difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))), [0, 0])
-            entry[0] += set(skipped_by_secret_branches(cell).values()) == {1}
-            entry[1] += 1
+            entry = out.setdefault(word(*(difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))),
+                                   {"codes": 0, "one instruction": 0, "one move": 0})
+            skipped = skipped_by_secret_branches(cell).values()
+            single = all(s is not None and len(s) == 1 for s in skipped)
+            entry["codes"] += 1
+            entry["one instruction"] += single
+            entry["one move"] += single and all(is_move(s[0]) for s in skipped)
     return out
 
 
@@ -269,7 +280,7 @@ def summary(differences_table, repairs_table):
         "cells with the differences of the main setting, warm cache": warm_cache_numbers(differences_table),
         "start address": {f"{target}, {wait} wait states": start_numbers(differences_table, target, wait)
                           for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
-        "codes that skip one instruction, and all": codes_that_skip_one_instruction(),
+        "codes whose branches skip": codes_that_skip_one_instruction(),
         "differences that are no whole number of fetches": differences_of_partial_fetches(),
         "barrier programs": len({cell.program.name for cell in cells("barrier")}),
         "barrier cells": len(cells("barrier")),

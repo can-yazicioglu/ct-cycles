@@ -470,27 +470,32 @@
    "mode on, differ at one start only": 8
   }
  },
- "codes that skip one instruction, and all": {
-  "exposed": [
-   13,
-   14
-  ],
-  "none": [
-   0,
-   3
-  ],
-  "larger": [
-   0,
-   10
-  ],
-  "turned": [
-   1,
-   1
-  ],
-  "hidden": [
-   0,
-   3
-  ]
+ "codes whose branches skip": {
+  "exposed": {
+   "codes": 14,
+   "one instruction": 13,
+   "one move": 11
+  },
+  "none": {
+   "codes": 3,
+   "one instruction": 0,
+   "one move": 0
+  },
+  "larger": {
+   "codes": 10,
+   "one instruction": 0,
+   "one move": 0
+  },
+  "turned": {
+   "codes": 1,
+   "one instruction": 1,
+   "one move": 0
+  },
+  "hidden": {
+   "codes": 3,
+   "one instruction": 0,
+   "one move": 0
+  }
  },
  "differences that are no whole number of fetches": {
   "1": [

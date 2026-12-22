@@ -23,7 +23,7 @@ If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch 
 
 With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on the branch costs three cycles either way, and what is left is the `mv`.
 
-clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction.
+clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move.
 
 ## The costs
 
