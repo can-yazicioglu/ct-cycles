@@ -422,6 +422,90 @@
    "exposed": 3
   }
  },
+ "cells with the differences of the main setting, warm cache": {
+  "0": 45,
+  "1": 46,
+  "2": 39,
+  "3": 31
+ },
+ "start address": {
+  "ibex-opentitan, 0 wait states": {
+   "codes": 15,
+   "other differences": 5,
+   "mode on, differ at one start only": 3
+  },
+  "ibex-opentitan, 1 wait states": {
+   "codes": 15,
+   "other differences": 11,
+   "mode on, differ at one start only": 7
+  },
+  "ibex-opentitan, 2 wait states": {
+   "codes": 15,
+   "other differences": 11,
+   "mode on, differ at one start only": 7
+  },
+  "ibex-opentitan, 3 wait states": {
+   "codes": 15,
+   "other differences": 11,
+   "mode on, differ at one start only": 7
+  },
+  "cv32e40s, 0 wait states": {
+   "codes": 15,
+   "other differences": 5,
+   "mode on, differ at one start only": 3
+  },
+  "cv32e40s, 1 wait states": {
+   "codes": 15,
+   "other differences": 15,
+   "mode on, differ at one start only": 8
+  },
+  "cv32e40s, 2 wait states": {
+   "codes": 15,
+   "other differences": 15,
+   "mode on, differ at one start only": 8
+  },
+  "cv32e40s, 3 wait states": {
+   "codes": 15,
+   "other differences": 15,
+   "mode on, differ at one start only": 8
+  }
+ },
+ "codes that skip one instruction, and all": {
+  "exposed": [
+   13,
+   14
+  ],
+  "none": [
+   0,
+   3
+  ],
+  "larger": [
+   0,
+   10
+  ],
+  "turned": [
+   1,
+   1
+  ],
+  "hidden": [
+   0,
+   3
+  ]
+ },
+ "differences that are no whole number of fetches": {
+  "1": [
+   13,
+   460
+  ],
+  "2": [
+   0,
+   460
+  ],
+  "3": [
+   0,
+   460
+  ]
+ },
  "barrier programs": 130,
  "barrier cells": 229,
  "barrier cells that the corpus does not have": 213,

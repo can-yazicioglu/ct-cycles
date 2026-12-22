@@ -3,7 +3,7 @@ import json
 import unittest
 from collections import Counter
 
-from ctcycles import measure, report
+from ctcycles import cores, measure, report
 
 
 def rows(name):
@@ -57,6 +57,36 @@ class Summary(unittest.TestCase):
                     if r["target"] == target and r["wait"] == "0"}
         self.assertEqual(of("ibex-opentitan"), of("cv32e40s"))
         self.assertNotEqual(of("ibex-opentitan"), of("cv32e40s-unhardened-pc"))
+
+
+class SameDifferences(unittest.TestCase):
+    """Statements in docs/settings.md about settings that give the same differences."""
+
+    @staticmethod
+    def of(target, mode, wait, call=-1):
+        return {(c.program.name, c.start): report.difference("corpus", target, c, mode, wait, call)
+                for c in report.cells("corpus") if len(c.paths) > 1}
+
+    def test_hazard3_without_its_predictor_and_ibex_opentitan_with_the_mode_off(self):
+        for wait in measure.WAITS:
+            self.assertEqual(self.of("hazard3-parameters", "none", wait), self.of("ibex-opentitan", "off", wait))
+
+    def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
+        main = self.of("ibex-opentitan", "on", 0)
+        self.assertEqual(self.of("cv32e40s", "on", 0), main)
+        self.assertEqual(self.of("cv32e40s-unhardened-pc", "on", 0), main)
+
+    def test_three_codes_never_differ_in_total_without_cache_and_predictor(self):
+        quiet = set(self.of("ibex-small", "none", 0))
+        for target, settings in cores.TARGETS.items():
+            if settings.remembers:
+                continue
+            for mode in settings.modes:
+                for wait in measure.WAITS:
+                    for cell in report.cells("corpus"):
+                        if len(set(report.counts("corpus", target, cell, mode, wait, -1))) > 1:
+                            quiet.discard((cell.program.name, cell.start))
+        self.assertEqual(quiet, {(f"ct_table_scan.clang15-{level}", 0) for level in ("O1", "Os", "Oz")})
 
 
 if __name__ == "__main__":

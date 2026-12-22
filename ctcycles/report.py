@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from functools import cache
 
-from . import assembly, cores, measure, pairs, predict
+from . import assembly, cores, isa, measure, pairs, predict
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
@@ -159,6 +159,49 @@ def instructions():
     return out
 
 
+# ---------------------------------------------------------------- why
+
+def skipped_by_secret_branches(cell):
+    """How many instructions each branch on the secret jumps over. None for a branch backwards."""
+    code = isa.Machine(cell.program.code[cell.start].segments)
+    out = {}
+    for path in cell.paths:
+        for step in path.steps:
+            branch = step.instruction
+            if not (step.secret and branch.kind == "branch"):
+                continue
+            address, target, count = branch.end, branch.address + branch.imm, 0
+            while address < target:
+                address, count = code.fetch(address).end, count + 1
+            out[branch.address] = count if target > branch.address else None
+    return out
+
+
+def codes_that_skip_one_instruction():
+    """For each word of the main result: the codes in which every branch on the secret jumps over
+    exactly one instruction, and all codes with that word."""
+    out = {}
+    for cell in cells("corpus"):
+        if cell.start == 0 and len(cell.paths) > 1:
+            entry = out.setdefault(word(*(difference("corpus", MAIN, cell, mode, 0) for mode in ("off", "on"))), [0, 0])
+            entry[0] += set(skipped_by_secret_branches(cell).values()) == {1}
+            entry[1] += 1
+    return out
+
+
+def differences_of_partial_fetches():
+    """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch.
+    All targets without an instruction cache."""
+    out = {}
+    for wait in measure.WAITS[1:]:
+        found = [difference("corpus", target, cell, mode, wait, call)
+                 for target, settings in cores.TARGETS.items() if not target.endswith("-cache")
+                 for mode in settings.modes for call in calls_of(target)
+                 for cell in cells("corpus") if len(cell.paths) > 1]
+        out[str(wait)] = [sum(d % (1 + wait) != 0 for d in found), len(found)]
+    return out
+
+
 # ---------------------------------------------------------------- the summary
 
 def words_of(rows, target, wait, call, start=None):
@@ -180,6 +223,24 @@ def prediction_numbers():
         entry[0] += int(predicted)
         entry[1] += int(missed)
     return out
+
+
+def start_numbers(rows, target, wait):
+    """For the codes that can begin at 0 and at 2 modulo 4: how much the start address matters."""
+    by_start = {(r[3], r[4]): r for r in rows[1:] if r[0] == target and r[1] == wait}
+    both = [(by_start[program, 0], r) for (program, start), r in by_start.items() if start == 2]
+    return {"codes": len(both),
+            "other differences": sum(a[5:7] != b[5:7] for a, b in both),
+            "mode on, differ at one start only": sum((a[6] != 0) != (b[6] != 0) for a, b in both)}
+
+
+def warm_cache_numbers(rows):
+    """In how many cells the second call with a cache has the differences of the main setting."""
+    def of(target, wait, call):
+        return {(r[3], r[4]): r[5:7] for r in rows[1:] if r[:3] == (target, wait, call)}
+    main = of(MAIN, 0, "any")
+    return {str(wait): sum(found == main[key] for key, found in of(f"{MAIN}-cache", wait, 2).items())
+            for wait in measure.WAITS}
 
 
 def summary(differences_table, repairs_table):
@@ -205,6 +266,11 @@ def summary(differences_table, repairs_table):
                                  for t, w, c in settings},
         "start 0 by setting": {f"{t}, {w} wait states, call {c}": words_of(differences_table, t, w, c, start=0)
                                for t, w, c in settings},
+        "cells with the differences of the main setting, warm cache": warm_cache_numbers(differences_table),
+        "start address": {f"{target}, {wait} wait states": start_numbers(differences_table, target, wait)
+                          for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
+        "codes that skip one instruction, and all": codes_that_skip_one_instruction(),
+        "differences that are no whole number of fetches": differences_of_partial_fetches(),
         "barrier programs": len({cell.program.name for cell in cells("barrier")}),
         "barrier cells": len(cells("barrier")),
         "barrier cells that the corpus does not have": len(unseen),
