@@ -9,12 +9,16 @@ RETURN_ADDRESS = 0x0010_0FF0  # any word outside the function
 
 class Run(NamedTuple):
     input: object
-    steps: tuple   # of isa.Step
+    steps: tuple    # of isa.Step
+    result: int     # a0 at the end
+    buffers: tuple  # the filled buffers at the end, as (address, bytes)
 
     @property
     def path(self):
-        """The addresses of the executed instructions. Two inputs share a path when these agree."""
-        return tuple(s.instruction.address for s in self.steps)
+        """What identifies a path: the executed addresses, and for every branch its direction, which
+        the addresses do not show when a branch leads to the next instruction. The lowest bit of an
+        address is always zero, so it holds the direction."""
+        return tuple(s.instruction.address | s.taken for s in self.steps)
 
 
 class WrongOutput(Exception):
@@ -34,7 +38,8 @@ def run(code, function, case):
     for address, data in case.want:
         if machine.read_bytes(address, len(data)) != data:
             raise WrongOutput(f"{case.name}: buffer at {address:x}")
-    return Run(case, tuple(steps))
+    buffers = tuple((address, machine.read_bytes(address, len(data))) for address, data in case.fill)
+    return Run(case, tuple(steps), machine.registers[10], buffers)
 
 
 def run_all(code, function):

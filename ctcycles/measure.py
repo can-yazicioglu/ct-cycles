@@ -1,0 +1,149 @@
+"""Measure groups of programs on every target, in every mode and with every memory speed.
+
+For each group and target this writes one table to results/. A row is one path of one program,
+that is one sequence of executed instructions, and a cell holds the cycles that this path takes.
+Before a count is written, three things are checked for every single run: the outputs are right,
+the core retired exactly the path of the functional model, and all inputs with the same path took
+the same number of cycles, unless the program is one of those that are built to break this.
+
+Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ...] [--waits 0 1 2 3]
+"""
+import argparse
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from typing import NamedTuple
+
+from . import assembly, bench, cores, programs, trace
+
+RESULTS = programs.ROOT / "results"
+WAITS = (0, 1, 2, 3)
+
+
+class Path(NamedTuple):
+    """One sequence of executed instructions of a program, with the inputs that lead to it."""
+    number: int
+    inputs: tuple
+    steps: tuple
+
+
+class Cell(NamedTuple):
+    program: object
+    start: int
+    function: object
+    paths: tuple
+
+    def path_of(self, input_name):
+        return next(p for p in self.paths if input_name in p.inputs)
+
+
+class WrongPath(Exception):
+    pass
+
+
+def cells_of(group):
+    """Every program of a group at every start, with its paths in the order of their first input."""
+    listing, functions = programs.load_group(group)
+    out = []
+    for program in listing:
+        for start, code in sorted(program.code.items()):
+            function = functions[program.function]
+            runs = trace.run_all(code, function)
+            if group in assembly.GROUPS:
+                # These inputs carry no expected outputs, so the core has to agree with the model.
+                function = function._replace(inputs=tuple(
+                    r.input._replace(result=r.result, want=r.buffers) for r in runs))
+            found = {}
+            for r in runs:
+                found.setdefault(r.path, []).append(r)
+            out.append(Cell(program, start, function, tuple(
+                Path(n, tuple(r.input.name for r in runs), runs[0].steps)
+                for n, runs in enumerate(found.values()))))
+    return out
+
+
+def counts(cells, outcomes, calls):
+    """Cycles by (program, start, path). A tuple of calls if the target remembers, else one number.
+    Several values mean that inputs with the same path took different times."""
+    by_name = {(c.program.name, c.start): (c, {i: p for p in c.paths for i in p.inputs}) for c in cells}
+    hashes = {}
+    out = {}
+    for o in outcomes:
+        cell, path_by_input = by_name[o.program, o.start]
+        path = path_by_input[o.input]
+        key = o.program, o.start, path.number
+        if key not in hashes:
+            hashes[key] = bench.path_hash(s.instruction.address for s in path.steps)
+        for call in o.calls:
+            if (call.path_hash, call.instructions) != (hashes[key], len(path.steps)):
+                raise WrongPath(f"{key} {o.input}: the core did not follow the path of the model")
+        cycles = tuple(call.cycles for call in o.calls)
+        if calls == "last":
+            if len(set(cycles)) != 1:
+                raise WrongPath(f"{key} {o.input}: two calls from the same state took {cycles}")
+            cycles = cycles[-1:]
+        out.setdefault(key, set()).add(cycles)
+    return out
+
+
+def text_of(values):
+    return ",".join("/".join(map(str, v)) for v in sorted(values))
+
+
+def table(group, target_name, waits, workers):
+    target = cores.TARGETS[target_name]
+    cells = [c for c in cells_of(group)
+             if target.misaligned_loads or c.program.name != "control.misaligned-load"]
+    cores.build(target.model)
+    settings = [(mode, wait) for mode in target.modes for wait in waits]
+    simple = [(c.program, c.start, c.function.inputs) for c in cells]
+    with ThreadPoolExecutor(workers) as pool:
+        outcomes = list(pool.map(lambda s: bench.run(target_name, *s, simple), settings))
+    columns = [counts(cells, o, "each" if target.remembers else "last") for o in outcomes]
+    rows = ["\t".join(["program", "start", "path"] + [f"{mode}.{wait}" for mode, wait in settings])]
+    for cell in cells:
+        for path in cell.paths:
+            key = cell.program.name, cell.start, path.number
+            rows.append("\t".join([cell.program.name, str(cell.start), str(path.number)] +
+                                  [text_of(c[key]) for c in columns]))
+    return "\n".join(rows) + "\n"
+
+
+def load(group, target_name):
+    """Read a table back: {(program, start, path): {(mode, wait): list of cycles}}."""
+    lines = (RESULTS / group / f"{target_name}.tsv").read_text().splitlines()
+    settings = [(s.rsplit(".", 1)[0], int(s.rsplit(".", 1)[1])) for s in lines[0].split("\t")[3:]]
+    out = {}
+    for line in lines[1:]:
+        program, start, path, *values = line.split("\t")
+        out[program, int(start), int(path)] = {
+            s: [tuple(int(x) for x in v.split("/")) for v in value.split(",")]
+            for s, value in zip(settings, values)}
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--groups", nargs="+", default=list(programs.GROUPS))
+    parser.add_argument("--targets", nargs="+", default=list(cores.TARGETS))
+    parser.add_argument("--waits", nargs="+", type=int, default=list(WAITS))
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--check", action="store_true", help="compare with the committed tables")
+    options = parser.parse_args()
+    status = 0
+    for group in options.groups:
+        (RESULTS / group).mkdir(parents=True, exist_ok=True)
+        for target in options.targets:
+            text = table(group, target, options.waits, options.workers)
+            path = RESULTS / group / f"{target}.tsv"
+            if not options.check:
+                path.write_text(text)
+                print(f"{group} on {target}: written", flush=True)
+            else:
+                same = path.read_text() == text
+                status |= not same
+                print(f"{group} on {target}: {'identical' if same else 'DIFFERENT'}", flush=True)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
