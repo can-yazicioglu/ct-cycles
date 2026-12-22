@@ -6,7 +6,8 @@ Before a count is written, three things are checked for every single run: the ou
 the core retired exactly the path of the functional model, and all inputs with the same path took
 the same number of cycles, unless the program is one of those that are built to break this.
 
-Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ...] [--waits 0 1 2 3]
+Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ibex-small ...]
+       python3 -m ctcycles.measure --check [...] [--waits 0 ...] [--seed 1]   compare with the committed tables
 """
 import argparse
 import sys
@@ -17,6 +18,8 @@ from . import assembly, bench, cores, programs, trace
 
 RESULTS = programs.ROOT / "results"
 WAITS = (0, 1, 2, 3)
+# The operand programs ask about single instructions, so one memory speed is enough.
+WAITS_OF = {group: (0,) if group == "operand" else WAITS for group in programs.GROUPS}
 
 
 class Path(NamedTuple):
@@ -89,7 +92,7 @@ def text_of(values):
     return ",".join("/".join(map(str, v)) for v in sorted(values))
 
 
-def table(group, target_name, waits, workers):
+def table(group, target_name, waits, workers, seed=0):
     target = cores.TARGETS[target_name]
     cells = [c for c in cells_of(group)
              if target.misaligned_loads or c.program.name != "control.misaligned-load"]
@@ -97,7 +100,7 @@ def table(group, target_name, waits, workers):
     settings = [(mode, wait) for mode in target.modes for wait in waits]
     simple = [(c.program, c.start, c.function.inputs) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
-        outcomes = list(pool.map(lambda s: bench.run(target_name, *s, simple), settings))
+        outcomes = list(pool.map(lambda s: bench.run(target_name, *s, simple, seed), settings))
     columns = [counts(cells, o, "each" if target.remembers else "last") for o in outcomes]
     rows = ["\t".join(["program", "start", "path"] + [f"{mode}.{wait}" for mode, wait in settings])]
     for cell in cells:
@@ -106,6 +109,13 @@ def table(group, target_name, waits, workers):
             rows.append("\t".join([cell.program.name, str(cell.start), str(path.number)] +
                                   [text_of(c[key]) for c in columns]))
     return "\n".join(rows) + "\n"
+
+
+def with_columns(text, head):
+    """A committed table with only the columns that `head` names."""
+    lines = [line.split("\t") for line in text.splitlines()]
+    chosen = [lines[0].index(name) for name in head.split("\t")]
+    return "\n".join("\t".join(line[n] for n in chosen) for line in lines) + "\n"
 
 
 def load(group, target_name):
@@ -125,21 +135,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--groups", nargs="+", default=list(programs.GROUPS))
     parser.add_argument("--targets", nargs="+", default=list(cores.TARGETS))
-    parser.add_argument("--waits", nargs="+", type=int, default=list(WAITS))
+    parser.add_argument("--waits", nargs="+", type=int, help="with --check: only these memory speeds")
     parser.add_argument("--workers", type=int, default=2)
-    parser.add_argument("--check", action="store_true", help="compare with the committed tables")
+    parser.add_argument("--check", action="store_true", help="compare with the committed tables, write nothing")
+    parser.add_argument("--seed", type=int, default=0, help="start every register at a random value")
     options = parser.parse_args()
+    if not options.check and (options.seed or options.waits):
+        parser.error("the committed tables hold every memory speed and start from zero, so add --check")
     status = 0
     for group in options.groups:
+        waits = [w for w in WAITS_OF[group] if not options.waits or w in options.waits]
         (RESULTS / group).mkdir(parents=True, exist_ok=True)
         for target in options.targets:
-            text = table(group, target, options.waits, options.workers)
+            text = table(group, target, waits, options.workers, options.seed)
             path = RESULTS / group / f"{target}.tsv"
             if not options.check:
                 path.write_text(text)
                 print(f"{group} on {target}: written", flush=True)
             else:
-                same = path.read_text() == text
+                same = with_columns(path.read_text(), text.split("\n", 1)[0]) == text
                 status |= not same
                 print(f"{group} on {target}: {'identical' if same else 'DIFFERENT'}", flush=True)
     return status

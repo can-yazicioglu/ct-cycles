@@ -1,0 +1,66 @@
+"""What the functional model says about paths and secrets."""
+import unittest
+
+from ctcycles import measure, pairs
+
+
+def secret_steps(cell, *kinds):
+    return [s for p in cell.paths for s in p.steps if s.secret and s.instruction.kind in kinds]
+
+
+class Secrets(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cells = measure.cells_of("corpus")
+
+    def test_a_path_depends_on_the_secret_exactly_where_a_branch_does(self):
+        for cell in self.cells:
+            self.assertEqual(len(cell.paths) > 1, bool(secret_steps(cell, "branch")), cell.program.name)
+
+    def test_the_branch_of_a_loop_is_not_called_secret(self):
+        cell = next(c for c in self.cells if c.program.name == "ct_table_scan.clang15-O1")
+        branches = [s for s in cell.paths[0].steps if s.instruction.kind == "branch"]
+        self.assertEqual({s.secret for s in branches}, {True, False})
+
+    def test_no_secret_reaches_an_address_or_a_multiplier(self):
+        """So in the corpus only branches can make the time depend on a secret."""
+        for cell in self.cells:
+            self.assertEqual(secret_steps(cell, "load", "store", "mul", "div"), [], cell.program.name)
+
+    def test_every_branch_on_a_secret_was_seen_in_both_directions(self):
+        """Random inputs miss rare directions, see extra_inputs.py. In one program some branches can
+        go only one way, because an earlier branch already decided: there, all 16 secrets were run."""
+        for cell in self.cells:
+            seen = {}
+            for step in secret_steps(cell, "branch"):
+                seen.setdefault(step.instruction.address, set()).add(step.taken)
+            one_way = [a for a, directions in seen.items() if len(directions) == 1]
+            if cell.program.name == "ct_table_scan.clang15-O2":
+                self.assertEqual(len(one_way), 14)
+                self.assertEqual({i.arguments[1] for i in cell.function.inputs}, set(range(16)))
+            else:
+                self.assertEqual(one_way, [], cell.program.name)
+
+    def test_random_inputs_never_take_the_rare_direction(self):
+        """Of the inputs of constant-time-mcu for ct_add128 only all zeros and all ones do. Without
+        such inputs the function would look clean."""
+        cell = next(c for c in self.cells if c.program.name == "ct_add128.clang17-O1")
+        rare = min(cell.paths, key=lambda p: len(p.inputs))
+        self.assertEqual([name for name in rare.inputs if name.startswith("i")], ["i0", "i1"])
+        for buffer in range(2):
+            values = [next(i for i in cell.function.inputs if i.name == name).fill[buffer][1] for name in ("i0", "i1")]
+            self.assertEqual(values, [bytes(16), b"\xff" * 16])
+
+
+class Pairs(unittest.TestCase):
+    def test_both_paths_of_a_pair_execute_the_same_number_of_branches(self):
+        for cell in measure.cells_of("corpus"):
+            pair = pairs.pair_of(cell)
+            if pair:
+                lengths = {sum(s.instruction.kind == "branch" for s in p.steps) for p in pair}
+                self.assertEqual(len(lengths), 1, cell.program.name)
+                self.assertGreaterEqual(pairs.not_taken(pair.falls_through), pairs.not_taken(pair.jumps))
+
+
+if __name__ == "__main__":
+    unittest.main()

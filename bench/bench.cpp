@@ -137,8 +137,10 @@ class Run {
  public:
   Run(const Options& options, const Guest& guest, const Cell& cell, const Input& input)
       : options_(options), guest_(guest), cell_(cell), input_(input), instr_(options.wait), data_(0) {
-    const char* name[] = {"bench"};
-    context_.commandArgs(1, name);  // some cores ask for plusargs, there are none
+    // Ibex looks for this switch and would print the names of its memories if a random start value
+    // happened to set it.
+    const char* arguments[] = {"bench", "+show_mem_paths=0"};
+    context_.commandArgs(2, arguments);
     context_.randReset(options.seed ? 2 : 0);
     context_.randSeed(options.seed ? options.seed : 1);
     core_ = std::make_unique<Vcore_port>(&context_);

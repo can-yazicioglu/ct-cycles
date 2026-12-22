@@ -1,0 +1,84 @@
+"""The bench has to notice when something is wrong, and a sample has to give the committed counts."""
+import unittest
+
+from ctcycles import bench, cores, measure, programs
+
+TARGET = "hazard3-parameters"  # the smallest model
+
+
+def cell(group, name, start=0):
+    return next(c for c in measure.cells_of(group) if c.program.name == name and c.start == start)
+
+
+def run(c, inputs, target=TARGET, mode="none", **options):
+    return bench.run(target, mode, 0, [(c.program, c.start, inputs)], **options)
+
+
+class Alarms(unittest.TestCase):
+    def test_a_wrong_result_ends_the_run(self):
+        c = cell("corpus", "ct_sel_and_or.clang15-O1")
+        case = c.function.inputs[0]
+        with self.assertRaisesRegex(bench.BenchFailed, "wrong result"):
+            run(c, (case._replace(result=case.result ^ 1),))
+
+    def test_a_wrong_buffer_ends_the_run(self):
+        c = cell("corpus", "ct_add128.clang17-O1")
+        case = c.function.inputs[0]
+        address, data = case.want[0]
+        with self.assertRaisesRegex(bench.BenchFailed, "wrong buffer"):
+            run(c, (case._replace(want=((address, bytes([data[0] ^ 1]) + data[1:]),)),))
+
+    def test_a_trap_ends_the_run(self):
+        c = cell("cost", "cost.empty")
+        entry = c.program.code[0].entry
+        broken = c.program._replace(code={0: programs.Code(entry, ((entry, bytes(4)),))})  # an illegal instruction
+        with self.assertRaisesRegex(bench.BenchFailed, "trap|alert"):
+            bench.run(TARGET, "none", 0, [(broken, 0, c.function.inputs)])
+
+    def test_a_core_that_does_not_take_the_mode_is_noticed(self):
+        """Ibex small has no timing mode, so the bit reads back as zero."""
+        c = cell("cost", "cost.empty")
+        small = cores.TARGETS["ibex-small"]
+        cores.TARGETS["ibex-small, asked for the mode"] = small._replace(modes={"on": 0b10})
+        try:
+            with self.assertRaisesRegex(bench.BenchFailed, "expected mode"):
+                run(c, c.function.inputs, "ibex-small, asked for the mode", "on")
+        finally:
+            del cores.TARGETS["ibex-small, asked for the mode"]
+
+    def test_a_path_that_the_model_does_not_know_is_noticed(self):
+        c = cell("control", "control.branch-free")
+        paths = tuple(p._replace(steps=p.steps[:-1]) for p in c.paths)
+        with self.assertRaises(measure.WrongPath):
+            measure.counts([c._replace(paths=paths)], run(c, c.function.inputs), "last")
+
+
+class Sample(unittest.TestCase):
+    """One small program of every kind, on every target, in every mode, at every memory speed."""
+    PROGRAMS = (("corpus", "ct_sel_and_or.clang15-O1"), ("corpus", "ct_add128.clang17-O1"),
+                ("barrier", "ct_sel_and_or+asm_barrier.clang15-O1"), ("control", "control.divide"))
+
+    def compare(self, waits, seed):
+        for target, settings in cores.TARGETS.items():
+            for group, name in self.PROGRAMS:
+                c = cell(group, name)
+                table = measure.load(group, target)
+                for mode in settings.modes:
+                    for wait in waits:
+                        outcomes = bench.run(target, mode, wait, [(c.program, 0, c.function.inputs)], seed)
+                        found = measure.counts([c], outcomes, "each" if settings.remembers else "last")
+                        for (program, start, path), values in found.items():
+                            self.assertEqual(sorted(values), table[program, start, path][mode, wait],
+                                             (target, mode, wait, name))
+
+    def test_the_committed_counts_come_back(self):
+        self.compare(measure.WAITS, seed=0)
+
+    def test_the_state_before_the_reset_does_not_matter(self):
+        """Every register starts at a random value instead of zero."""
+        self.compare((0,), seed=1)
+        self.compare((0,), seed=2)
+
+
+if __name__ == "__main__":
+    unittest.main()
