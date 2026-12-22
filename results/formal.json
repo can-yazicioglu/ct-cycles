@@ -1,0 +1,31 @@
+{
+ "source": "hazard3_muldiv_seq.v",
+ "always, 1 bit per cycle": "PASS",
+ "reached, 1 bit per cycle": "PASS",
+ "always, 2 bit per cycle": "PASS",
+ "reached, 2 bit per cycle": "PASS",
+ "one mul": "PASS",
+ "one mulhu": "PASS",
+ "one mulh": "FAIL",
+ "operands of mulh": [
+  [
+   "00000400",
+   "00080011"
+  ],
+  [
+   "026d0f26",
+   "ecffff6b"
+  ]
+ ],
+ "one mulhsu": "FAIL",
+ "operands of mulhsu": [
+  [
+   "fffffffc",
+   "00000101"
+  ],
+  [
+   "00000378",
+   "00040041"
+  ]
+ ]
+}
