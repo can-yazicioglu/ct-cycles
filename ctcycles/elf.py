@@ -1,0 +1,48 @@
+"""Read what this project needs from a 32-bit little-endian ELF file."""
+import struct
+from typing import NamedTuple
+
+
+class Symbol(NamedTuple):
+    name: str
+    address: int
+    size: int
+    is_function: bool
+
+
+class Elf:
+    def __init__(self, data):
+        if data[:6] != b"\x7fELF\x01\x01":
+            raise ValueError("not a 32-bit little-endian ELF file")
+        self.data = data
+        self.entry, _, section_table = struct.unpack_from("<3I", data, 24)
+        section_count, = struct.unpack_from("<H", data, 48)
+        self._sections = [struct.unpack_from("<10I", data, section_table + 40 * i)
+                          for i in range(section_count)]
+
+    @classmethod
+    def read(cls, path):
+        with open(path, "rb") as f:
+            return cls(f.read())
+
+    def loaded(self):
+        """The parts of the file that belong into memory, as (address, bytes)."""
+        out = []
+        for _, kind, flags, address, offset, size, _, _, _, _ in self._sections:
+            if flags & 2 and size:
+                out.append((address, self.data[offset:offset + size] if kind != 8 else bytes(size)))
+        return out
+
+    def symbols(self):
+        """Every named symbol that is defined in the file, by name."""
+        out = {}
+        for _, kind, _, _, offset, size, link, _, _, _ in self._sections:
+            if kind != 2:
+                continue
+            names = self._sections[link][4]
+            for at in range(offset, offset + size, 16):
+                name, value, length, info, _, section = struct.unpack_from("<IIIBBH", self.data, at)
+                text = self.data[names + name:self.data.index(b"\0", names + name)].decode()
+                if text and section:
+                    out[text] = Symbol(text, value, length, info & 15 == 2)
+        return out
