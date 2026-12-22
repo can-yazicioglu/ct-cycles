@@ -45,7 +45,7 @@ So switching the mode on changes the difference between two paths in one way onl
 
 **Where the costs are documented**
 - Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. That every branch takes two cycles in the decode stage with the mode on stands in `rtl/ibex_id_stage.sv`. The cycle for a wide instruction that is not aligned stands in `doc/03_reference/instruction_fetch.rst`, for the optional branch predictor only.
-- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on. The table gives a jump three cycles with PC hardening. The programs measured here show two, because the third one overlaps with fetching the target.
+- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on. The table gives a jump three cycles with PC hardening. The programs measured here take two: PC hardening keeps a jump in the decode stage for a second cycle (`rtl/cv32e40s_id_stage.sv`), and in that cycle the core fetches the target anyway.
 - Hazard3, `doc/sections/instruction_timings.adoc`: all of them. Without its fast multiplier a `mul` takes 34 cycles, which was read off a small program.
 
 [ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.

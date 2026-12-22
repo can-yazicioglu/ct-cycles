@@ -11,7 +11,7 @@
     "url": "https://github.com/openhwgroup/cv32e40s",
     "commit": "9d9cae78b01a11458953133d1173c61933a2ba86",
     "date": "2024-10-31",
-    "licence": "Solderpad Hardware Licence 2.0",
+    "licence": "Solderpad Hardware Licence 0.51 or 2.0, as each file says",
     "use": "core"
   },
   "hazard3": {

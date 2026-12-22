@@ -2,7 +2,7 @@
 
 Nothing here can see a measured count. The input is a path of the functional model, that is a list
 of executed instructions, and the costs of the core, which come from its documentation and are
-checked on programs of a few lines (docs/costs.md). With memory that answers at once, every
+checked on programs of a few lines (docs/rule.md). With memory that answers at once, every
 instruction has a fixed cost, with one addition. Where the core fetches anew, it loses one more
 cycle if the instruction it goes on with is 32 bits wide and not word aligned, because that
 instruction lies in two words.
