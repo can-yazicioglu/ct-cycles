@@ -1,0 +1,1080 @@
+{
+ "builds": 340,
+ "machine codes": 98,
+ "cells": 169,
+ "paths": 291,
+ "builds that branch on a secret": 82,
+ "object files that branch on a secret": 36,
+ "machine codes that branch on a secret": 31,
+ "cells that branch on a secret": 46,
+ "functions that branch on a secret": 9,
+ "functions": 17,
+ "main result": {
+  "codes": 31,
+  "differ off": 14,
+  "differ on": 25,
+  "exposed": 14,
+  "none": 3,
+  "larger": 10,
+  "turned": 1,
+  "hidden": 3
+ },
+ "all cells by setting": {
+  "ibex-opentitan, 0 wait states, call any": {
+   "cells": 46,
+   "differ off": 22,
+   "differ on": 39,
+   "exposed": 21,
+   "none": 3,
+   "larger": 15,
+   "turned": 3,
+   "hidden": 4
+  },
+  "ibex-opentitan, 1 wait states, call any": {
+   "cells": 46,
+   "differ off": 41,
+   "differ on": 36,
+   "turned": 20,
+   "hidden": 7,
+   "none": 3,
+   "larger": 14,
+   "exposed": 2
+  },
+  "ibex-opentitan, 2 wait states, call any": {
+   "cells": 46,
+   "differ off": 38,
+   "differ on": 36,
+   "turned": 17,
+   "hidden": 7,
+   "none": 3,
+   "larger": 14,
+   "exposed": 5
+  },
+  "ibex-opentitan, 3 wait states, call any": {
+   "cells": 46,
+   "differ off": 38,
+   "differ on": 36,
+   "turned": 17,
+   "hidden": 7,
+   "none": 3,
+   "larger": 14,
+   "exposed": 5
+  },
+  "ibex-opentitan-cache, 0 wait states, call 1": {
+   "cells": 46,
+   "differ off": 46,
+   "differ on": 40,
+   "turned": 30,
+   "hidden": 6,
+   "larger": 9,
+   "smaller": 1
+  },
+  "ibex-opentitan-cache, 0 wait states, call 2": {
+   "cells": 46,
+   "differ off": 22,
+   "differ on": 39,
+   "exposed": 21,
+   "none": 3,
+   "larger": 15,
+   "turned": 3,
+   "hidden": 4
+  },
+  "ibex-opentitan-cache, 1 wait states, call 1": {
+   "cells": 46,
+   "differ off": 41,
+   "differ on": 37,
+   "turned": 23,
+   "hidden": 9,
+   "exposed": 5,
+   "smaller": 1,
+   "larger": 8
+  },
+  "ibex-opentitan-cache, 1 wait states, call 2": {
+   "cells": 46,
+   "differ off": 22,
+   "differ on": 39,
+   "exposed": 21,
+   "none": 3,
+   "larger": 15,
+   "turned": 3,
+   "hidden": 4
+  },
+  "ibex-opentitan-cache, 2 wait states, call 1": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 36,
+   "turned": 20,
+   "hidden": 10,
+   "exposed": 7,
+   "smaller": 1,
+   "larger": 8
+  },
+  "ibex-opentitan-cache, 2 wait states, call 2": {
+   "cells": 46,
+   "differ off": 26,
+   "differ on": 36,
+   "hidden": 9,
+   "exposed": 19,
+   "larger": 14,
+   "none": 1,
+   "turned": 3
+  },
+  "ibex-opentitan-cache, 3 wait states, call 1": {
+   "cells": 46,
+   "differ off": 40,
+   "differ on": 37,
+   "turned": 22,
+   "hidden": 9,
+   "exposed": 6,
+   "smaller": 1,
+   "larger": 8
+  },
+  "ibex-opentitan-cache, 3 wait states, call 2": {
+   "cells": 46,
+   "differ off": 29,
+   "differ on": 40,
+   "same": 2,
+   "turned": 8,
+   "larger": 13,
+   "hidden": 6,
+   "exposed": 17
+  },
+  "cv32e40s, 0 wait states, call any": {
+   "cells": 46,
+   "differ off": 22,
+   "differ on": 39,
+   "exposed": 21,
+   "none": 3,
+   "larger": 15,
+   "turned": 3,
+   "hidden": 4
+  },
+  "cv32e40s, 1 wait states, call any": {
+   "cells": 46,
+   "differ off": 40,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 18,
+   "exposed": 3,
+   "none": 3,
+   "larger": 11,
+   "same": 1
+  },
+  "cv32e40s, 2 wait states, call any": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 24,
+   "none": 3,
+   "larger": 5,
+   "exposed": 4
+  },
+  "cv32e40s, 3 wait states, call any": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 24,
+   "none": 3,
+   "larger": 5,
+   "exposed": 4
+  },
+  "cv32e40s-unhardened-pc, 0 wait states, call any": {
+   "cells": 46,
+   "differ off": 41,
+   "differ on": 39,
+   "turned": 28,
+   "none": 3,
+   "larger": 9,
+   "exposed": 2,
+   "hidden": 4
+  },
+  "cv32e40s-unhardened-pc, 1 wait states, call any": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 24,
+   "none": 3,
+   "larger": 5,
+   "exposed": 4
+  },
+  "cv32e40s-unhardened-pc, 2 wait states, call any": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 24,
+   "none": 3,
+   "larger": 5,
+   "exposed": 4
+  },
+  "cv32e40s-unhardened-pc, 3 wait states, call any": {
+   "cells": 46,
+   "differ off": 39,
+   "differ on": 33,
+   "hidden": 10,
+   "turned": 24,
+   "none": 3,
+   "larger": 5,
+   "exposed": 4
+  }
+ },
+ "start 0 by setting": {
+  "ibex-opentitan, 0 wait states, call any": {
+   "codes": 31,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "none": 3,
+   "larger": 10,
+   "turned": 1,
+   "hidden": 3
+  },
+  "ibex-opentitan, 1 wait states, call any": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 26,
+   "turned": 17,
+   "hidden": 2,
+   "none": 3,
+   "larger": 7,
+   "exposed": 2
+  },
+  "ibex-opentitan, 2 wait states, call any": {
+   "codes": 31,
+   "differ off": 23,
+   "differ on": 26,
+   "turned": 14,
+   "hidden": 2,
+   "none": 3,
+   "larger": 7,
+   "exposed": 5
+  },
+  "ibex-opentitan, 3 wait states, call any": {
+   "codes": 31,
+   "differ off": 23,
+   "differ on": 26,
+   "turned": 14,
+   "hidden": 2,
+   "none": 3,
+   "larger": 7,
+   "exposed": 5
+  },
+  "ibex-opentitan-cache, 0 wait states, call 1": {
+   "codes": 31,
+   "differ off": 31,
+   "differ on": 28,
+   "turned": 21,
+   "hidden": 3,
+   "larger": 6,
+   "smaller": 1
+  },
+  "ibex-opentitan-cache, 0 wait states, call 2": {
+   "codes": 31,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "none": 3,
+   "larger": 10,
+   "turned": 1,
+   "hidden": 3
+  },
+  "ibex-opentitan-cache, 1 wait states, call 1": {
+   "codes": 31,
+   "differ off": 30,
+   "differ on": 26,
+   "turned": 19,
+   "hidden": 5,
+   "exposed": 1,
+   "smaller": 1,
+   "larger": 5
+  },
+  "ibex-opentitan-cache, 1 wait states, call 2": {
+   "codes": 31,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "none": 3,
+   "larger": 10,
+   "turned": 1,
+   "hidden": 3
+  },
+  "ibex-opentitan-cache, 2 wait states, call 1": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 25,
+   "turned": 14,
+   "hidden": 6,
+   "exposed": 5,
+   "smaller": 1,
+   "larger": 5
+  },
+  "ibex-opentitan-cache, 2 wait states, call 2": {
+   "codes": 31,
+   "differ off": 17,
+   "differ on": 23,
+   "hidden": 7,
+   "exposed": 13,
+   "larger": 9,
+   "none": 1,
+   "turned": 1
+  },
+  "ibex-opentitan-cache, 3 wait states, call 1": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 26,
+   "turned": 16,
+   "hidden": 5,
+   "exposed": 4,
+   "smaller": 1,
+   "larger": 5
+  },
+  "ibex-opentitan-cache, 3 wait states, call 2": {
+   "codes": 31,
+   "differ off": 19,
+   "differ on": 26,
+   "same": 2,
+   "turned": 5,
+   "hidden": 5,
+   "larger": 7,
+   "exposed": 12
+  },
+  "cv32e40s, 0 wait states, call any": {
+   "codes": 31,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "none": 3,
+   "larger": 10,
+   "turned": 1,
+   "hidden": 3
+  },
+  "cv32e40s, 1 wait states, call any": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 8,
+   "turned": 13,
+   "exposed": 2
+  },
+  "cv32e40s, 2 wait states, call any": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 3,
+   "turned": 17,
+   "exposed": 3
+  },
+  "cv32e40s, 3 wait states, call any": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 3,
+   "turned": 17,
+   "exposed": 3
+  },
+  "cv32e40s-unhardened-pc, 0 wait states, call any": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 25,
+   "turned": 17,
+   "none": 3,
+   "larger": 6,
+   "exposed": 2,
+   "hidden": 3
+  },
+  "cv32e40s-unhardened-pc, 1 wait states, call any": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 3,
+   "turned": 17,
+   "exposed": 3
+  },
+  "cv32e40s-unhardened-pc, 2 wait states, call any": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 3,
+   "turned": 17,
+   "exposed": 3
+  },
+  "cv32e40s-unhardened-pc, 3 wait states, call any": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 23,
+   "hidden": 5,
+   "none": 3,
+   "larger": 3,
+   "turned": 17,
+   "exposed": 3
+  }
+ },
+ "barrier programs": 130,
+ "barrier cells": 229,
+ "barrier cells that the corpus does not have": 213,
+ "predictions": {
+  "costs cost": [
+   272,
+   4
+  ],
+  "costs cost with a branch predictor": [
+   68,
+   0
+  ],
+  "fetch cost": [
+   1360,
+   4
+  ],
+  "costs sweep": [
+   2176,
+   0
+  ],
+  "costs sweep with a branch predictor": [
+   544,
+   0
+  ],
+  "fetch sweep": [
+   10880,
+   0
+  ],
+  "costs control": [
+   158,
+   10
+  ],
+  "costs control with a branch predictor": [
+   36,
+   0
+  ],
+  "fetch control": [
+   776,
+   13
+  ],
+  "costs corpus": [
+   2328,
+   0
+  ],
+  "costs corpus with a branch predictor": [
+   582,
+   302
+  ],
+  "fetch corpus": [
+   11640,
+   0
+  ],
+  "costs barrier": [
+   1968,
+   0
+  ],
+  "costs barrier with a branch predictor": [
+   492,
+   212
+  ],
+  "fetch barrier": [
+   9840,
+   0
+  ],
+  "costs repair": [
+   192,
+   0
+  ],
+  "costs repair with a branch predictor": [
+   48,
+   0
+  ],
+  "fetch repair": [
+   960,
+   0
+  ]
+ },
+ "repairs, start 0": {
+  "plain": {
+   "builds": 82,
+   "still branch": 82,
+   "differ off": 41,
+   "differ on": 59,
+   "cycles": [
+    0,
+    0.0,
+    0
+   ],
+   "bytes": [
+    0,
+    0.0,
+    0
+   ]
+  },
+  "asm_barrier": {
+   "builds": 82,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 0,
+   "cycles": [
+    0,
+    2.0,
+    87
+   ],
+   "bytes": [
+    -354,
+    4.0,
+    150
+   ]
+  },
+  "asm_volatile_barrier": {
+   "builds": 82,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 0,
+   "cycles": [
+    0,
+    2.0,
+    103
+   ],
+   "bytes": [
+    -354,
+    4.0,
+    150
+   ]
+  },
+  "volatile_barrier": {
+   "builds": 82,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 0,
+   "cycles": [
+    1,
+    5.0,
+    120
+   ],
+   "bytes": [
+    6,
+    18.0,
+    292
+   ]
+  },
+  "barrier_before": {
+   "builds": 20,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 20,
+   "cycles": [
+    0,
+    0.0,
+    0
+   ],
+   "bytes": [
+    0,
+    0.0,
+    0
+   ]
+  },
+  "logic": {
+   "builds": 20,
+   "still branch": 0,
+   "differ off": 0,
+   "differ on": 0,
+   "cycles": [
+    -1,
+    -1.0,
+    -1
+   ],
+   "bytes": [
+    4,
+    4.0,
+    12
+   ]
+  },
+  "halves": {
+   "builds": 20,
+   "still branch": 0,
+   "differ off": 0,
+   "differ on": 0,
+   "cycles": [
+    -4,
+    -4.0,
+    -4
+   ],
+   "bytes": [
+    -8,
+    -8.0,
+    0
+   ]
+  }
+ },
+ "repairs, start 2": {
+  "plain": {
+   "builds": 40,
+   "still branch": 40,
+   "differ off": 22,
+   "differ on": 39,
+   "cycles": [
+    0,
+    0.0,
+    0
+   ],
+   "bytes": [
+    0,
+    0.0,
+    0
+   ]
+  },
+  "asm_barrier": {
+   "builds": 40,
+   "still branch": 15,
+   "differ off": 15,
+   "differ on": 15,
+   "cycles": [
+    1,
+    2.0,
+    36
+   ],
+   "bytes": [
+    2,
+    5.0,
+    150
+   ]
+  },
+  "asm_volatile_barrier": {
+   "builds": 40,
+   "still branch": 15,
+   "differ off": 15,
+   "differ on": 15,
+   "cycles": [
+    1,
+    2.0,
+    36
+   ],
+   "bytes": [
+    2,
+    5.0,
+    150
+   ]
+  },
+  "volatile_barrier": {
+   "builds": 40,
+   "still branch": 15,
+   "differ off": 0,
+   "differ on": 15,
+   "cycles": [
+    5,
+    5.0,
+    40
+   ],
+   "bytes": [
+    12,
+    17.0,
+    172
+   ]
+  },
+  "barrier_before": {
+   "builds": 15,
+   "still branch": 15,
+   "differ off": 0,
+   "differ on": 15,
+   "cycles": [
+    0,
+    0,
+    0
+   ],
+   "bytes": [
+    0,
+    0,
+    0
+   ]
+  },
+  "logic": {
+   "builds": 15,
+   "still branch": 0,
+   "differ off": 0,
+   "differ on": 0,
+   "cycles": [
+    -1,
+    0,
+    0
+   ],
+   "bytes": [
+    4,
+    4,
+    12
+   ]
+  },
+  "halves": {
+   "builds": 15,
+   "still branch": 0,
+   "differ off": 0,
+   "differ on": 0,
+   "cycles": [
+    -4,
+    -4,
+    -3
+   ],
+   "bytes": [
+    -8,
+    -8,
+    0
+   ]
+  }
+ },
+ "operand pairs": 300,
+ "instructions tried": 50,
+ "instructions with more than one count": {
+  "ibex-small none": {
+   "div": [
+    9,
+    44
+   ],
+   "divu": [
+    9,
+    44
+   ],
+   "rem": [
+    9,
+    44
+   ],
+   "remu": [
+    9,
+    44
+   ],
+   "beq": [
+    8,
+    10
+   ],
+   "bne": [
+    8,
+    10
+   ],
+   "blt": [
+    8,
+    10
+   ],
+   "bge": [
+    8,
+    10
+   ],
+   "bltu": [
+    8,
+    10
+   ],
+   "bgeu": [
+    8,
+    10
+   ],
+   "c.beqz": [
+    8,
+    10
+   ],
+   "c.bnez": [
+    8,
+    10
+   ]
+  },
+  "ibex-opentitan off": {
+   "div": [
+    8,
+    43
+   ],
+   "divu": [
+    8,
+    43
+   ],
+   "rem": [
+    8,
+    43
+   ],
+   "remu": [
+    8,
+    43
+   ],
+   "beq": [
+    7,
+    8
+   ],
+   "bne": [
+    7,
+    8
+   ],
+   "blt": [
+    7,
+    8
+   ],
+   "bge": [
+    7,
+    8
+   ],
+   "bltu": [
+    7,
+    8
+   ],
+   "bgeu": [
+    7,
+    8
+   ],
+   "c.beqz": [
+    7,
+    8
+   ],
+   "c.bnez": [
+    7,
+    8
+   ]
+  },
+  "ibex-opentitan on": {},
+  "ibex-opentitan-cache off": {
+   "div": [
+    8,
+    43
+   ],
+   "divu": [
+    8,
+    43
+   ],
+   "rem": [
+    8,
+    43
+   ],
+   "remu": [
+    8,
+    43
+   ],
+   "beq": [
+    7,
+    8
+   ],
+   "bne": [
+    7,
+    8
+   ],
+   "blt": [
+    7,
+    8
+   ],
+   "bge": [
+    7,
+    8
+   ],
+   "bltu": [
+    7,
+    8
+   ],
+   "bgeu": [
+    7,
+    8
+   ],
+   "c.beqz": [
+    7,
+    8
+   ],
+   "c.bnez": [
+    7,
+    8
+   ]
+  },
+  "ibex-opentitan-cache on": {},
+  "cv32e40s off": {
+   "div": [
+    9,
+    41
+   ],
+   "divu": [
+    9,
+    41
+   ],
+   "rem": [
+    9,
+    41
+   ],
+   "remu": [
+    9,
+    41
+   ],
+   "beq": [
+    8,
+    9
+   ],
+   "bne": [
+    8,
+    9
+   ],
+   "blt": [
+    8,
+    9
+   ],
+   "bge": [
+    8,
+    9
+   ],
+   "bltu": [
+    8,
+    9
+   ],
+   "bgeu": [
+    8,
+    9
+   ],
+   "c.beqz": [
+    8,
+    9
+   ],
+   "c.bnez": [
+    8,
+    9
+   ]
+  },
+  "cv32e40s on": {},
+  "cv32e40s-unhardened-pc off": {
+   "div": [
+    9,
+    41
+   ],
+   "divu": [
+    9,
+    41
+   ],
+   "rem": [
+    9,
+    41
+   ],
+   "remu": [
+    9,
+    41
+   ],
+   "beq": [
+    7,
+    9
+   ],
+   "bne": [
+    7,
+    9
+   ],
+   "blt": [
+    7,
+    9
+   ],
+   "bge": [
+    7,
+    9
+   ],
+   "bltu": [
+    7,
+    9
+   ],
+   "bgeu": [
+    7,
+    9
+   ],
+   "c.beqz": [
+    7,
+    9
+   ],
+   "c.bnez": [
+    7,
+    9
+   ]
+  },
+  "cv32e40s-unhardened-pc on": {},
+  "hazard3-default none": {
+   "div": [
+    25,
+    26
+   ],
+   "rem": [
+    25,
+    26
+   ],
+   "beq": [
+    7,
+    8
+   ],
+   "bne": [
+    7,
+    8
+   ],
+   "blt": [
+    7,
+    8
+   ],
+   "bge": [
+    7,
+    8
+   ],
+   "bltu": [
+    7,
+    8
+   ],
+   "bgeu": [
+    7,
+    8
+   ],
+   "c.beqz": [
+    7,
+    8
+   ],
+   "c.bnez": [
+    7,
+    8
+   ]
+  },
+  "hazard3-parameters none": {
+   "mulh": [
+    40,
+    43
+   ],
+   "mulhsu": [
+    40,
+    43
+   ],
+   "div": [
+    41,
+    42
+   ],
+   "rem": [
+    41,
+    42
+   ],
+   "beq": [
+    7,
+    8
+   ],
+   "bne": [
+    7,
+    8
+   ],
+   "blt": [
+    7,
+    8
+   ],
+   "bge": [
+    7,
+    8
+   ],
+   "bltu": [
+    7,
+    8
+   ],
+   "bgeu": [
+    7,
+    8
+   ],
+   "c.beqz": [
+    7,
+    8
+   ],
+   "c.bnez": [
+    7,
+    8
+   ]
+  }
+ }
+}
