@@ -24,7 +24,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 26→26 (2/2) |
 | 3 | 26→26 (2/2) |
 
-**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
+**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 

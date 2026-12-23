@@ -641,8 +641,8 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"With no, one or two extra cycles per fetch, each of the {WARM['counts']} counts of the corpus is the one with "
      f"the cache off and fast memory, and the field is {one(four_numbers(setting('ibex-opentitan-warm-cache', wait)) for wait in range(3))}."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting"),
-    ("docs/settings.md", "On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns "
-     "between two times.", "tests/test_bench.py"),
+    ("docs/settings.md", "On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call "
+     "can depend on the call before it.", "tests/test_bench.py"),
     ("docs/settings.md", f"These tables, and the warm cache with up to two extra cycles, are the {len(SETTINGS)} settings of this page. "
      "Without an extra cycle both columns of the first table are the same one.", "ctcycles/report.py, SETTINGS, tests/test_report.py, "
      "SameDifferences"),

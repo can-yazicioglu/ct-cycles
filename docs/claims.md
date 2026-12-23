@@ -174,7 +174,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
 - With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3).
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting
-- On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
+- On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py)
 - These tables, and the warm cache with up to two extra cycles, are the 22 settings of this page. Without an extra cycle both columns of the first table are the same one.
   - Evidence: [ctcycles/report.py](../ctcycles/report.py), SETTINGS, [tests/test_report.py](../tests/test_report.py), SameDifferences

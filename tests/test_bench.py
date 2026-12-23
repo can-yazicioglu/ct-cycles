@@ -158,7 +158,7 @@ class Turns(unittest.TestCase):
         found = measure.measure([c], target, (3,), 1)["off", 3]
         self.assertTrue(any(cycles != set(fast[key]["off", 0]) for key, cycles in found.items()))
         with self.assertRaisesRegex(measure.WrongPath, "the last two calls take 10 and 9 cycles"):
-            measure.measure([cell("corpus", "ct_sel_and_or.clang18-O1")], target, (5,), 1)
+            measure.measure([cell("corpus", "ct_csubq.clang15-O1")], target, (5,), 1)
 
 
 class Address(unittest.TestCase):

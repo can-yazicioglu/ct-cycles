@@ -41,7 +41,7 @@ The clock starts when the memory accepts the first store and stops when it accep
 
 The last call is the one that counts, and the last two have to take the same time, or the run fails. There are two calls, and three on Hazard3 with its branch predictor. On that core a short loop can take turns between two times and never settle, but none of the programs here does.
 
-For a warm cache at least 40 more calls come first, in which every path has its turn. By then the cache has cleared itself, which takes 256 cycles after the reset, and holds what this secret and the others have left in it. In this setting one input of every path was run.
+For a warm cache at least 40 more calls come first, in which every path has its turn. By then the cache has cleared itself, which takes 256 cycles after the reset, and holds what this secret and the others have left in it. In this setting two inputs of every path were run, or the only one.
 
 The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when any two secrets give different counts. The inputs of a function agree in everything that is public.
 

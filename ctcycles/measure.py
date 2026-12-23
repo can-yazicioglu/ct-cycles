@@ -74,13 +74,13 @@ def cells_from(listing, functions):
 
 def runs_of(cell, target_name):
     """The runs of a cell, as the inputs of their calls. There is one run for each input. For a warm cache there is one for
-    the first input of every path, and it begins with rounds in which every path has its turn, so that the cache also holds
-    what the other secrets have left."""
+    the first two inputs of every path, and it begins with rounds in which every path has its turn, so that the cache also
+    holds what the other secrets have left."""
     target = cores.TARGETS[target_name]
     if not target.warm_up:
         return bench.repeat(cell.function.inputs, target_name)
     by_name = {case.name: case for case in cell.function.inputs}
-    turns = [by_name[path.inputs[0]] for path in cell.paths]
+    turns = [by_name[name] for path in cell.paths for name in path.inputs[:2]]
     rounds = -(-target.warm_up // len(turns))
     return [turns * rounds + [case] * target.calls for case in turns]
 
