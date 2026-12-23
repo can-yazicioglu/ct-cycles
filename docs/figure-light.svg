@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 640" width="396" height="640" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 664" width="396" height="664" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">
 <title>With the mode on, 14 of 31 machine codes get a difference that was not there, and 3 lose theirs</title>
-<text x="2" y="20" font-size="17" fill="#191919" text-anchor="start" font-weight="600">How many cycles depend on the secret</text>
+<rect width="396" height="664" fill="#ffffff"/>
+<text x="2" y="20" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Cycles by which the two paths differ</text>
 <text x="2" y="44" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">31 machine codes on Ibex, configuration opentitan,</text>
 <text x="2" y="64" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">cache off, fast memory, code on a word boundary</text>
 <text x="106" y="108" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode off</text>
 <text x="268" y="108" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode on</text>
-<line x1="100" x2="274" y1="458" y2="458" stroke="#191919" stroke-width="1"/>
+<line x1="98" x2="104" y1="458" y2="458" stroke="#191919" stroke-width="1"/>
+<line x1="270" x2="276" y1="458" y2="458" stroke="#191919" stroke-width="1"/>
 <line x1="106" y1="455.50" x2="268" y2="455.50" stroke="#949494" stroke-width="1.25"/>
 <line x1="106" y1="458.00" x2="268" y2="458.00" stroke="#949494" stroke-width="1.25"/>
 <line x1="106" y1="460.50" x2="268" y2="460.50" stroke="#949494" stroke-width="1.25"/>
@@ -57,5 +59,7 @@
 <line x1="2" x2="26" y1="598" y2="598" stroke="#257de0" stroke-width="5"/>
 <text x="36" y="603" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: the mode removes the difference</text>
 <line x1="2" x2="26" y1="622" y2="622" stroke="#949494" stroke-width="5"/>
-<text x="36" y="627" font-size="14" fill="#191919" text-anchor="start" font-weight="400">14 codes: a difference in both states, or in none</text>
+<text x="36" y="627" font-size="14" fill="#191919" text-anchor="start" font-weight="400">11 codes: a difference in both states</text>
+<line x1="2" x2="26" y1="646" y2="646" stroke="#949494" stroke-width="5"/>
+<text x="36" y="651" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: no difference in either (flat lines)</text>
 </svg>

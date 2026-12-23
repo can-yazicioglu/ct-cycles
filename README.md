@@ -6,7 +6,7 @@
 
 Compilers sometimes turn constant-time C back into a branch on the secret. The same author's [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) found this in 82 of 340 RV32IMC builds of 17 small functions. The cores [Ibex](https://github.com/lowRISC/ibex) and [CV32E40S](https://github.com/openhwgroup/cv32e40s) have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. This repository simulates them from their public source code and counts cycles.
 
-**Answer.** With the mode on a branch costs the same either way. What is left is the work behind it. So the mode hides a branch whose two sides take equally long. It exposes a branch that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off.
+**Answer.** With the mode on, a branch costs the same either way. What is left is the work behind it. So the mode hides a branch whose two sides take equally long. It exposes a branch that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off.
 
 The 82 builds are 31 different machine codes. On Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode **exposes the branch in 14 of the 31 codes** (38 builds) and hides it in 3 (20 builds). Another 11 codes differ in both states, and 3 in neither.
 
@@ -43,8 +43,8 @@ In how many of the 31 codes the time depends on the secret:
 | --- | --- | --- |
 | Ibex, as above | 14 → 25 | 14 / 3 |
 | 1 extra cycle per fetch | 26 → 26 | 2 / 2 |
-| the same, fetches overlap | 24 → 28 | 4 / 0 |
-| the same, warm cache | 14 → 25 | 14 / 3 |
+| 1 extra cycle, fetches overlap | 24 → 28 | 4 / 0 |
+| 1 extra cycle, warm cache | 14 → 25 | 14 / 3 |
 | CV32E40S with PC hardening | 14 → 25 | 14 / 3 |
 | CV32E40S without PC hardening | 26 → 25 | 2 / 3 |
 
@@ -62,14 +62,14 @@ The 82 builds with a branch on the secret, in the setting of the figure:
 | value barrier in the source | 20 of 82 | 20 → 0 |
 | `ct_add128` in 32-bit halves | 0 of 20 | 0 → 0 |
 
-A value barrier hides the mask from the compiler. With the mode off it costs 2 cycles in the median and up to 87. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. In 32-bit halves the function needs no comparison and is faster ([docs/repairs.md](docs/repairs.md)).
+A value barrier hides the mask from the compiler. With the mode off, it costs 2 cycles in the median and up to 87. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. In 32-bit halves the function needs no comparison and is faster ([docs/repairs.md](docs/repairs.md)).
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which the product runs.
 
 ## How it was checked
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
-- One rule predicts 13,696 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,480 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs ([docs/rule.md](docs/rule.md)).
+- Two rules predict the counts of programs that were not used to complete them: 13,696 for fast memory from the executed instructions and a few costs, and 68,480 for every speed with a replay of the fetches. None is wrong. [docs/rule.md](docs/rule.md) names what they cannot predict. `make fresh SEED=7` tries new random programs and needs `clang-18`.
 - A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal.
 - 37 planted faults, on every layer, are each caught by the check named for them.
 

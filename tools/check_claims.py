@@ -67,8 +67,8 @@ def exposed_and_hidden(found):
 def readme_settings():
     chosen = (("Ibex, as above", "ibex-opentitan", 0, "any"),
               ("1 extra cycle per fetch", "ibex-opentitan", 1, "any"),
-              ("the same, fetches overlap", "ibex-opentitan-overlap", 1, "any"),
-              ("the same, warm cache", "ibex-opentitan-cache", 1, 2),
+              ("1 extra cycle, fetches overlap", "ibex-opentitan-overlap", 1, "any"),
+              ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1, 2),
               ("CV32E40S with PC hardening", "cv32e40s", 0, "any"),
               ("CV32E40S without PC hardening", "cv32e40s-unhardened-pc", 0, "any"))
     return markdown(["Setting", "Time differs, off → on", "Exposed / hidden"],
@@ -394,7 +394,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The cores Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in "
      "which a branch that falls through costs as much as a taken one.", "docs/promises.md, The promises in short"),
     ("README.md", "This repository simulates them from their public source code and counts cycles.", "docs/method.md"),
-    ("README.md", "With the mode on a branch costs the same either way. What is left is the work behind it. So the mode hides "
+    ("README.md", "With the mode on, a branch costs the same either way. What is left is the work behind it. So the mode hides "
      "a branch whose two sides take equally long.", "docs/rule.md, When the mode hides a branch"),
     ("README.md", "It exposes a branch that skips exactly as much work as a taken branch costs extra, because the two cancel "
      "only while the mode is off.", "docs/rule.md, One function, step by step"),
@@ -437,7 +437,7 @@ CLAIMS = [Claim(*c) for c in (
      "(docs/promises.md).", "results/control/ibex-opentitan.tsv, control.divide"),
     ("README.md", f"The {S['builds that branch on a secret']} builds with a branch on the secret, in the setting of the "
      "figure:", "results/repairs.tsv"),
-    ("README.md", "A value barrier hides the mask from the compiler. With the mode off it costs "
+    ("README.md", "A value barrier hides the mask from the compiler. With the mode off, it costs "
      f"{BARRIER['cycles'][1]:g} cycles in the median and up to {BARRIER['cycles'][2]}. It does not help the "
      f"{BARRIER['still branch']} builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their "
      f"{BARRIER['differ on']} with the mode on is the coincidence from above.",
@@ -449,11 +449,12 @@ CLAIMS = [Claim(*c) for c in (
      "the product runs.", "docs/repairs.md, A rule for firmware"),
     ("README.md", "Every run gives the right output and executes exactly the instructions that a separate model expects.",
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
-    ("README.md", f"One rule predicts {sum(n for n, _ in UNSEEN['costs']):,} counts for fast memory from the executed "
-     "instructions and a few costs. Another also replays the fetches and predicts "
-     f"{sum(n for n, _ in UNSEEN['fetch']):,} for every speed. "
-     f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong, and `make fresh SEED=7` "
-     "tries new random programs (docs/rule.md).", "results/predictions.tsv, tools/fresh_programs.py"),
+    ("README.md", "Two rules predict the counts of programs that were not used to complete them: "
+     f"{sum(n for n, _ in UNSEEN['costs']):,} for fast memory from the executed instructions and a few costs, and "
+     f"{sum(n for n, _ in UNSEEN['fetch']):,} for every speed with a replay of the fetches. "
+     f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. docs/rule.md names what "
+     "they cannot predict.", "results/predictions.tsv, docs/rule.md, How well they predict"),
+    ("README.md", "`make fresh SEED=7` tries new random programs and needs `clang-18`.", "tools/fresh_programs.py"),
     ("README.md", "A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S "
      f"with fast memory, and for overlapping fetches on Ibex, all {second_counts():,} counts are equal.",
      "crosscheck/compare.py"),
@@ -519,6 +520,9 @@ CLAIMS = [Claim(*c) for c in (
      f"{measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles per fetch.", "ctcycles/predict.py"),
     ("docs/rule.md", "With it, {1} of {0} counts of the corpus are wrong.".format(
         *PREDICTED["costs corpus with a branch predictor"]), "results/predictions.tsv"),
+    ("docs/rule.md", f"These four groups are {sum(n for n, _ in UNSEEN['costs']):,} counts of the simple rule and "
+     f"{sum(n for n, _ in UNSEEN['fetch']):,} of the replay, and "
+     f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", f"Of the {S['barrier cells']} pairs of a barrier program and a start address, "
      f"{S['barrier cells'] - S['barrier cells that the corpus does not have']} have the machine code of a plain build.", NUMBERS),

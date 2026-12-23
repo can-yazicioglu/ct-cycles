@@ -3,6 +3,7 @@
 
 Needs the clang 18 of Ubuntu 24.04. Usage: python3 tools/make_assembly.py [--check]
 """
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ from ctcycles.elf import Elf  # noqa: E402
 def assemble(bodies):
     """Machine code by name. Every program gets a section of its own in one object file. The code
     has no reference to anything outside, so it is the same at every address."""
+    if not shutil.which("clang-18"):
+        raise SystemExit("clang-18 is missing (on Ubuntu 24.04: apt-get install clang-18)")
     text = "".join(f'.section .text.{name}, "ax"\n{assembly.source(body)}' for name, body in bodies.items())
     with tempfile.TemporaryDirectory() as folder:
         source, target = Path(folder) / "all.S", Path(folder) / "all.o"

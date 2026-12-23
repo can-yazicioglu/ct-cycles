@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = "ibex-opentitan"
 
 # The figure is narrow on purpose, so that its text stays readable on a phone.
-WIDTH, HEIGHT = 396, 640
+WIDTH, HEIGHT = 396, 664
 MARGIN = 2
 LEFT, RIGHT = 106, 268            # where the lines begin and end
 TOP, UNIT = 134, 27               # the height of +12, and of one cycle
@@ -23,9 +23,9 @@ LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the n
 HIGHEST = 12
 
 COLOURS = {
-    "light": {"ink": "#191919", "quiet": "#5f5f5f", "zero": "#191919", "rest": "#949494", "exposed": "#e25a12",
+    "light": {"page": "#ffffff", "ink": "#191919", "quiet": "#5f5f5f", "rest": "#949494", "exposed": "#e25a12",
               "hidden": "#257de0"},
-    "dark": {"ink": "#efefef", "quiet": "#a3a3a3", "zero": "#efefef", "rest": "#7c7c7c", "exposed": "#e76624",
+    "dark": {"page": "#0d1117", "ink": "#efefef", "quiet": "#a3a3a3", "rest": "#7c7c7c", "exposed": "#e76624",
              "hidden": "#338ced"},
 }
 
@@ -77,19 +77,23 @@ def draw(theme):
     c, found = COLOURS[theme], groups()
     total = {word: sum(n for key, n in found.items() if key[2] == word) for word in STORY}
     everything = sum(found.values())
+    flat = sum(n for key, n in found.items() if key[:2] == (0, 0))
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
         'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">',
         f"<title>With the mode on, {total['exposed']} of {everything} machine codes get a difference that was not "
         f"there, and {total['hidden']} lose theirs</title>",
-        text(MARGIN, 20, "How many cycles depend on the secret", 17, c["ink"], weight="600"),
+        # The colour of the page behind it, for a reader who opens the picture on its own.
+        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{c["page"]}"/>',
+        text(MARGIN, 20, "Cycles by which the two paths differ", 17, c["ink"], weight="600"),
         text(MARGIN, 44, f"{everything} machine codes on Ibex, configuration opentitan,", 15, c["quiet"]),
         text(MARGIN, 64, "cache off, fast memory, code on a word boundary", 15, c["quiet"]),
         text(LEFT, 108, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, 108, "mode on", 16, c["ink"], "middle", "600"),
     ]
-    y = height_of(0)
-    parts.append(f'<line x1="{LEFT - 6}" x2="{RIGHT + 6}" y1="{y}" y2="{y}" stroke="{c["zero"]}" stroke-width="1"/>')
+    # Zero is marked outside only, because the codes that never differ are flat lines at this height.
+    parts += [f'<line x1="{x}" x2="{x + 6}" y1="{height_of(0)}" y2="{height_of(0)}" stroke="{c["ink"]}" stroke-width="1"/>'
+              for x in (LEFT - 8, RIGHT + 2)]
     # The two groups of the story lie on top.
     for key in sorted(found, key=lambda k: STORY.index(k[2]) + 1 if k[2] in STORY else 0):
         colour = c.get(key[2], c["rest"])
@@ -99,14 +103,16 @@ def draw(theme):
                          f'stroke-width="{LINE}"/>')
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
     foot = height_of(min(value for key in found for value in key[:2])) + 40
-    for n, (word, sentence) in enumerate((("exposed", "no difference until the mode is on"),
-                                          ("hidden", "the mode removes the difference"),
-                                          (None, "a difference in both states, or in none"))):
-        colour, y = c.get(word, c["rest"]), foot + 24 * n
-        count = total[word] if word else everything - sum(total.values())
-        parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 24}" y1="{y - 5}" y2="{y - 5}" stroke="{colour}" stroke-width="5"/>')
+    for n, (count, colour, sentence) in enumerate((
+            (total["exposed"], "exposed", "no difference until the mode is on"),
+            (total["hidden"], "hidden", "the mode removes the difference"),
+            (everything - sum(total.values()) - flat, "rest", "a difference in both states"),
+            (flat, "rest", "no difference in either (flat lines)"))):
+        y = foot + 24 * n
+        parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 24}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
+                     'stroke-width="5"/>')
         parts.append(text(MARGIN + 34, y, f"{count} codes: {sentence}", 14, c["ink"],
-                          weight="600" if word == "exposed" else "400"))
+                          weight="600" if colour == "exposed" else "400"))
     return "\n".join(parts) + "\n</svg>\n"
 
 

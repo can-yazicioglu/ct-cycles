@@ -11,7 +11,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | The same author's constant-time-mcu found this in 82 of 340 RV32IMC builds of 17 small functions. | results/summary.json, and the results of constant-time-mcu |
 | The cores Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. | docs/promises.md, The promises in short |
 | This repository simulates them from their public source code and counts cycles. | docs/method.md |
-| With the mode on a branch costs the same either way. What is left is the work behind it. So the mode hides a branch whose two sides take equally long. | docs/rule.md, When the mode hides a branch |
+| With the mode on, a branch costs the same either way. What is left is the work behind it. So the mode hides a branch whose two sides take equally long. | docs/rule.md, When the mode hides a branch |
 | It exposes a branch that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off. | docs/rule.md, One function, step by step |
 | The 82 builds are 31 different machine codes. | results/summary.json, docs/method.md |
 | On Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode **exposes the branch in 14 of the 31 codes** (38 builds) and hides it in 3 (20 builds). Another 11 codes differ in both states, and 3 in neither. | results/summary.json, main result |
@@ -34,11 +34,12 @@ Every claim is in the file named above it, word for word, with its measured numb
 | PC hardening guards against injected faults. | docs/method.md, The system |
 | The mode does help where its manual says so. On Ibex a call that divides by a secret takes 7 or 42 cycles with the mode off and always 42 with it on (docs/promises.md). | results/control/ibex-opentitan.tsv, control.divide |
 | The 82 builds with a branch on the secret, in the setting of the figure: | results/repairs.tsv |
-| A value barrier hides the mask from the compiler. With the mode off it costs 2 cycles in the median and up to 87. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
+| A value barrier hides the mask from the compiler. With the mode off, it costs 2 cycles in the median and up to 87. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
 | In 32-bit halves the function needs no comparison and is faster (docs/repairs.md). | repairs/add128_halves.c, results/repairs.tsv, docs/repairs.md |
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which the product runs. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
-| One rule predicts 13,696 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,480 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs (docs/rule.md). | results/predictions.tsv, tools/fresh_programs.py |
+| Two rules predict the counts of programs that were not used to complete them: 13,696 for fast memory from the executed instructions and a few costs, and 68,480 for every speed with a replay of the fetches. None is wrong. docs/rule.md names what they cannot predict. | results/predictions.tsv, docs/rule.md, How well they predict |
+| `make fresh SEED=7` tries new random programs and needs `clang-18`. | tools/fresh_programs.py |
 | A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal. | crosscheck/compare.py |
 | 37 planted faults, on every layer, are each caught by the check named for them. | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
@@ -73,6 +74,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. | results/summary.json, differences that are no whole number of fetches |
 | The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. | ctcycles/predict.py |
 | With it, 302 of 582 counts of the corpus are wrong. | results/predictions.tsv |
+| These four groups are 13,696 counts of the simple rule and 68,480 of the replay, and none is wrong. | results/predictions.tsv |
 | They are 100 sequences | ctcycles/assembly.py, random_programs |
 | Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. | results/summary.json |
 | The table "one_function" | ctcycles/rule.py, results/corpus/ibex-opentitan.tsv |

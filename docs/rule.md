@@ -24,7 +24,7 @@ Frank Denis showed the same compilation ([sources.md](sources.md), Compilers). T
 | Whole call, mode off | 9 | 9 |
 | Whole call, mode on | 10 | 11 |
 
-With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on the branch costs three cycles either way, and what is left is the `mv`.
+With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on, the branch costs three cycles either way, and what is left is the `mv`.
 
 clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
 
@@ -49,7 +49,7 @@ With memory that answers at once, every instruction has a fixed cost, except div
 | Jump | 2 | 2 |
 
 Two additions:
-- **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on it also concerns a branch that falls through, because the core then fetches anew right behind it.
+- **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on, it also concerns a branch that falls through, because the core then fetches anew right behind it.
 - **Jumps to a register.** On CV32E40S a jump such as `ret` waits one cycle longer than other instructions for a register that was written just before. With PC hardening a call writes its return address one cycle later, so a function that only returns has to wait, too.
 
 A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34. A store on Hazard3 does not wait for the loaded value that it stores.
@@ -57,7 +57,7 @@ A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and
 So switching the mode on changes the difference between two paths in one way only. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch, and one more cycle if the instruction behind it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
 
 **Where the costs are documented**
-- **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that with the mode on every branch takes two cycles in the decode stage.
+- **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that, with the mode on, every branch takes two cycles in the decode stage.
 - **CV32E40S**, in `docs/user_manual/source`. The page `pipeline.rst` gives all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
 - **Hazard3**, in `doc/sections`. The page `instruction_timings.adoc` gives all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
 
@@ -65,7 +65,7 @@ So switching the mode on changes the difference between two paths in one way onl
 
 ## When the mode hides a branch
 
-With the mode on a branch costs the same either way, and the core fetches anew behind it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
+With the mode on, a branch costs the same either way, and the core fetches anew behind it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
 **This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. With slower memory and no cache the two sides differ again.
 
@@ -110,9 +110,9 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
 
-The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them.
+The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 13,696 counts of the simple rule and 68,480 of the replay, and none is wrong.
 
-The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 100 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)).
+The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 100 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 
 Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
