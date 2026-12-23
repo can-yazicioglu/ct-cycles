@@ -17,9 +17,9 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 **What to know besides**
 - No manual of a core says anything about the instructions that a branch skips. The ISA manual leaves them to the software: by its rules for audits, a branch on a secret is a violation of its own ([sources](sources.md#documents)).
-- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex by Deutschmann and others. The developers of CV32E40S check it with assertions, and those of Ibex with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For Ibex `opentitan` and CV32E40S it is measured here, not proved.
+- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex with its security features switched on, by Deutschmann and others. The developers of CV32E40S check it with assertions, and those of Ibex with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For Ibex `opentitan` and CV32E40S it is measured here, not proved.
 - Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them.
-- Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex does not. Its page on fetching says that an instruction across two words takes two fetches, and names the cycle behind a branch for the optional branch predictor only (`instruction_fetch.rst`).
+- Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex leaves the details of fetch timing to the memory system, and its page on fetching says that an instruction across two words takes two fetches (`instruction_fetch.rst`).
 
 ## What was measured
 

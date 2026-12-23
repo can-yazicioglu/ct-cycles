@@ -26,7 +26,7 @@ Frank Denis showed the same shape with clang 23 ([sources](sources.md#compilers)
 
 With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on, the branch costs three cycles either way, and what is left is the `mv`.
 
-clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
+clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what the taken branch costs extra here. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
 
 ## The costs
 
@@ -113,7 +113,7 @@ The simple rule is counted here without the branch predictor of Hazard3. With it
 
 The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 19,856 counts of the simple rule and 89,352 of the replay, and none is wrong.
 
-The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. A small fault in the replay shows in a few of the programs only, which is why there are so many. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
+The random programs are the hardest test, because nobody chose them. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. A small fault in the replay shows in a few of the programs only, which is why there are so many. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 
 Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 

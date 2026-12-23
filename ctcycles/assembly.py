@@ -118,7 +118,7 @@ def arm_programs():
 # ---------------------------------------------------------------- random programs
 
 RANDOM_PROGRAMS = 300
-RANDOM_SEED = 20261223  # set after the last change to rule.py and fetch.py, so that they are tried on unseen programs
+RANDOM_SEED = 20261223
 
 
 def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
