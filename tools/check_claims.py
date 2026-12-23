@@ -479,7 +479,7 @@ CLAIMS = [Claim(*c) for c in (
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
     ("README.md", "On Ubuntu 24.04, without a compiler for RISC-V:", "Makefile, demo"),
     ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
-     "the tests and compares this page with the results (about five minutes). `make verify` measures everything again (about "
+     "the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about "
      "an hour).", "tools/demo.py, Makefile"),
     ("README.md", "This simulates published source code with an ideal memory. It says nothing about finished chips, power, "
      "contention or fault attacks.",
