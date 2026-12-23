@@ -188,8 +188,11 @@ def main():
         if not waits:
             print(f"{group}: skipped, it is measured only while memory answers at once")
             continue
+        targets = [t for t in options.targets if is_measured(group, t)]
+        if not targets:
+            print(f"{group}: skipped, it is not measured on {' and '.join(options.targets)}")
         (RESULTS / group).mkdir(parents=True, exist_ok=True)
-        for target in (t for t in options.targets if is_measured(group, t)):
+        for target in targets:
             speeds = [w for w in waits if w in cores.TARGETS[target].waits]
             if not speeds:
                 print(f"{group} on {target}: skipped, it is not measured at this speed")

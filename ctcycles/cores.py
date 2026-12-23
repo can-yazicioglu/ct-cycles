@@ -130,7 +130,7 @@ def check_source(name, commit):
     if not folder.exists():
         raise SystemExit(f"The source code of {name} is missing. Run: make cores")
     found = [subprocess.run(["git", "--no-optional-locks", "-C", str(folder), *command], capture_output=True, text=True).stdout
-             for command in (["rev-parse", "HEAD"], ["status", "--porcelain", "--untracked-files=no"])]
+             for command in (["rev-parse", "HEAD"], ["status", "--porcelain"])]
     if [text.strip() for text in found] != [commit, ""]:
         raise SystemExit(f"third_party/{name} is not an unchanged check-out of commit {commit}")
 

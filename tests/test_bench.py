@@ -83,8 +83,11 @@ class Alarms(unittest.TestCase):
             for name, wanted, reason in (("core", "another", "not an unchanged"), ("no-core", commit, "is missing")):
                 with self.assertRaisesRegex(SystemExit, reason):
                     check(name, wanted)
-            (core / "core.sv").write_text("changed")
-            with self.assertRaisesRegex(SystemExit, "not an unchanged"):
+            for file, text in (("core.sv", "changed"), ("another.sv", "added")):
+                (core / file).write_text(text)
+                with self.assertRaisesRegex(SystemExit, "not an unchanged"):
+                    check("core", commit)
+                git("stash", "--include-untracked")
                 check("core", commit)
 
     def test_two_calls_that_take_different_times_are_noticed(self):

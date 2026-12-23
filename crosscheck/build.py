@@ -44,7 +44,7 @@ def check_commit(core, tree, sources):
     """Makes sure that the sources are the ones that the results belong to."""
     wanted = sources[core.source]["commit"]
     found = run(["git", "-C", tree, "rev-parse", "HEAD"]).strip()
-    changes = run(["git", "--no-optional-locks", "-C", tree, "status", "--porcelain", "-uno"])
+    changes = run(["git", "--no-optional-locks", "-C", tree, "status", "--porcelain"])
     if found != wanted or changes:
         raise SystemExit(f"{tree} is not an unchanged checkout of {wanted}")
 
