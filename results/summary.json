@@ -769,15 +769,15 @@
    0
   ],
   "costs random": [
-   3264,
+   3344,
    0
   ],
   "costs random with a branch predictor": [
-   816,
-   99
+   836,
+   50
   ],
   "fetch random": [
-   16320,
+   16720,
    0
   ],
   "costs control": [

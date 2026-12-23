@@ -69,7 +69,7 @@ A value barrier hides the mask from the compiler. With the mode off it costs 2 c
 ## How it was checked
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
-- One rule predicts 13,616 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,080 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs ([docs/rule.md](docs/rule.md)).
+- One rule predicts 13,696 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,480 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs ([docs/rule.md](docs/rule.md)).
 - A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal.
 - 37 planted faults, on every layer, are each caught by the check named for them.
 

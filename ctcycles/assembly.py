@@ -118,9 +118,10 @@ def arm_programs():
 # ---------------------------------------------------------------- random programs
 
 RANDOM_PROGRAMS = 100
+RANDOM_SEED = 20261223  # set after the last change to rule.py and fetch.py, so that they are tried on unseen programs
 
 
-def random_programs(seed=SEED, count=RANDOM_PROGRAMS):
+def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
     """Programs that nobody chose. Pieces of additions, loads, stores and multiplications, with a
     branch, a jump, a call or nothing behind each. All of them lead forward. Half of the programs have
     a loop around some pieces. Its counter ends it, unless a branch leaves it earlier.

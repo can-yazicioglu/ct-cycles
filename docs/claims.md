@@ -38,7 +38,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | In 32-bit halves the function needs no comparison and is faster (docs/repairs.md). | repairs/add128_halves.c, results/repairs.tsv, docs/repairs.md |
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which the product runs. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
-| One rule predicts 13,616 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,080 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs (docs/rule.md). | results/predictions.tsv, tools/fresh_programs.py |
+| One rule predicts 13,696 counts for fast memory from the executed instructions and a few costs. Another also replays the fetches and predicts 68,480 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs (docs/rule.md). | results/predictions.tsv, tools/fresh_programs.py |
 | A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal. | crosscheck/compare.py |
 | 37 planted faults, on every layer, are each caught by the check named for them. | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
