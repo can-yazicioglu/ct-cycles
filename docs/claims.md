@@ -339,6 +339,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [crosscheck/results/verdicts.tsv](../crosscheck/results/verdicts.tsv)
 - That makes 340 builds.
   - Evidence: [programs/corpus.json](../programs/corpus.json)
+- With these allowed (`-march=rv32imc_zba_zbb_zbc_zbs`), the 82 builds that branch on a secret hold the same machine code.
+  - Evidence: [tools/make_corpus.py](../tools/make_corpus.py), compare_with_bits
 - The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.)
   - Evidence: [results/summary.json](../results/summary.json)
 - A function can begin at an address that is 0 or 2 modulo 4, and every code was measured at both. This gives 196 cells of a code and a start, 62 of them with a branch on a secret.

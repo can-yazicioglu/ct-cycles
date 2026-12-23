@@ -5,6 +5,7 @@ The functions, their build and their inputs come from that repository at the pin
 script links every object file for this test bench and groups the builds that gave the same
 machine code. The other ways to write ct_add128 in repairs/ are built the same way. It writes
 programs/corpus.json and programs/corpus_inputs.json, so that measuring needs no compiler.
+At the end it allows the compilers the instructions for bits as well, and compares.
 
 Usage: third_party/constant-time-mcu/.venv/bin/python tools/make_corpus.py [--check]
 """
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "third_party" / "constant-time-mcu"
 sys.path[:0] = [str(ROOT), str(CORPUS)]
 
-from ctcycles import extra_inputs, layout, programs  # noqa: E402
+from ctcycles import extra_inputs, layout, measure, programs  # noqa: E402
 from ctcycles.elf import Elf  # noqa: E402
 from ctmcu import build, cell, functions, inputs, matrix, profiles, toolchains  # noqa: E402
 
@@ -29,6 +30,8 @@ VARIANTS = ("plain", "asm_barrier", "asm_volatile_barrier", "volatile_barrier")
 REPAIRS = {path.stem.removeprefix("add128_"): path for path in sorted((ROOT / "repairs").glob("add128_*.c"))}
 COMPILER_NAMES = {"llvm-15.0.6": "clang15", "llvm-17.0.6": "clang17", "ubuntu-clang-18.1.3": "clang18",
                   "llvm-23.1.7": "clang23"}
+# Ibex opentitan also has these instructions for bits. The corpus does without them.
+WITH_BITS = "-march=rv32imc_zba_zbb_zbc_zbs"
 ELEMENT_SIZE = {"u8": 1, "u16": 2, "i16": 2, "u32": 4, "i32": 4, "u64": 8}
 
 
@@ -145,6 +148,24 @@ def corpus_programs():
     return out
 
 
+def code_with_bits(spec):
+    """The code of one build at start 0, if the compiler may use the instructions for bits."""
+    with tempfile.TemporaryDirectory() as folder:
+        _, objects = compile_one(spec, folder, (WITH_BITS,))
+        return linked(objects, spec["function"], 0, folder)[0]
+
+
+def compare_with_bits():
+    """How many builds that branch on a secret there are, and how many of them stay the same code with these instructions."""
+    code = {(c.program.function, build.compiler, build.level): c.program.code[0]
+            for c in measure.cells_of("corpus") if c.start == 0 and len(c.paths) > 1 for build in c.program.builds}
+    specs = {(s["function"], COMPILER_NAMES[s["compiler"]], s["level"]): s for s in matrix.rq2_specs()
+             if s["profile"] == PROFILE and s["variant"] == "plain"}
+    with ProcessPoolExecutor(2) as pool:
+        found = pool.map(code_with_bits, (specs[key] for key in code))
+        return len(code), sum(a == b for a, b in zip(code.values(), found))
+
+
 def encode(element, values):
     size = ELEMENT_SIZE[element]
     return b"".join((v & (1 << 8 * size) - 1).to_bytes(size, "little") for v in values)
@@ -192,6 +213,10 @@ def main():
         elif path.read_text() != text:
             raise SystemExit(f"{path.name} differs from the rebuilt one")
         print(f"{path.name}: {'identical' if check else 'written'}")
+    builds, same = compare_with_bits()
+    print(f"{same} of the {builds} builds that branch on a secret are the same code with {WITH_BITS}")
+    if same != builds:
+        raise SystemExit("docs/method.md says that all of them are")
 
 
 if __name__ == "__main__":

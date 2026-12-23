@@ -807,6 +807,8 @@ CLAIMS = [Claim(*c) for c in (
         one((len(SETTINGS), len({r["setting"] for r in rows("../crosscheck/results/verdicts.tsv")})))),
      "crosscheck/results/verdicts.tsv"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
+    ("docs/method.md", f"With these allowed (`-march=rv32imc_zba_zbb_zbc_zbs`), the {S['builds that branch on a secret']} builds that "
+     "branch on a secret hold the same machine code.", "tools/make_corpus.py, compare_with_bits"),
     ("docs/method.md", f"The {S['builds']} builds hold {S['machine codes']} different ones, and the "
      f"{S['builds that branch on a secret']} builds that branch on a secret hold {S['machine codes that branch on a secret']}. "
      f"(They are {S['object files that branch on a secret']} object files, because some differ only in what is not code.)",
