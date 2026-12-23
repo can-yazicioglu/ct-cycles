@@ -84,7 +84,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), [docs/method.md](method.md), Paths and secrets
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
   - Evidence: [results/summary.json](../results/summary.json), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
-- For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others). Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and others found branches on secrets in whole libraries, and seven functions here follow their examples. Frank Denis showed how clang makes them for RV32. Athalye and others check code cycle by cycle against the source code of a core with their tool Chroniton. No source was found that measures what switching such a mode on does to a branch with unequal arms.
+- Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` Ibex. Schneider and others found branches on secrets in cryptographic libraries, and Liu and others in whole ones. Frank Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
   - Evidence: [docs/sources.md](sources.md), Related work
 - The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).
   - Evidence: [THIRD_PARTY.md](../THIRD_PARTY.md)
@@ -258,8 +258,6 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), instructions with more than one count
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
   - Evidence: [tests/test_report.py](../tests/test_report.py)
-- The last row rests on the 50 instructions above and on the other programs, without the controls. There 1,312 paths ran with two or more inputs, and all inputs of such a path took the same time in every setting.
-  - Evidence: [results/summary.json](../results/summary.json), paths with two or more inputs, [ctcycles/measure.py](../ctcycles/measure.py), refuse_two_times
 - 300 pairs are a sample.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40.

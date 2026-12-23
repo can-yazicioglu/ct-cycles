@@ -524,13 +524,13 @@ CLAIMS = [Claim(*c) for c in (
      f"that follow code known to break, and {OLDEST['of no other compiler']} of them from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled, so these numbers are no rates. GCC was not tried.",
      f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
-    ("README.md", "For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others). "
-     "Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way "
-     "in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and others found "
-     "branches on secrets in whole libraries, and seven functions here follow their examples. Frank Denis showed how clang makes "
-     "them for RV32. Athalye and others check code cycle by cycle against the source code of a core with their tool "
-     "Chroniton. No source was found that measures what switching such a mode on does to a branch with unequal arms.",
-     "docs/sources.md, Related work"),
+    ("README.md", "Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same "
+     "either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two "
+     "arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without "
+     "the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` "
+     "Ibex. Schneider and others found branches on secrets in cryptographic libraries, and Liu and others in whole ones. Frank "
+     "Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to "
+     "a branch with unequal arms.", "docs/sources.md, Related work"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
 
@@ -697,10 +697,6 @@ CLAIMS = [Claim(*c) for c in (
      "`opentitan` and on CV32E40S.", f"{NUMBERS}, instructions with more than one count"),
     ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
      "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
-    ("docs/promises.md", f"The last row rests on the {S['instructions tried']} instructions above and on "
-     f"the other programs, without the controls. There {S['paths with two or more inputs']:,} paths ran with two or more inputs, and "
-     "all inputs of such a path took the same time in every setting.",
-     f"{NUMBERS}, paths with two or more inputs, ctcycles/measure.py, refuse_two_times"),
     ("docs/promises.md", f"{S['operand pairs']} pairs are a sample.", "ctcycles/assembly.py"),
     ("docs/promises.md", "With memory that answers at once and at start address 0 modulo 4, a call takes "
      f"{division('ibex-opentitan', 'off')} cycles on Ibex `opentitan` with the mode off and always "
