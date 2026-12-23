@@ -63,13 +63,11 @@ class Summary(unittest.TestCase):
                 self.assertEqual(int(r["path and cycles"]), by_setting[r["target"], r["mode"]])
 
     def test_the_time_depends_on_the_secret_if_any_two_secrets_differ(self):
-        """The two compared paths are not enough for the core with a branch predictor. Counted here from the
-        table of verdicts, in every setting that has a mode."""
+        """The two compared paths are not enough for the core with a branch predictor."""
         for r in rows("verdicts.tsv"):
-            if r["target"] in report.WITH_MODE:
-                found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]))
-                            for cell in report.cells("corpus"))
-                self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"]))
+            found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]))
+                        for cell in report.cells("corpus"))
+            self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"]))
 
     def test_without_a_branch_on_a_secret_no_count_depends_on_it(self):
         self.assertEqual({r["only cycles"] for r in rows("verdicts.tsv")}, {"0"})
