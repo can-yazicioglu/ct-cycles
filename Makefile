@@ -2,7 +2,7 @@
 # make check       the tests, and every published number against the tables in results/ (6 minutes)
 # make numbers     only the second half of that, without a simulator or a download (1 minute)
 # make verify      measure everything again and compare it with the tables (half an hour)
-# make sample      like verify, but one core with fast memory, for example with TARGETS=ibex-small
+# make sample      like verify, but with fast memory only. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (10 minutes)
 # make faults      plant every fault and see it caught (20 minutes)
@@ -10,7 +10,8 @@
 # make fresh       new random programs, measured and predicted, for example with SEED=7
 # make corpus      compile the programs again
 #
-# The times are for two processors. The cores and the simulators take up to 800 MB of disk.
+# The times are for two processors. The cores and the simulators take up to 800 MB of disk, the Python
+# packages about 220 MB more.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
 #   check       clang-18 llvm-18 for four of the tests, which are skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt

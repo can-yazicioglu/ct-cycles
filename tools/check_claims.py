@@ -323,8 +323,6 @@ TABLES = {
 # ---------------------------------------------------------------- claims
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
-GAPS = [(abs(int(r["off"])), abs(int(r["on"]))) for r in rows("differences.tsv")
-        if (r["target"], r["wait"], r["start"]) == ("ibex-opentitan", "0", "0")]
 ADDRESSES = S["branching codes whose data addresses depend on the secret"]
 WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
@@ -712,7 +710,7 @@ POINTERS = ("Constant-time C, a compiler and a RISC-V core with a mode for data-
             "branch on a secret, and when does it expose it?",
             "docs/repairs.md has the prices.",
             "The top of the Makefile lists the other commands and what they need.",
-            "docs/claims.md names the evidence for every sentence on this page.", "docs/sources.md names more.", "MIT (LICENSE).",
+            "docs/claims.md names the evidence for every sentence on this page.", "MIT (LICENSE).",
             "To cite: CITATION.cff.")
 
 
@@ -766,6 +764,7 @@ def check_sentences(problems):
     """Every sentence of the README has to be a claim or a pointer."""
     raw = without_links(without_code((ROOT / "README.md").read_text()))
     raw = re.sub(r"<picture>.*?</picture>", " ", raw, flags=re.S)
+    problems += [f"README.md: not found: {pointer}" for pointer in POINTERS if pointer not in flat(raw.replace("**", ""))]
     known = [flat(without_links(c.text)) for c in CLAIMS if c.file == "README.md"]
     layout = raw.index("## Layout")
     for block in re.split(r"\n\s*\n|\n(?=- )", raw[:layout] + raw[raw.index("## Licence"):]):
