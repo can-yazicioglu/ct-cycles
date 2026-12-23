@@ -4,8 +4,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## README.md
 
-- On the open core Ibex in its `opentitan` configuration, simulated with the cache off, memory that answers at once and functions on a word boundary, the mode exposes the branch in 14 of the 31 machine codes in which clang had put one on a secret: the total time of a call depends on the secret only once the mode is on. In 3 codes it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret.
-  - Evidence: results/summary.json, main result
+- On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of the 31 machine codes in which clang had put one on a secret: the total time of a call depends on the secret only once the mode is on. In 3 codes it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
+  - Evidence: results/summary.json, main result, ctcycles/cores.py
 - On this core a branch costs less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path.
   - Evidence: docs/rule.md, The costs, results/summary.json, way of the mode
 - If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden.
@@ -40,7 +40,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/summary.json, exposed codes by executed branches on the secret
 - The 3 hidden codes are a coincidence as well (docs/rule.md).
   - Evidence: docs/rule.md, When the mode hides a branch
-- How many of the 31 codes differ in time if every instruction fetch takes N extra cycles, one at a time or overlapping. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
+- How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
   - Evidence: results/summary.json, start 0 by setting
 - With the mode on, at least 23 of the 31 codes differ in each of the 20 settings of docs/settings.md, and in none of them does a line go down.
   - Evidence: results/summary.json, start 0 by setting, way of the mode
@@ -78,7 +78,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/summary.json, docs/method.md, Paths and secrets
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
   - Evidence: results/summary.json, docs/method.md, The programs, docs/sources.md, Compilers
-- The rules for two arms that take the same time were known for other processors: Dewald and others have the one for a taken branch that costs more, Pouyanrad and others the one for a branch that costs the same either way. Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and others found branches on secrets in whole libraries, and seven functions here follow their examples. Frank Denis showed how clang makes them for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
+- The rules for two arms that take the same time were known for other processors. Dewald and others have the one for a taken branch that costs more, Pouyanrad and others the one for a branch that costs the same either way. Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and others found branches on secrets in whole libraries, and seven functions here follow their examples. Frank Denis showed how clang makes them for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
   - Evidence: docs/sources.md, Related work
 - The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).
   - Evidence: THIRD_PARTY.md

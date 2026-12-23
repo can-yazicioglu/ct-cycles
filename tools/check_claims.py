@@ -404,11 +404,12 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", "On the open core Ibex in its `opentitan` configuration, simulated with the cache off, memory that answers at "
-     f"once and functions on a word boundary, the mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine "
-     "codes** in which clang had put one on a secret: the total time of a call depends on the secret only once the mode is on. "
-     f"In {MAIN['hidden']} codes it is the other way round, and the mode hides the branch. With the mode on, the time of "
-     f"{MAIN['differ on']} of the {MAIN['codes']} depends on the secret.", f"{NUMBERS}, main result"),
+    ("README.md", "On the open core Ibex in its `opentitan` configuration, the mode **exposes the branch in "
+     f"{MAIN['exposed']} of the {MAIN['codes']} machine codes** in which clang had put one on a secret: the total time of a call "
+     f"depends on the secret only once the mode is on. In {MAIN['hidden']} codes it is the other way round, and the mode hides the "
+     f"branch. With the mode on, the time of {MAIN['differ on']} of the {MAIN['codes']} depends on the secret. This is a "
+     "simulation with the cache off, memory that answers at once and functions on a word boundary.", f"{NUMBERS}, main result, "
+     "ctcycles/cores.py"),
     ("README.md", "On this core a branch costs less if it is not taken. The mode removes this advantage, so the path on which the "
      "branch falls through gets slower, compared with the other path.", "docs/rule.md, The costs, "
      f"{NUMBERS}, way of the mode"),
@@ -447,8 +448,8 @@ CLAIMS = [Claim(*c) for c in (
      "cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
     ("README.md", f"The {MAIN['hidden']} hidden codes are a coincidence as well (docs/rule.md).",
      "docs/rule.md, When the mode hides a branch"),
-    ("README.md", f"How many of the {MAIN['codes']} codes differ in time if every instruction fetch takes N extra cycles, one at a "
-     f"time or overlapping. {four_numbers(MAIN)} means {MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, "
+    ("README.md", f"How many of the {MAIN['codes']} codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction "
+     f"fetch takes N extra cycles, one at a time or overlapping. {four_numbers(MAIN)} means {MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, "
      f"{MAIN['exposed']} exposed and {MAIN['hidden']} hidden:", f"{NUMBERS}, start 0 by setting"),
     ("README.md", f"With the mode on, at least {min(v['differ on'] for v in FIELDS)} of the {MAIN['codes']} codes differ in each of "
      f"the {len(FIELDS)} settings of docs/settings.md, and in {'none' if not WAY['down'] else 'SOME'} of them does a line go down.",
@@ -500,7 +501,7 @@ CLAIMS = [Claim(*c) for c in (
      f"that follow code known to break, and {OLDEST['of no other compiler']} of them from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled, so these numbers are no rates. GCC was not tried.",
      f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
-    ("README.md", "The rules for two arms that take the same time were known for other processors: Dewald and others have the "
+    ("README.md", "The rules for two arms that take the same time were known for other processors. Dewald and others have the "
      "one for a taken branch that costs more, Pouyanrad and others the one for a branch that costs the same either way. "
      "Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way "
      "in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and others found "
