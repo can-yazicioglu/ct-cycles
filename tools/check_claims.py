@@ -25,7 +25,6 @@ sys.path.insert(0, str(ROOT))
 from ctcycles import assembly, measure, rule  # noqa: E402
 import plant_faults  # noqa: E402
 
-NO_BREAK = "\N{NO-BREAK SPACE}"
 RESULTS = ROOT / "results"
 S = json.loads((RESULTS / "summary.json").read_text())
 
@@ -69,8 +68,8 @@ def grid(columns, first="Extra"):
 
 BOTH_CORES = (("Ibex", "ibex-opentitan"), ("CV32E40S", "cv32e40s"))
 GRIDS = {
-    "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap"),
-             ("Slower data", "ibex-opentitan-slow-data")),
+    "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap")),
+    "Ibex with slower data memory": (("Slower data", "ibex-opentitan-slow-data"),),
     "CV32E40S": (("With PC hardening", "cv32e40s"), ("Without it", "cv32e40s-unhardened-pc"))}
 
 
@@ -89,7 +88,7 @@ COMPILERS = {"clang15": "15.0.6", "clang17": "17.0.6", "clang18": "18.1.3", "cla
 
 def by_compiler():
     return markdown(["clang", "Codes that branch", "Exposed / hidden"],
-                    [[COMPILERS[name], found["codes"], f"{found['exposed']} / {found['hidden']}".replace(" ", NO_BREAK)]
+                    [[COMPILERS[name], found["codes"], f"{found['exposed']}/{found['hidden']}"]
                      for name, found in S["main result by compiler"].items()])
 
 
@@ -140,9 +139,9 @@ REPAIR_NAMES = {
 def effects(names):
     """What a repair does to the branch and to the time."""
     found = S["repairs, start 0"]
-    return markdown(["Repair", "Builds that branch", f"Builds whose time differs, off{NO_BREAK}→{NO_BREAK}on"], [
-        [name, f"{found[variant]['still branch']} of {found[variant]['builds']}".replace(" ", NO_BREAK),
-         "{differ off} → {differ on}".format_map(found[variant]).replace(" ", NO_BREAK)]
+    return markdown(["Repair", "Builds that branch", "Builds whose time differs, off→on"], [
+        [name, f"{found[variant]['still branch']} of {found[variant]['builds']}",
+         "{differ off}→{differ on}".format_map(found[variant])]
         for variant, name in names.items()])
 
 
@@ -198,7 +197,7 @@ def controls(core):
         "CV32E40S": {"cv32e40s": ("with PC hardening", ("off.0", "on.0")),
                      "cv32e40s-unhardened-pc": ("without it", ("off.0", "on.0"))}}[core]
     return markdown([f"Control on {core}", *(title for title, _ in columns.values())], [
-        [text] + [" → ".join(control_difference(target, name, c) for c in chosen).replace(" ", NO_BREAK)
+        [text] + ["→".join(control_difference(target, name, c) for c in chosen)
                   for target, (_, chosen) in columns.items()] for name, text in CONTROLS.items()])
 
 
@@ -223,7 +222,7 @@ def branch_costs():
         by_mode = [one(getattr(costs, field) for key, costs in rule.COSTS.items() if key[0] in targets and key[1] in modes)
                    for modes in (("none", "off"), ("none", "on"))]
         has_a_mode = any((target, "on") in rule.COSTS for target in targets)
-        return f"{by_mode[0]} → {by_mode[1]}".replace(" ", NO_BREAK) if has_a_mode else str(by_mode[0])
+        return f"{by_mode[0]}→{by_mode[1]}" if has_a_mode else str(by_mode[0])
     return markdown(["Cost of a branch", "Taken", "Falls through"],
                     [[name, cell(targets, "taken"), cell(targets, "untaken")] for name, targets in BRANCH_ROWS.items()])
 
@@ -286,7 +285,7 @@ PROGRAM_GROUPS = {"corpus": "Corpus", "barrier": "Corpus with value barriers", "
 
 def wrong(name):
     predicted, missed = S["predictions"][name]
-    return f"{missed}{NO_BREAK}of {predicted:,}"
+    return f"{missed} of {predicted:,}"
 
 
 def predictions():

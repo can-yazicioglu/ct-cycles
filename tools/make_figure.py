@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = "ibex-opentitan"
 
 # The figure is narrow on purpose, so that its text stays readable on a phone.
-WIDTH, HEIGHT = 396, 684
+WIDTH, HEIGHT = 340, 684
 MARGIN = 2
-LEFT, RIGHT = 106, 268            # where the lines begin and end
+LEFT, RIGHT = 98, 226             # where the lines begin and end
 TOP, UNIT = 154, 27               # the height of +12, and of one cycle
 LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the next one
 HIGHEST = 12
@@ -85,10 +85,10 @@ def draw(theme):
         f"there, and {total['hidden']} lose theirs</title>",
         # The colour of the page behind it, for a reader who opens the picture on its own.
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{c["page"]}"/>',
-        text(MARGIN, 20, "Cycles by which the two paths differ", 17, c["ink"], weight="600"),
-        text(MARGIN, 44, f"{everything} machine codes that branch on a secret.", 15, c["quiet"]),
-        text(MARGIN, 64, "Ibex, simulated, configuration opentitan, cache off,", 15, c["quiet"]),
-        text(MARGIN, 84, "fast memory, code on a word boundary", 15, c["quiet"]),
+        text(MARGIN, 20, "Cycles by which the two paths differ", 16, c["ink"], weight="600"),
+        text(MARGIN, 43, f"{everything} machine codes that branch on a secret.", 14, c["quiet"]),
+        text(MARGIN, 63, "Ibex, simulated, configuration opentitan,", 14, c["quiet"]),
+        text(MARGIN, 83, "cache off, fast memory, word-aligned code", 14, c["quiet"]),
         text(LEFT, 128, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, 128, "mode on", 16, c["ink"], "middle", "600"),
     ]
@@ -105,15 +105,14 @@ def draw(theme):
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
     foot = height_of(min(value for key in found for value in key[:2])) + 40
     for n, (count, colour, sentence) in enumerate((
-            (total["exposed"], "exposed", "no difference until the mode is on"),
-            (total["hidden"], "hidden", "the mode removes the difference"),
+            (total["exposed"], "exposed", "same time until the mode is on"),
+            (total["hidden"], "hidden", "same time once the mode is on"),
             (everything - sum(total.values()) - flat, "rest", "a difference in both states"),
-            (flat, "rest", "no difference in either (flat lines)"))):
+            (flat, "rest", "same time in both states"))):
         y = foot + 24 * n
-        parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 24}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
+        parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 18}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
                      'stroke-width="5"/>')
-        parts.append(text(MARGIN + 34, y, f"{count} codes: {sentence}", 14, c["ink"],
-                          weight="600" if colour == "exposed" else "400"))
+        parts.append(text(MARGIN + 26, y, f'<tspan font-weight="600">{count} codes:</tspan> {sentence}', 14, c["ink"]))
     return "\n".join(parts) + "\n</svg>\n"
 
 

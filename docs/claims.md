@@ -182,6 +182,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/verdicts.tsv, tests/test_report.py
 - The table "Ibex"
   - Evidence: results/corpus/
+- The table "Ibex with slower data memory"
+  - Evidence: results/corpus/
 - The table "CV32E40S"
   - Evidence: results/corpus/
 - The table "cores without a mode"

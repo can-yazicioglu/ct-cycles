@@ -35,9 +35,9 @@ With memory that answers at once and without a branch predictor, every instructi
 | Cost of a branch | Taken | Falls through |
 | --- | --- | --- |
 | Ibex `small` | 3 | 1 |
-| Ibex `opentitan` | 2 → 3 | 1 → 3 |
-| CV32E40S | 3 → 3 | 2 → 3 |
-| CV32E40S without PC hardening | 3 → 3 | 1 → 3 |
+| Ibex `opentitan` | 2→3 | 1→3 |
+| CV32E40S | 3→3 | 2→3 |
+| CV32E40S without PC hardening | 3→3 | 1→3 |
 | Hazard3 | 2 | 1 |
 
 | Cycles | Ibex `small` | The others |
@@ -99,15 +99,15 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 
 | Programs | Simple rule | Replay |
 | --- | --- | --- |
-| Corpus | 0 of 2,328 | 0 of 10,476 |
-| Corpus with value barriers | 0 of 1,840 | 0 of 8,280 |
-| Other ways to write `ct_add128` | 0 of 192 | 0 of 864 |
-| Two equal arms | 0 of 8,320 | 0 of 37,440 |
-| Random programs | 0 of 9,504 | 0 of 42,768 |
-| Single instructions | 0 of 368 | 0 of 1,656 |
-| The same on many operands | 0 of 816 | 0 of 918 |
-| Sweep | 0 of 2,176 | 0 of 9,792 |
-| Controls | 10 of 190 | 13 of 848 |
+| Corpus | 0 of 2,328 | 0 of 10,476 |
+| Corpus with value barriers | 0 of 1,840 | 0 of 8,280 |
+| Other ways to write `ct_add128` | 0 of 192 | 0 of 864 |
+| Two equal arms | 0 of 8,320 | 0 of 37,440 |
+| Random programs | 0 of 9,504 | 0 of 42,768 |
+| Single instructions | 0 of 368 | 0 of 1,656 |
+| The same on many operands | 0 of 816 | 0 of 918 |
+| Sweep | 0 of 2,176 | 0 of 9,792 |
+| Controls | 10 of 190 | 13 of 848 |
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 158 of 291 counts of the corpus are wrong.
 

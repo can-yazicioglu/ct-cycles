@@ -10,7 +10,7 @@ On the open core [Ibex](https://github.com/lowRISC/ibex), simulated from its sou
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">
-  <img src="docs/figure-light.svg" width="396" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none.">
+  <img src="docs/figure-light.svg" width="340" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none.">
 </picture>
 
 Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)).
@@ -52,11 +52,11 @@ The mode does help where its manual says so. In the setting of the figure, a cal
 
 The 82 builds with a branch on the secret, in the setting of the figure:
 
-| Repair | Builds that branch | Builds whose time differs, off → on |
+| Repair | Builds that branch | Builds whose time differs, off→on |
 | --- | --- | --- |
-| none | 82 of 82 | 41 → 59 |
-| value barrier in the source | 20 of 82 | 20 → 0 |
-| `ct_add128` in 32-bit halves | 0 of 20 | 0 → 0 |
+| none | 82 of 82 | 41→59 |
+| value barrier in the source | 20 of 82 | 20→0 |
+| `ct_add128` in 32-bit halves | 0 of 20 | 0→0 |
 
 A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and their 0 is the coincidence from above. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
 

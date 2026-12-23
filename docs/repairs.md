@@ -2,15 +2,15 @@
 
 All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The tables cover the 82 builds that branch on a secret, at start address 0 modulo 4. An arrow leads from the mode off to the mode on.
 
-| Repair | Builds that branch | Builds whose time differs, off → on |
+| Repair | Builds that branch | Builds whose time differs, off→on |
 | --- | --- | --- |
-| none | 82 of 82 | 41 → 59 |
-| empty barrier | 20 of 82 | 20 → 0 |
-| empty `volatile` barrier | 20 of 82 | 20 → 0 |
-| XOR with a volatile zero | 20 of 82 | 20 → 0 |
-| `ct_add128`, barrier before the comparison | 20 of 20 | 20 → 20 |
-| `ct_add128`, carry by logic operations | 0 of 20 | 0 → 0 |
-| `ct_add128`, added in 32-bit halves | 0 of 20 | 0 → 0 |
+| none | 82 of 82 | 41→59 |
+| empty barrier | 20 of 82 | 20→0 |
+| empty `volatile` barrier | 20 of 82 | 20→0 |
+| XOR with a volatile zero | 20 of 82 | 20→0 |
+| `ct_add128`, barrier before the comparison | 20 of 20 | 20→20 |
+| `ct_add128`, carry by logic operations | 0 of 20 | 0→0 |
+| `ct_add128`, added in 32-bit halves | 0 of 20 | 0→0 |
 
 The price is the change of the slower path in cycles, with the mode off, and of the code size of the function in bytes. The median comes first, then the least and the most:
 

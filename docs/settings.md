@@ -6,14 +6,23 @@
 
 The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) holds four numbers. The time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on. The mode exposes this in 14 codes and hides it in 3.
 
-**Ibex `opentitan`.** The memory serves the fetches one by one, or it accepts one in every cycle and answers each of them that much later, so that they overlap. In the last column it serves them one by one, and every load and store takes one cycle more as well.
+**Ibex `opentitan`.** The memory serves the fetches one by one, or it accepts one in every cycle and answers each of them that much later, so that they overlap.
 
-| Extra | One by one | Overlap | Slower data |
-| --- | --- | --- | --- |
-| 0 | 14→25 (14/3) | 14→25 (14/3) | 15→28 (13/0) |
-| 1 | 26→26 (2/2) | 24→28 (4/0) | 27→27 (1/1) |
-| 2 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
-| 3 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
+| Extra | One by one | Overlap |
+| --- | --- | --- |
+| 0 | 14→25 (14/3) | 14→25 (14/3) |
+| 1 | 26→26 (2/2) | 24→28 (4/0) |
+| 2 | 23→26 (5/2) | 28→28 (0/0) |
+| 3 | 23→26 (5/2) | 28→28 (0/0) |
+
+**Ibex `opentitan` with slower data memory.** Every load and store takes one cycle more as well. The fetches are served one by one.
+
+| Extra | Slower data |
+| --- | --- |
+| 0 | 15→28 (13/0) |
+| 1 | 27→27 (1/1) |
+| 2 | 26→26 (2/2) |
+| 3 | 26→26 (2/2) |
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 
@@ -73,10 +82,10 @@ The main setting again, for each version of clang on its own. A code that two ve
 
 | clang | Codes that branch | Exposed / hidden |
 | --- | --- | --- |
-| 15.0.6 | 16 | 6 / 1 |
-| 17.0.6 | 6 | 3 / 1 |
-| 18.1.3 | 7 | 4 / 1 |
-| 23.1.7 | 7 | 4 / 1 |
+| 15.0.6 | 16 | 6/1 |
+| 17.0.6 | 6 | 3/1 |
+| 18.1.3 | 7 | 4/1 |
+| 23.1.7 | 7 | 4/1 |
 
 The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`. In whole libraries for 64-bit RISC-V, Liu and others also found fewer such branches with newer versions ([sources](sources.md#compilers)).
 

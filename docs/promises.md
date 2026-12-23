@@ -48,19 +48,19 @@ Small programs whose answer follows from the rule. The tables show how many cycl
 
 | Control on Ibex | `small` | `opentitan` |
 | --- | --- | --- |
-| branch to the next instruction | -2 | -1 → 0 |
-| two arms with the same work | -2 | -1 → 0 |
-| padded for one cycle more | -1 | 0 → +1 |
-| padded for two cycles more | 0 | +1 → +2 |
-| padded with a branch that is always taken | 0 | 0 → +2 |
+| branch to the next instruction | -2 | -1→0 |
+| two arms with the same work | -2 | -1→0 |
+| padded for one cycle more | -1 | 0→+1 |
+| padded for two cycles more | 0 | +1→+2 |
+| padded with a branch that is always taken | 0 | 0→+2 |
 
 | Control on CV32E40S | with PC hardening | without it |
 | --- | --- | --- |
-| branch to the next instruction | -1 → 0 | -2 → 0 |
-| two arms with the same work | -1 → 0 | -2 → 0 |
-| padded for one cycle more | 0 → +1 | -1 → +1 |
-| padded for two cycles more | +1 → +2 | 0 → +2 |
-| padded with a branch that is always taken | +1 → +2 | 0 → +2 |
+| branch to the next instruction | -1→0 | -2→0 |
+| two arms with the same work | -1→0 | -2→0 |
+| padded for one cycle more | 0→+1 | -1→+1 |
+| padded for two cycles more | +1→+2 | 0→+2 |
+| padded with a branch that is always taken | +1→+2 | 0→+2 |
 
 The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on, both rows are zero. With slower memory only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
 
