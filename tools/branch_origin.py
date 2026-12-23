@@ -19,7 +19,7 @@ from ctmcu import cell, profiles, toolchains
 
 OUTPUT = programs.ROOT / "results/origin.tsv"
 PROFILE = profiles.PROFILES[corpus.PROFILE]
-DECISION = re.compile(r"^\s*(?:br i1|switch) |= (?:tail )?(?:select|call .*@llvm\.(?:s|u)(?:min|max)) ", re.M)
+DECISION = re.compile(r"^\s*(?:br i1|switch) |= select |= .*\bcall .*@llvm\.[su](?:min|max)\.", re.M)
 SOURCE = corpus.CORPUS / "corpus/tierA/a13_add128.c"
 
 
