@@ -2,8 +2,9 @@
 import shutil
 import sys
 import unittest
+from collections import Counter
 
-from ctcycles import assembly, bench, cores, fetch, isa, measure, pairs, predict, programs, rule
+from ctcycles import assembly, bench, cores, fetch, isa, measure, pairs, predict, programs, report, rule
 
 sys.path.insert(0, str(programs.ROOT / "tools"))
 
@@ -56,6 +57,41 @@ class OnePath(unittest.TestCase):
     def test_an_instruction_without_a_fixed_cost_is_refused(self):
         with self.assertRaises(rule.NoFixedCost):
             rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)
+
+
+class OneLine(unittest.TestCase):
+    """The difference between two paths with equally many branches is w - k*m with the mode off and w + c with it on, see
+    docs/rule.md. Compared with the measured differences."""
+
+    @staticmethod
+    def branches(path):
+        """Every executed branch with the instruction after it."""
+        following = [s.instruction for s in path.steps[1:]]
+        return [(s.taken, i) for s, i in zip(path.steps, following) if s.instruction.kind == "branch"]
+
+    def rest(self, path, costs):
+        """What the path takes without the cost of its branches."""
+        return rule.predict(path.steps, costs) - sum(costs.taken if taken else costs.untaken for taken, _ in self.branches(path))
+
+    def wide_after(self, path):
+        return sum(not taken and rule.crosses_a_word(following) for taken, following in self.branches(path))
+
+    def test_it_gives_every_code_that_branches_on_a_secret(self):
+        exposed = Counter()
+        for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
+            costs = rule.COSTS[target, "off"]
+            k = costs.taken - costs.untaken
+            for cell in report.branching(0) + report.branching(2):
+                first, other = pairs.pair_of(cell)
+                m = pairs.not_taken(first) - pairs.not_taken(other)
+                w = self.rest(first, costs) - self.rest(other, costs)
+                c = self.wide_after(first) - self.wide_after(other)
+                found = [report.difference("corpus", target, cell, mode, 0) for mode in ("off", "on")]
+                self.assertEqual(found, [w - k * m, w + c], (target, cell.program.name, cell.start))
+                self.assertGreaterEqual(min(m, c), 0, (target, cell.program.name, cell.start))
+                if (target, cell.start, report.word(*found)) == (report.MAIN, 0, "exposed"):
+                    exposed[w, m] += 1
+        self.assertEqual(exposed, {(1, 1): 7, (4, 4): 7})
 
 
 @unittest.skipUnless(shutil.which("clang-18"), "clang-18 is not installed")

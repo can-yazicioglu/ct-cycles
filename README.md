@@ -8,7 +8,7 @@
 
 This is a simulation with the cache off, memory that answers at once and functions on a word boundary. With slower instruction memory most of the 31 differ in both states, and the mode exposes 0 to 5 and hides 0 to 2. A warm cache can bring the first numbers back ([other settings](#other-settings)).
 
-**When and why.** On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path. If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden. None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it ([docs/promises.md](docs/promises.md)). What helps stands [below](#what-removes-the-difference).
+**When and why.** On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path. If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden ([exact rule](docs/rule.md#the-costs)). None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it ([docs/promises.md](docs/promises.md)). What helps stands [below](#what-removes-the-difference).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">

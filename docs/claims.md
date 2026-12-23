@@ -16,8 +16,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache
 - On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path.
   - Evidence: [docs/rule.md](rule.md), The costs, [results/summary.json](../results/summary.json), way of the mode
-- If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden.
-  - Evidence: [docs/rule.md](rule.md), When the mode hides a branch
+- If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden (exact rule).
+  - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), OneLine
 - None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it (docs/promises.md).
   - Evidence: [docs/promises.md](promises.md), The promises in short, [docs/repairs.md](repairs.md), A rule for firmware
 - Each line is one of the 31, here called a machine code. Its height is the extra time, in cycles, of the path on which the branch falls through (exact definition).
@@ -115,6 +115,10 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), exposed codes by executed branches on the secret
 - That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
+- `k` is what a taken branch costs extra with the mode off, 1 on both cores and 2 on CV32E40S without PC hardening.
+  - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [docs/rule.md](rule.md), The costs
+- This gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4.
+  - Evidence: [tests/test_rule.py](../tests/test_rule.py), OneLine
 - A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/cost/](../results/cost)
 - except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.

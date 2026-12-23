@@ -451,7 +451,7 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, The costs, "
      f"{NUMBERS}, way of the mode"),
     ("README.md", "If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost "
-     "advantage, the branch is now hidden.", "docs/rule.md, When the mode hides a branch"),
+     "advantage, the branch is now hidden (exact rule).", "docs/rule.md, The costs, tests/test_rule.py, OneLine"),
     ("README.md", "None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a "
      "branch, taken or not, and nothing about the code after it (docs/promises.md).",
      "docs/promises.md, The promises in short, docs/repairs.md, A rule for firmware"),
@@ -579,6 +579,12 @@ CLAIMS = [Claim(*c) for c in (
      "cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
     ("docs/rule.md", "That cancels as long as both paths execute the same number of branches, which is the case for every "
      "pair of paths in the corpus.", "tests/test_trace.py"),
+    ("docs/rule.md", f"`k` is what a taken branch costs extra with the mode off, "
+     f"{one(EXTRA[core] for core in ('ibex-opentitan', 'cv32e40s'))} on both cores and {EXTRA[UNHARDENED]} on CV32E40S without PC "
+     "hardening.", "ctcycles/rule.py, docs/rule.md, The costs"),
+    ("docs/rule.md", f"This gives the measured differences of all {MAIN['codes']} codes, at both start addresses, on Ibex `opentitan` and "
+     f"on CV32E40S with PC hardening and without. In the {MAIN['exposed']} exposed codes of the main result `w` and `m` are both 1 or "
+     "both 4.", "tests/test_rule.py, OneLine"),
     ("docs/rule.md", "A `mul` costs one cycle like other arithmetic, except on Ibex `small` with "
      f"{rule.COSTS['ibex-small', 'none'].multiply} and on Hazard3 without its fast multiplier with "
      f"{rule.COSTS['hazard3-parameters', 'none'].multiply}.", "ctcycles/rule.py, results/cost/"),
