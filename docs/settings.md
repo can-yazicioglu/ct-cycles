@@ -50,6 +50,33 @@ On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the 
 
 If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
 
+## The functions
+
+Nine of the 17 functions branch on a secret in some of their 20 builds. The main setting again, for each of them:
+
+| Function | Builds that branch | Codes | Exposed / hidden |
+| --- | --- | --- | --- |
+| `ct_cmovznz_u64` | 20 | 15 | 9 / 0 |
+| `ct_add128` | 20 | 3 | 0 / 3 |
+| `ct_sel_and_or` | 15 | 3 | 3 / 0 |
+| `ct_table_scan` | 5 | 4 | 0 / 0 |
+| `ct_csubq` | 5 | 1 | 0 / 0 |
+| `ct_decompose_wrap` | 5 | 1 | 1 / 0 |
+| `ct_ghash_halve` | 5 | 1 | 0 / 0 |
+| `ct_xts_double` | 5 | 1 | 1 / 0 |
+| `ct_frommsg_bits` | 2 | 2 | 0 / 0 |
+
+- `ct_cmovznz_u64` copies one of two numbers of four 64-bit words.
+- `ct_add128` adds two 128-bit numbers.
+- `ct_sel_and_or` selects one of two words with a mask.
+- `ct_table_scan` reads one word of a table by reading all of them.
+- `ct_csubq` subtracts a constant if the result is not negative.
+- `ct_decompose_wrap` turns one value into zero and leaves the others.
+- `ct_ghash_halve` and `ct_xts_double` shift a 128-bit number by one bit and work the lost bit back in.
+- `ct_frommsg_bits` turns every bit of a message into zero or a constant.
+
+The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) has the C code of all.
+
 ## The compiler
 
 The main setting again, for each version of clang on its own. A code that two versions make is counted for both.

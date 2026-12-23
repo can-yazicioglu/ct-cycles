@@ -17,9 +17,9 @@ Each line is one machine code. Its height is the extra time, in cycles, of the p
 
 ## What was measured
 
-Compilers sometimes turn constant-time C back into a branch on the secret. An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), found this in 82 of 340 RV32IMC builds of 17 small functions. These 82 builds are 31 different machine codes. Ibex and [CV32E40S](https://github.com/openhwgroup/cv32e40s) have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. This repository simulates both cores from their public source code and counts cycles.
+Compilers sometimes turn constant-time C back into a branch on the secret. An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), found this in 82 of 340 RV32IMC builds of 17 small functions. These 82 builds are 31 different machine codes. In the mode of Ibex (`data_ind_timing`) and [CV32E40S](https://github.com/openhwgroup/cv32e40s) (`dataindtiming`) a branch that falls through costs as much as a taken one. Both cores are simulated here from their public source code.
 
-The 14 exposed codes are 38 builds of 4 functions, and the 3 hidden ones are 20 builds of one function. Another 11 codes differ in both states, and 3 in neither. The branch is there in both states. The mode only changes whether the total time shows it.
+The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The branch is there in both states. The mode changes what the total time shows of it.
 
 ## Why
 

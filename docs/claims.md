@@ -16,10 +16,10 @@ Every claim is in the file named above it, word for word, with its measured numb
 | 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none. | results/differences.tsv |
 | Compilers sometimes turn constant-time C back into a branch on the secret. | docs/sources.md, Compilers |
 | An earlier repository, constant-time-mcu, found this in 82 of 340 RV32IMC builds of 17 small functions. These 82 builds are 31 different machine codes. | results/summary.json, and the results of constant-time-mcu |
-| Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. | docs/promises.md, The promises in short |
-| This repository simulates both cores from their public source code and counts cycles. | docs/method.md |
-| The 14 exposed codes are 38 builds of 4 functions, and the 3 hidden ones are 20 builds of one function. Another 11 codes differ in both states, and 3 in neither. | results/summary.json, main result in builds and functions |
-| The branch is there in both states. The mode only changes whether the total time shows it. | docs/promises.md, tests/test_trace.py |
+| In the mode of Ibex (`data_ind_timing`) and CV32E40S (`dataindtiming`) a branch that falls through costs as much as a taken one. | docs/promises.md, The promises in short |
+| Both cores are simulated here from their public source code. | docs/method.md |
+| The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` (all functions). | results/summary.json, main result in builds and functions, main result by function |
+| The branch is there in both states. The mode changes what the total time shows of it. | docs/promises.md, tests/test_trace.py |
 | clang often turns a select into a branch over one move. | docs/rule.md, One function, step by step |
 | With the mode off, skipping the move saves one cycle and the taken branch costs one more. Branch plus move, in cycles: | docs/rule.md, The costs |
 | The two paths take the same time by coincidence, and the mode ends it. | docs/rule.md |
@@ -90,6 +90,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | The mode hides 3 codes in the main setting, all of them `ct_add128`. Without the cache, it hides none of these on any slower memory in the table. The 2 codes that Ibex hides with one fetch at a time are others. | results/summary.json, hidden codes that stay hidden |
 | With up to two extra cycles per fetch, all 582 counts of the corpus with a warm cache are those of fast memory without a cache. With three it is 550. | results/summary.json, warm cache |
 | Three codes show no difference in total time as long as there is no cache and no branch predictor. | tests/test_report.py |
+| Nine of the 17 functions branch on a secret in some of their 20 builds. | programs/corpus.json |
 | In how many of the 46 cells that branch on a secret the time depends on it: | results/verdicts.tsv |
 | On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed. | tests/test_report.py |
 | 15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. | results/summary.json, start address |
@@ -101,6 +102,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | The table "Ibex without its cache" | results/corpus/ |
 | The table "a warm cache, and CV32E40S" | results/corpus/ |
 | The table "nomode" | results/verdicts.tsv |
+| The table "functions" | results/summary.json, main result by function |
 | The table "compilers" | results/summary.json, main result by compiler |
 | The table "cells" | results/verdicts.tsv |
 

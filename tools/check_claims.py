@@ -113,6 +113,12 @@ def by_compiler():
                      for name, found in S["main result by compiler"].items()])
 
 
+def by_function():
+    return markdown(["Function", "Builds that branch", "Codes", "Exposed / hidden"],
+                    [[f"`{name}`", found["builds"], found["codes"], exposed_and_hidden(found)]
+                     for name, found in S["main result by function"].items()])
+
+
 def cells_table():
     names = {"ibex-small": "Ibex `small`", "ibex-opentitan": "Ibex `opentitan`", "cv32e40s": "CV32E40S",
              "cv32e40s-unhardened-pc": "CV32E40S without PC hardening",
@@ -304,6 +310,7 @@ TABLES = {
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
     **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
     ("docs/settings.md", "nomode"): cores_without_a_mode,
+    ("docs/settings.md", "functions"): by_function,
     ("docs/settings.md", "compilers"): by_compiler,
     ("docs/settings.md", "cells"): cells_table,
     ("docs/repairs.md", "effects"): lambda: effects(REPAIR_NAMES), ("docs/repairs.md", "prices"): prices,
@@ -337,6 +344,7 @@ ONE_START_ONLY = START["mode on, differ at one start only"]
 BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
+FUNCTIONS = S["main result by function"]
 SPEEDS_OF_ARMS = ("memory at once", "slower memory")
 (_, ONCE), (often, OFTEN) = sorted(S["exposed codes by executed branches on the secret"].items())
 OLDEST, *NEWER = S["main result by compiler"].values()
@@ -369,8 +377,8 @@ def paths_of(function):
 
 
 def in_words(number):
-    """A small number at the beginning of a sentence."""
-    return dict(enumerate(("None", "One", "Two", "Three"))).get(number, str(number))
+    """A small number in words, as at the beginning of a sentence."""
+    return {0: "None", 1: "One", 2: "Two", 3: "Three", 9: "Nine"}.get(number, str(number))
 
 
 def with_slower_memory(name):
@@ -414,14 +422,15 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"An earlier repository, constant-time-mcu, found this in {S['builds that branch on a secret']} of "
      f"{S['builds']} RV32IMC builds of {S['functions']} small functions. These {S['builds that branch on a secret']} builds "
      f"are {MAIN['codes']} different machine codes.", f"{NUMBERS}, and the results of constant-time-mcu"),
-    ("README.md", "Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a "
-     "branch that falls through costs as much as a taken one.", "docs/promises.md, The promises in short"),
-    ("README.md", "This repository simulates both cores from their public source code and counts cycles.", "docs/method.md"),
-    ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds of {EXPOSED['functions']} functions, and "
-     f"the {MAIN['hidden']} hidden ones are {HIDDEN['builds']} builds of {in_words(HIDDEN['functions']).lower()} function. "
-     f"Another {MAIN['both']} codes differ in both states, and {MAIN['none']} in neither.",
-     f"{NUMBERS}, main result in builds and functions"),
-    ("README.md", "The branch is there in both states. The mode only changes whether the total time shows it.",
+    ("README.md", "In the mode of Ibex (`data_ind_timing`) and CV32E40S (`dataindtiming`) a branch that falls through costs as "
+     "much as a taken one.", "docs/promises.md, The promises in short"),
+    ("README.md", "Both cores are simulated here from their public source code.", "docs/method.md"),
+    ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds of {EXPOSED['functions']} functions, "
+     f"and {FUNCTIONS['ct_cmovznz_u64']['exposed']} of the {MAIN['exposed']} belong to `ct_cmovznz_u64`. The "
+     f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128` (all "
+     "functions).",
+     f"{NUMBERS}, main result in builds and functions, main result by function"),
+    ("README.md", "The branch is there in both states. The mode changes what the total time shows of it.",
      "docs/promises.md, tests/test_trace.py"),
     ("README.md", "clang often turns a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "With the mode off, skipping the move saves one cycle and the taken branch costs one more. Branch plus "
@@ -552,6 +561,8 @@ CLAIMS = [Claim(*c) for c in (
          one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
+    ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret in some of their "
+     f"{S['builds'] // S['functions']} builds.", "programs/corpus.json"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", "On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without "
@@ -752,6 +763,7 @@ TABLE_EVIDENCE = {
     ("README.md", "readme_settings"): "results/corpus/", ("README.md", "readme_repairs"): "results/repairs.tsv",
     **{("docs/settings.md", name): "results/corpus/" for name in GRIDS},
     ("docs/settings.md", "nomode"): "results/verdicts.tsv",
+    ("docs/settings.md", "functions"): "results/summary.json, main result by function",
     ("docs/settings.md", "compilers"): "results/summary.json, main result by compiler",
     ("docs/settings.md", "cells"): "results/verdicts.tsv", ("docs/repairs.md", "effects"): "results/repairs.tsv",
     ("docs/repairs.md", "prices"): "results/repairs.tsv", ("docs/promises.md", "operands"): "results/operand/",

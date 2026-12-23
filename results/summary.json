@@ -6,6 +6,7 @@
  "object files that branch on a secret": 36,
  "machine codes that branch on a secret": 31,
  "cells that branch on a secret": 46,
+ "functions that branch on a secret": 9,
  "functions": 17,
  "main result": {
   "codes": 31,
@@ -82,6 +83,98 @@
    "none": 0,
    "of no other compiler": 6,
    "functions": 3
+  }
+ },
+ "main result by function": {
+  "ct_cmovznz_u64": {
+   "builds": 20,
+   "codes": 15,
+   "differ off": 6,
+   "differ on": 15,
+   "exposed": 9,
+   "hidden": 0,
+   "both": 6,
+   "none": 0
+  },
+  "ct_add128": {
+   "builds": 20,
+   "codes": 3,
+   "differ off": 3,
+   "differ on": 0,
+   "exposed": 0,
+   "hidden": 3,
+   "both": 0,
+   "none": 0
+  },
+  "ct_sel_and_or": {
+   "builds": 15,
+   "codes": 3,
+   "differ off": 0,
+   "differ on": 3,
+   "exposed": 3,
+   "hidden": 0,
+   "both": 0,
+   "none": 0
+  },
+  "ct_table_scan": {
+   "builds": 5,
+   "codes": 4,
+   "differ off": 1,
+   "differ on": 1,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 1,
+   "none": 3
+  },
+  "ct_csubq": {
+   "builds": 5,
+   "codes": 1,
+   "differ off": 1,
+   "differ on": 1,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 1,
+   "none": 0
+  },
+  "ct_decompose_wrap": {
+   "builds": 5,
+   "codes": 1,
+   "differ off": 0,
+   "differ on": 1,
+   "exposed": 1,
+   "hidden": 0,
+   "both": 0,
+   "none": 0
+  },
+  "ct_ghash_halve": {
+   "builds": 5,
+   "codes": 1,
+   "differ off": 1,
+   "differ on": 1,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 1,
+   "none": 0
+  },
+  "ct_xts_double": {
+   "builds": 5,
+   "codes": 1,
+   "differ off": 0,
+   "differ on": 1,
+   "exposed": 1,
+   "hidden": 0,
+   "both": 0,
+   "none": 0
+  },
+  "ct_frommsg_bits": {
+   "builds": 2,
+   "codes": 2,
+   "differ off": 2,
+   "differ on": 2,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 2,
+   "none": 0
   }
  },
  "exposed codes by executed branches on the secret": {

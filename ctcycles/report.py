@@ -284,6 +284,16 @@ def main_result_by_compiler():
     return out
 
 
+def main_result_by_function():
+    """The main result for each function that branches on a secret, the one with the most builds in front."""
+    chosen = {}
+    for cell in branching(0):
+        chosen.setdefault(cell.program.function, []).append(cell)
+    out = {name: {"builds": sum(len(cell.program.builds) for cell in found), **codes_that_differ(found, MAIN, 0)}
+           for name, found in chosen.items()}
+    return dict(sorted(out.items(), key=lambda item: (-item[1]["builds"], -item[1]["codes"], item[0])))
+
+
 def prediction_numbers():
     """How many counts each rule predicted and missed, by group of programs."""
     out = {}
@@ -361,10 +371,12 @@ def summary(repairs_table):
         "object files that branch on a secret": len({o for p in branches for o in p.objects}),
         "machine codes that branch on a secret": len(branches),
         "cells that branch on a secret": sum(len(cell.paths) > 1 for cell in cells("corpus")),
+        "functions that branch on a secret": len({p.function for p in branches}),
         "functions": len({p.function for p in plain}),
         "main result": codes_that_differ(branching(0), MAIN, 0),
         "main result in builds and functions": builds_and_functions_by_word(),
         "main result by compiler": main_result_by_compiler(),
+        "main result by function": main_result_by_function(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "hidden codes that stay hidden, by memory and extra cycles per fetch": hidden_codes_with_other_memory(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),

@@ -14,7 +14,7 @@ One folder for each group of programs, and in it one file for each core and conf
 | `arms`, `random` | two equal arms, and random programs |
 | `control`, `operand` | controls, and one instruction on many pairs of operands |
 
-A line is one path of one program, that is one sequence of executed instructions. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. Several counts with commas between them mean that inputs with the same path took different times.
+A line is one path of one program, that is one sequence of executed instructions. A machine code has the name of the first build that gives it. `ct_add128.clang17-O1`, for example, stands for ten builds, all of clang 17 and of clang 18. `programs/corpus.json` lists the builds of each code, and `repairs.tsv` has a line for each build that branches. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. Several counts with commas between them mean that inputs with the same path took different times.
 
 ## What follows from them
 
