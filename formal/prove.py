@@ -122,6 +122,7 @@ def answers():
 def main():
     if not HAZARD3.exists():
         raise SystemExit("The source code of hazard3 is missing. Run: make cores")
+    print("asking the solver eight questions, which takes one to three minutes", flush=True)
     text = json.dumps(answers(), indent=1) + "\n"
     if "--check" not in sys.argv:
         OUTPUT.write_text(text)

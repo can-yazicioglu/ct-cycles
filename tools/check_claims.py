@@ -13,6 +13,7 @@ Usage: python3 tools/check_claims.py            check
        python3 tools/check_claims.py --tables   print the tables
 """
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -640,7 +641,8 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, main result in builds and functions"),
     ("docs/repairs.md", f"constant-time-mcu built the same {S['builds that branch on a secret']} builds with two published sets of "
      f"them, without the flag that is for x86 only, and all {S['builds that branch on a secret']} keep the branch.",
-     "constant-time-mcu, results/protections.jsonl, flags_gm and flags_gm_ctgrep"),
+     "[results/protections.jsonl of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/results/"
+     "protections.jsonl), flags_gm and flags_gm_ctgrep"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
      f"memory in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
@@ -789,6 +791,15 @@ def check_sentences(problems):
             problems.append(f"README.md: a sentence without a claim: {flat(rest)}")
 
 
+def linked(evidence):
+    """The evidence with its files and folders as links from docs/."""
+    def link(match):
+        name, place = match[0], ROOT / match[0]
+        known = place.is_file() or name.endswith("/") and place.is_dir()
+        return f"[{name}]({os.path.relpath(place, ROOT / 'docs')})" if known else name
+    return re.sub(r"[\w./-]*\w/?", link, evidence)
+
+
 def list_of_claims():
     """A list and no table, because a phone does not show the end of a wide table."""
     lines = ["# Claims and their evidence", "",
@@ -798,8 +809,9 @@ def list_of_claims():
              "also writes this list.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):
         lines += [f"## {name}", ""]
-        lines += [f"- {flat(without_links(c.text)).replace('**', '')}\n  - Evidence: {c.evidence}" for c in CLAIMS if c.file == name]
-        lines += [f"- The table \"{table}\"\n  - Evidence: {evidence}"
+        lines += [f"- {flat(without_links(c.text)).replace('**', '')}\n  - Evidence: {linked(c.evidence)}"
+                  for c in CLAIMS if c.file == name]
+        lines += [f"- The table \"{table}\"\n  - Evidence: {linked(evidence)}"
                   for (file, table), evidence in TABLE_EVIDENCE.items() if file == name]
         lines.append("")
     return "\n".join(lines)

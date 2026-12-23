@@ -53,7 +53,7 @@ def main():
     for name in SHOWN:
         off, on = shown[name]
         print(f"{name:30}{off:24}{on}")
-    print("\nAll of them are in results/differences.tsv. A code has the name of the first build that gives it.")
+    print("\nThe differences of all are in results/differences.tsv. A code has the name of the first build that gives it.")
     total = sum(words.values())
     result = {"codes": total, **{name: words[name] for name in ("exposed", "hidden", "none")}}
     result["both"] = total - sum(words[name] for name in ("exposed", "hidden", "none"))
