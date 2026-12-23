@@ -14,7 +14,7 @@ What it knows about fetching comes from the source code of the cores:
 import itertools
 from typing import Callable, NamedTuple
 
-from . import isa
+from . import cores, isa
 from .rule import Registers, duration
 
 
@@ -284,12 +284,12 @@ def surrounded(steps, guest):
 
 
 def predict(target, costs, wait, path, code, guest):
-    """The cycles of a path, one number for each of two calls if the core remembers, else one."""
+    """The cycles of a path in the last call of a run."""
     steps = surrounded(path.steps, guest)
     if target in CORES:
         memory = Memory([(int(guest["address"], 16), bytes.fromhex(guest["image"])), *code.segments])
-        return replay(steps, costs, CORES[target], wait, memory),
-    first, prediction = replay_hazard3(steps, costs, wait, target == "hazard3-default")
-    if target == "hazard3-parameters":
-        return first,
-    return first, replay_hazard3(steps, costs, wait, True, prediction)[0]
+        return replay(steps, costs, CORES[target], wait, memory)
+    count = prediction = None
+    for _ in range(cores.TARGETS[target].calls):  # the branch predictor remembers the call before
+        count, prediction = replay_hazard3(steps, costs, wait, target == "hazard3-default", prediction)
+    return count

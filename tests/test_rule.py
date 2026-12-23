@@ -76,7 +76,7 @@ class Tables(unittest.TestCase):
                     guest = guests[cores.MODELS[cores.TARGETS[target].model].guest]
                     for p in cell.paths:
                         replayed = fetch.predict(target, costs, 0, p, cell.program.code[cell.start], guest)
-                        self.assertEqual(replayed, (rule.predict(p.steps, costs),), (target, cell.program.name))
+                        self.assertEqual(replayed, rule.predict(p.steps, costs), (target, cell.program.name))
 
     def test_every_miss_is_one_of_the_known_ones(self):
         known = {(t, "control.misaligned-load") for t in cores.TARGETS}
@@ -97,7 +97,7 @@ class Tables(unittest.TestCase):
                     continue
 
                 def difference(mode):
-                    first, second = (measured[cell.program.name, cell.start, p.number][mode, 0][0][-1] for p in pair)
+                    first, second = (measured[cell.program.name, cell.start, p.number][mode, 0][0] for p in pair)
                     return first - second
 
                 costs = rule.COSTS[target, "off"], rule.COSTS[target, "on"]

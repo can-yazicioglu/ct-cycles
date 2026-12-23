@@ -83,7 +83,7 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 
 This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
 
-With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With a cold cache none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in only 304 of 480 cases. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases.
+With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases.
 
 Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
 
@@ -95,22 +95,22 @@ Hazard3 has an optional branch predictor with one entry. It makes the cost of a 
 
 ## How well they predict
 
-How many counts each rule misses, of all that it predicts. The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. One count is one path in one setting. A core that remembers the past gives two, one for the first call and one for the last.
+How many counts each rule misses, of all that it predicts. The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. One count is one path in one setting.
 
 | Programs | Simple rule | Replay |
 | --- | --- | --- |
-| Corpus | 0 of 2,328 | 0 of 11,640 |
-| Corpus with value barriers | 0 of 1,840 | 0 of 9,200 |
-| Other ways to write `ct_add128` | 0 of 192 | 0 of 960 |
-| Two equal arms | 0 of 8,320 | 0 of 41,600 |
-| Random programs | 0 of 9,504 | 0 of 47,520 |
-| Single instructions | 0 of 368 | 0 of 1,840 |
-| Sweep | 0 of 2,176 | 0 of 10,880 |
-| Controls | 10 of 190 | 13 of 936 |
+| Corpus | 0 of 2,328 | 0 of 10,476 |
+| Corpus with value barriers | 0 of 1,840 | 0 of 8,280 |
+| Other ways to write `ct_add128` | 0 of 192 | 0 of 864 |
+| Two equal arms | 0 of 8,320 | 0 of 37,440 |
+| Random programs | 0 of 9,504 | 0 of 42,768 |
+| Single instructions | 0 of 368 | 0 of 1,656 |
+| Sweep | 0 of 2,176 | 0 of 9,792 |
+| Controls | 10 of 190 | 13 of 848 |
 
-The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
+The simple rule is counted here without the branch predictor of Hazard3. With it, 158 of 291 counts of the corpus are wrong.
 
-The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 19,856 counts of the simple rule and 99,280 of the replay, and none is wrong.
+The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 19,856 counts of the simple rule and 89,352 of the replay, and none is wrong.
 
 The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. A small fault in the replay shows in a few of the programs only, which is why there are so many. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 

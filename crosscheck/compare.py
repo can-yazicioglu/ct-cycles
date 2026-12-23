@@ -33,7 +33,7 @@ def first_counts(group):
         by_path = measure.load(group, core)
         for cell in cells:
             for path in cell.paths:
-                ((cycles,),) = by_path[cell.program.name, cell.start, path.number][mode, 0]
+                (cycles,) = by_path[cell.program.name, cell.start, path.number][mode, 0]
                 for name in path.inputs:
                     out[cell.program.name, str(cell.start), name, f"{core}.{mode}"] = str(cycles)
     return out
@@ -46,7 +46,7 @@ def first_counts_with_other_memory():
     for cell in measure.cells_of("corpus"):
         for path in cell.paths:
             for target, mode, wait, setting in OTHER_MEMORY:
-                ((cycles,),) = tables[target][cell.program.name, cell.start, path.number][mode, wait]
+                (cycles,) = tables[target][cell.program.name, cell.start, path.number][mode, wait]
                 out[cell.program.name, str(cell.start), path.inputs[0], setting] = str(cycles)
     return out
 
@@ -60,7 +60,7 @@ def first_verdicts():
     """The rows of the setting that both ways measure: memory that answers at once."""
     _, lines = table(measure.RESULTS / "differences.tsv")
     cores = {core for core, _ in SETTINGS}
-    return {(core, program, start): tuple(verdict) for core, wait, call, program, start, *verdict in lines
+    return {(core, program, start): tuple(verdict) for core, wait, program, start, *verdict in lines
             if core in cores and wait == "0"}
 
 

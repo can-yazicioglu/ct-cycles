@@ -71,9 +71,9 @@ def cells_from(listing, functions):
 
 
 def runs_of(cell, target_name):
-    """One run for each input of a cell, as the inputs of its calls. The first call finds the core as after a reset. With a
-    cache, rounds of calls follow in which every path has its turn, so that the cache is warm and holds what the other
-    secrets have left. Then the same input comes back twice."""
+    """One run for each input of a cell, as the inputs of its calls. With a cache it begins with rounds in which every path
+    has its turn, so that the cache is warm and also holds what the other secrets have left. Then the input comes back
+    twice."""
     target, inputs = cores.TARGETS[target_name], cell.function.inputs
     if not target.cache:
         return bench.repeat(inputs, target_name)
@@ -86,31 +86,32 @@ def runs_of(cell, target_name):
     return runs
 
 
-def counts(cells, outcomes, remembers):
-    """Cycles by (program, start, path): of the first and the last call if the target remembers earlier
-    calls, else one number. Several values mean that inputs with the same path took different times."""
-    by_name = {(c.program.name, c.start): (c, {i: p for p in c.paths for i in p.inputs}) for c in cells}
-    hashes = {}
+def counts(cells, jobs, outcomes, settled=True):
+    """The cycles of the last call of every run, by (program, start, path). Several values mean that inputs with the same
+    path took different times. Every call has to follow the path of its input. If the counts have to be `settled`, the last
+    two calls of a run must not differ."""
+    expected = {}  # (program, start, input) to the path of the model, with its hash as the bench computes it
+    for cell in cells:
+        for path in cell.paths:
+            path_hash = bench.path_hash(step.instruction.address for step in path.steps)
+            for name in path.inputs:
+                expected[cell.program.name, cell.start, name] = path.number, path_hash, len(path.steps)
+    runs = [(program.name, start, run) for program, start, listed in jobs for run in listed]
     out = {}
-    for o in outcomes:
-        cell, path_by_input = by_name[o.program, o.start]
-        path = path_by_input[o.input]
-        key = o.program, o.start, path.number
-        if key not in hashes:
-            hashes[key] = bench.path_hash(s.instruction.address for s in path.steps)
-        first, *last_two = o.calls[0], *o.calls[-2:]
-        for call in (first, *last_two):
-            if (call.path_hash, call.instructions) != (hashes[key], len(path.steps)):
-                raise WrongPath(f"{key} {o.input}: the core did not follow the path of the model")
-        first, before, last = (call.cycles for call in (first, *last_two))
-        if before != last:
-            raise WrongPath(f"{key} {o.input}: the last two calls take {before} and {last} cycles")
-        out.setdefault(key, set()).add((first, last) if remembers else (last,))
+    for (program, start, inputs), outcome in zip(runs, outcomes, strict=True):
+        for case, call in zip(inputs, outcome.calls, strict=True):
+            number, *path = expected[program, start, case.name]
+            if [call.path_hash, call.instructions] != path:
+                raise WrongPath(f"{program} {start} {case.name}: the core did not follow the path of the model")
+        before, last = (call.cycles for call in outcome.calls[-2:])
+        if settled and before != last:
+            raise WrongPath(f"{program} {start} {case.name}: the last two calls take {before} and {last} cycles")
+        out.setdefault((program, start, number), set()).add(last)
     return out
 
 
 def text_of(values):
-    return ",".join("/".join(map(str, v)) for v in sorted(values))
+    return ",".join(map(str, sorted(values)))
 
 
 def refuse_two_times(counted):
@@ -120,15 +121,15 @@ def refuse_two_times(counted):
             raise WrongPath(f"{key}: inputs with the same path took {text_of(values)} cycles")
 
 
-def measure(cells, target_name, waits, workers, seed=0):
+def measure(cells, target_name, waits, workers, seed=0, settled=True):
     """Run these programs on one target. Returns {(mode, wait): counts by program, start and path}."""
     target = cores.TARGETS[target_name]
     cores.build(target.model)
     settings = [(mode, wait) for mode in target.modes for wait in waits]
-    simple = [(c.program, c.start, runs_of(c, target_name)) for c in cells]
+    jobs = [(c.program, c.start, runs_of(c, target_name)) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
-        outcomes = pool.map(lambda s: bench.run(target_name, *s, simple, seed), settings)
-        return {s: counts(cells, o, target.remembers) for s, o in zip(settings, outcomes)}
+        outcomes = pool.map(lambda s: bench.run(target_name, *s, jobs, seed), settings)
+        return {s: counts(cells, jobs, o, settled) for s, o in zip(settings, outcomes)}
 
 
 def is_measured(group, target_name):
@@ -167,8 +168,7 @@ def load(group, target_name):
     for line in lines[1:]:
         program, start, path, *values = line.split("\t")
         out[program, int(start), int(path)] = {
-            s: [tuple(int(x) for x in v.split("/")) for v in value.split(",")]
-            for s, value in zip(settings, values)}
+            s: [int(x) for x in value.split(",")] for s, value in zip(settings, values)}
     return out
 
 

@@ -1,9 +1,9 @@
 """Hold the predictions of rule.py and fetch.py against the measured counts and name every miss.
 
 Writes results/predictions.tsv. A row is one rule on one group of programs, on one target in one
-setting: how many counts it predicted, how many of them are wrong, and for which programs. A target
-that remembers the past gives two counts for each path, of the first and the last call. rule.py speaks about
-memory that answers at once, fetch.py about every speed. Neither knows the instruction cache.
+setting: how many counts it predicted, how many of them are wrong, and for which programs. rule.py
+speaks about memory that answers at once, fetch.py about every speed. Neither knows the instruction
+cache, fetches that overlap or slower data memory.
 
 Usage: python3 -m ctcycles.predict [--check]
 """
@@ -17,8 +17,7 @@ OUTPUT = measure.RESULTS / "predictions.tsv"
 
 
 def by_costs(target, costs, wait, path, code, guest):
-    calls = 2 if cores.TARGETS[target].remembers else 1
-    return (rule.predict(path.steps, costs),) * calls
+    return rule.predict(path.steps, costs)
 
 
 RULES = {"costs": (by_costs, (0,)), "fetch": (fetch.predict, measure.WAITS)}
@@ -43,12 +42,12 @@ def compare(predict, measured, target, mode, wait, cells, guest):
             if key not in measured:
                 continue  # the core cannot run it, see Target.misaligned_loads
             try:
-                counts = predict(target, rule.COSTS[target, mode], wait, path, cell.program.code[cell.start], guest)
+                count = predict(target, rule.COSTS[target, mode], wait, path, cell.program.code[cell.start], guest)
             except rule.NoFixedCost:
                 continue
-            predicted += len(counts)
-            missed += [cell.program.name for call, count in enumerate(counts)
-                       if any(cycles[call] != count for cycles in measured[key][mode, wait])]
+            predicted += 1
+            if any(cycles != count for cycles in measured[key][mode, wait]):
+                missed.append(cell.program.name)
     return predicted, missed
 
 

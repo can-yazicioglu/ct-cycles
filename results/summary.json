@@ -123,7 +123,7 @@
   "builds": 45
  },
  "start 0 by setting": {
-  "ibex-opentitan, 0 wait states, any call": {
+  "ibex-opentitan, 0 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -132,7 +132,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan, 1 wait states, any call": {
+  "ibex-opentitan, 1 wait states": {
    "codes": 31,
    "differ off": 26,
    "differ on": 26,
@@ -141,7 +141,7 @@
    "both": 24,
    "none": 3
   },
-  "ibex-opentitan, 2 wait states, any call": {
+  "ibex-opentitan, 2 wait states": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
@@ -150,7 +150,7 @@
    "both": 21,
    "none": 3
   },
-  "ibex-opentitan, 3 wait states, any call": {
+  "ibex-opentitan, 3 wait states": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
@@ -159,16 +159,7 @@
    "both": 21,
    "none": 3
   },
-  "ibex-opentitan-cache, 0 wait states, first call": {
-   "codes": 31,
-   "differ off": 31,
-   "differ on": 28,
-   "exposed": 0,
-   "hidden": 3,
-   "both": 28,
-   "none": 0
-  },
-  "ibex-opentitan-cache, 0 wait states, last call": {
+  "ibex-opentitan-cache, 0 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -177,16 +168,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-cache, 1 wait states, first call": {
-   "codes": 31,
-   "differ off": 31,
-   "differ on": 26,
-   "exposed": 0,
-   "hidden": 5,
-   "both": 26,
-   "none": 0
-  },
-  "ibex-opentitan-cache, 1 wait states, last call": {
+  "ibex-opentitan-cache, 1 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -195,16 +177,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-cache, 2 wait states, first call": {
-   "codes": 31,
-   "differ off": 28,
-   "differ on": 26,
-   "exposed": 3,
-   "hidden": 5,
-   "both": 23,
-   "none": 0
-  },
-  "ibex-opentitan-cache, 2 wait states, last call": {
+  "ibex-opentitan-cache, 2 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -213,16 +186,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-cache, 3 wait states, first call": {
-   "codes": 31,
-   "differ off": 28,
-   "differ on": 26,
-   "exposed": 3,
-   "hidden": 5,
-   "both": 23,
-   "none": 0
-  },
-  "ibex-opentitan-cache, 3 wait states, last call": {
+  "ibex-opentitan-cache, 3 wait states": {
    "codes": 31,
    "differ off": 16,
    "differ on": 25,
@@ -231,7 +195,7 @@
    "both": 11,
    "none": 1
   },
-  "ibex-opentitan-overlap, 0 wait states, any call": {
+  "ibex-opentitan-overlap, 0 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -240,7 +204,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-overlap, 1 wait states, any call": {
+  "ibex-opentitan-overlap, 1 wait states": {
    "codes": 31,
    "differ off": 24,
    "differ on": 28,
@@ -249,7 +213,7 @@
    "both": 24,
    "none": 3
   },
-  "ibex-opentitan-overlap, 2 wait states, any call": {
+  "ibex-opentitan-overlap, 2 wait states": {
    "codes": 31,
    "differ off": 28,
    "differ on": 28,
@@ -258,7 +222,7 @@
    "both": 28,
    "none": 3
   },
-  "ibex-opentitan-overlap, 3 wait states, any call": {
+  "ibex-opentitan-overlap, 3 wait states": {
    "codes": 31,
    "differ off": 28,
    "differ on": 28,
@@ -267,7 +231,7 @@
    "both": 28,
    "none": 3
   },
-  "ibex-opentitan-slow-data, 0 wait states, any call": {
+  "ibex-opentitan-slow-data, 0 wait states": {
    "codes": 31,
    "differ off": 15,
    "differ on": 28,
@@ -276,7 +240,7 @@
    "both": 15,
    "none": 3
   },
-  "ibex-opentitan-slow-data, 1 wait states, any call": {
+  "ibex-opentitan-slow-data, 1 wait states": {
    "codes": 31,
    "differ off": 27,
    "differ on": 27,
@@ -285,7 +249,7 @@
    "both": 26,
    "none": 3
   },
-  "ibex-opentitan-slow-data, 2 wait states, any call": {
+  "ibex-opentitan-slow-data, 2 wait states": {
    "codes": 31,
    "differ off": 26,
    "differ on": 26,
@@ -294,7 +258,7 @@
    "both": 24,
    "none": 3
   },
-  "ibex-opentitan-slow-data, 3 wait states, any call": {
+  "ibex-opentitan-slow-data, 3 wait states": {
    "codes": 31,
    "differ off": 26,
    "differ on": 26,
@@ -303,7 +267,7 @@
    "both": 24,
    "none": 3
   },
-  "cv32e40s, 0 wait states, any call": {
+  "cv32e40s, 0 wait states": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -312,7 +276,7 @@
    "both": 11,
    "none": 3
   },
-  "cv32e40s, 1 wait states, any call": {
+  "cv32e40s, 1 wait states": {
    "codes": 31,
    "differ off": 26,
    "differ on": 23,
@@ -321,7 +285,7 @@
    "both": 21,
    "none": 3
   },
-  "cv32e40s, 2 wait states, any call": {
+  "cv32e40s, 2 wait states": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -330,7 +294,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s, 3 wait states, any call": {
+  "cv32e40s, 3 wait states": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -339,7 +303,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 0 wait states, any call": {
+  "cv32e40s-unhardened-pc, 0 wait states": {
    "codes": 31,
    "differ off": 26,
    "differ on": 25,
@@ -348,7 +312,7 @@
    "both": 23,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 1 wait states, any call": {
+  "cv32e40s-unhardened-pc, 1 wait states": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -357,7 +321,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 2 wait states, any call": {
+  "cv32e40s-unhardened-pc, 2 wait states": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -366,7 +330,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 3 wait states, any call": {
+  "cv32e40s-unhardened-pc, 3 wait states": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -588,7 +552,7 @@
   }
  },
  "equal arms": {
-  "ibex-opentitan, any call": {
+  "ibex-opentitan": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -620,39 +584,7 @@
     "on": 360
    }
   },
-  "ibex-opentitan-cache, first call": {
-   "aligned, memory at once": {
-    "cases": 240,
-    "off": 1,
-    "on": 60
-   },
-   "aligned, slower memory": {
-    "cases": 720,
-    "off": 0,
-    "on": 416
-   },
-   "elsewhere, memory at once": {
-    "cases": 240,
-    "off": 3,
-    "on": 52
-   },
-   "elsewhere, slower memory": {
-    "cases": 720,
-    "off": 4,
-    "on": 383
-   },
-   "alike, memory at once": {
-    "cases": 120,
-    "off": 0,
-    "on": 33
-   },
-   "alike, slower memory": {
-    "cases": 360,
-    "off": 0,
-    "on": 271
-   }
-  },
-  "ibex-opentitan-cache, last call": {
+  "ibex-opentitan-cache": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -684,7 +616,7 @@
     "on": 360
    }
   },
-  "cv32e40s, any call": {
+  "cv32e40s": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -716,7 +648,7 @@
     "on": 360
    }
   },
-  "cv32e40s-unhardened-pc, any call": {
+  "cv32e40s-unhardened-pc": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -779,15 +711,15 @@
  "differences that are no whole number of fetches": {
   "1": [
    17,
-   552
+   506
   ],
   "2": [
    0,
-   552
+   506
   ],
   "3": [
    0,
-   552
+   506
   ]
  },
  "barrier cells": 229,
@@ -798,11 +730,11 @@
    0
   ],
   "costs cost with a branch predictor": [
-   92,
+   46,
    0
   ],
   "fetch cost": [
-   1840,
+   1656,
    0
   ],
   "costs sweep": [
@@ -810,11 +742,11 @@
    0
   ],
   "costs sweep with a branch predictor": [
-   544,
+   272,
    0
   ],
   "fetch sweep": [
-   10880,
+   9792,
    0
   ],
   "costs arms": [
@@ -822,11 +754,11 @@
    0
   ],
   "costs arms with a branch predictor": [
-   2080,
+   1040,
    0
   ],
   "fetch arms": [
-   41600,
+   37440,
    0
   ],
   "costs random": [
@@ -834,11 +766,11 @@
    0
   ],
   "costs random with a branch predictor": [
-   2376,
-   199
+   1188,
+   114
   ],
   "fetch random": [
-   47520,
+   42768,
    0
   ],
   "costs control": [
@@ -846,11 +778,11 @@
    10
   ],
   "costs control with a branch predictor": [
-   44,
+   22,
    0
   ],
   "fetch control": [
-   936,
+   848,
    13
   ],
   "costs corpus": [
@@ -858,11 +790,11 @@
    0
   ],
   "costs corpus with a branch predictor": [
-   582,
-   302
+   291,
+   158
   ],
   "fetch corpus": [
-   11640,
+   10476,
    0
   ],
   "costs barrier": [
@@ -870,11 +802,11 @@
    0
   ],
   "costs barrier with a branch predictor": [
-   460,
-   188
+   230,
+   94
   ],
   "fetch barrier": [
-   9200,
+   8280,
    0
   ],
   "costs repair": [
@@ -882,11 +814,11 @@
    0
   ],
   "costs repair with a branch predictor": [
-   48,
+   24,
    0
   ],
   "fetch repair": [
-   960,
+   864,
    0
   ]
  },

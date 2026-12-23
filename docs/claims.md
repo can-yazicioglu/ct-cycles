@@ -33,7 +33,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | A value barrier hides the mask from the compiler. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. In 32-bit halves the function needs no such comparison. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
-| Two rules predict the counts of programs that were not used to complete them, 19,856 for fast memory and 99,280 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
+| Two rules predict the counts of programs that were not used to complete them, 19,856 for fast memory and 89,352 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
 | A second simulator and a second evaluation share no code with the first. All 64,704 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
 | Each of 38 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
@@ -64,12 +64,12 @@ Every claim is in the file named above it, word for word, with its measured numb
 | No code of the corpus has two such arms. | tests/test_trace.py |
 | 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. | ctcycles/assembly.py, results/arms/ |
 | CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time. | results/summary.json, equal arms |
-| With a cold cache none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in only 304 of 480 cases. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases. | results/summary.json, equal arms |
+| With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases. | results/summary.json, equal arms |
 | the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the skipped instructions and of the target, at both start addresses. | ctcycles/assembly.py |
 | From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. | results/summary.json, differences that are no whole number of fetches |
 | The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. | ctcycles/predict.py |
-| With it, 302 of 582 counts of the corpus are wrong. | results/predictions.tsv |
-| These four groups are 19,856 counts of the simple rule and 99,280 of the replay, and none is wrong. | results/predictions.tsv |
+| With it, 158 of 291 counts of the corpus are wrong. | results/predictions.tsv |
+| These four groups are 19,856 counts of the simple rule and 89,352 of the replay, and none is wrong. | results/predictions.tsv |
 | They are 300 sequences | ctcycles/assembly.py, random_programs |
 | Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. | results/summary.json |
 | The table "one_function" | ctcycles/rule.py, results/corpus/ibex-opentitan.tsv |
@@ -90,8 +90,6 @@ Every claim is in the file named above it, word for word, with its measured numb
 | The mode hides 3 codes in the main setting, all of them `ct_add128`. Without the cache, it hides none of these on any slower memory in the table. The 2 codes that Ibex hides with one fetch at a time are others. | results/summary.json, hidden codes that stay hidden |
 | With up to two extra cycles per fetch, all 582 counts of the corpus with a warm cache are those of fast memory without a cache. With three it is 550. | results/summary.json, warm cache |
 | Three codes show no difference in total time as long as there is no cache and no branch predictor. | tests/test_report.py |
-| The numbers hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, | bench/layout.h, CODE_BASE |
-| Between 28 and 31 of the 31 codes then differ with the mode off. | results/corpus/ |
 | In how many of the 46 cells that branch on a secret the time depends on it: | results/verdicts.tsv |
 | On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed. | tests/test_report.py |
 | 15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. | results/summary.json, start address |
@@ -101,8 +99,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | The corpus has 169 cells of a code and a start address. In 46 of them the path, that is the sequence of executed instructions, depends on the secret. | results/summary.json |
 | The other 123 cells have one path for every secret, and in every setting that was measured they have one time, too. | results/verdicts.tsv, tests/test_report.py |
 | The table "Ibex without its cache" | results/corpus/ |
-| The table "Ibex with its cache" | results/corpus/ |
-| The table "CV32E40S" | results/corpus/ |
+| The table "a warm cache, and CV32E40S" | results/corpus/ |
 | The table "nomode" | results/verdicts.tsv |
 | The table "compilers" | results/summary.json, main result by compiler |
 | The table "cells" | results/verdicts.tsv |

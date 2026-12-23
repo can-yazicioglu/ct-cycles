@@ -55,22 +55,21 @@ class Summary(unittest.TestCase):
         """For memory that answers at once, so the pairs of pairs.py do not miss a difference."""
         by_setting = Counter()
         for r in self.differences:
-            if r["wait"] == "0" and r["call"] == "any":
+            if r["wait"] == "0":
                 for mode in ("off", "on"):
                     by_setting[r["target"], mode] += r[mode] != "0"
         for r in rows("verdicts.tsv"):
-            if r["wait"] == "0" and r["call"] == "any" and (r["target"], r["mode"]) in by_setting:
+            if r["wait"] == "0" and (r["target"], r["mode"]) in by_setting:
                 self.assertEqual(int(r["path and cycles"]), by_setting[r["target"], r["mode"]])
 
     def test_the_time_depends_on_the_secret_if_any_two_secrets_differ(self):
-        """The two compared paths are not enough once there is a cache. Counted here from the table of
-        verdicts, in every setting that has a mode."""
+        """The two compared paths are not enough for the core with a branch predictor. Counted here from the
+        table of verdicts, in every setting that has a mode."""
         for r in rows("verdicts.tsv"):
             if r["target"] in report.WITH_MODE:
-                call = {"any": -1, "first": 0, "last": 1}[r["call"]]
-                found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]), call)
+                found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]))
                             for cell in report.cells("corpus"))
-                self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"], r["call"]))
+                self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"]))
 
     def test_without_a_branch_on_a_secret_no_count_depends_on_it(self):
         self.assertEqual({r["only cycles"] for r in rows("verdicts.tsv")}, {"0"})
@@ -132,8 +131,7 @@ class EqualArms(unittest.TestCase):
         for program, distance, _, a, b in self.pairs("ibex-opentitan-cache"):
             for wait in measure.WAITS:
                 if distance % 4 == 0:
-                    warm = [path[f"on.{wait}"].split("/")[1] for path in (a, b)]
-                    self.assertEqual(*warm, (program, wait))
+                    self.assertEqual(a[f"on.{wait}"], b[f"on.{wait}"], (program, wait))
 
     def test_with_the_mode_off_arms_at_the_same_address_modulo_4_always_differ(self):
         for target in self.TARGETS:
@@ -147,8 +145,8 @@ class SameDifferences(unittest.TestCase):
     """Statements in docs/settings.md about settings that give the same differences."""
 
     @staticmethod
-    def of(target, mode, wait, call=-1):
-        return {(c.program.name, c.start): report.difference("corpus", target, c, mode, wait, call)
+    def of(target, mode, wait):
+        return {(c.program.name, c.start): report.difference("corpus", target, c, mode, wait)
                 for c in report.cells("corpus") if len(c.paths) > 1}
 
     def test_hazard3_without_its_predictor_and_ibex_opentitan_with_the_mode_off(self):
@@ -168,15 +166,21 @@ class SameDifferences(unittest.TestCase):
                 accesses = sum(step.data is not None for step in path.steps)
                 key = cell.program.name, cell.start, path.number
                 for mode in ("off", "on"):
-                    ((before,),), ((after,),) = usual[key][mode, 0], slower[key][mode, 0]
+                    (before,), (after,) = usual[key][mode, 0], slower[key][mode, 0]
                     self.assertIn(after - before, range(1, accesses + 1) if accesses else [0], (key, mode))
+
+    def test_with_the_mode_on_ct_add128_takes_one_time_at_one_start_address_only(self):
+        """At 0 modulo 4 with fast memory, and at 2 if loads and stores alone take longer."""
+        for target, start in ((report.MAIN, 0), ("ibex-opentitan-slow-data", 2)):
+            found = {key: d for key, d in self.of(target, "on", 0).items() if key[0].startswith("ct_add128.")}
+            self.assertEqual({key: d == 0 for key, d in found.items()}, {key: key[1] == start for key in found}, target)
 
     def test_with_a_warm_cache_slower_memory_is_as_good_as_fast_memory(self):
         """Up to two extra cycles per fetch, and with the mode on also with three."""
         fast, cached = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-cache"))
         for mode in ("off", "on"):
             for wait in measure.WAITS:
-                same = all(cached[key][mode, wait][0][1] == fast[key][mode, 0][0][0] for key in fast)
+                same = all(cached[key][mode, wait] == fast[key][mode, 0] for key in fast)
                 self.assertEqual(same, wait < 3 or mode == "on", (mode, wait))
 
     def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
@@ -187,12 +191,12 @@ class SameDifferences(unittest.TestCase):
     def test_three_codes_never_differ_in_total_without_cache_and_predictor(self):
         quiet = set(self.of("ibex-small", "none", 0))
         for target, settings in cores.TARGETS.items():
-            if settings.remembers:
+            if settings.cache or target == "hazard3-default":
                 continue
             for mode in settings.modes:
                 for wait in measure.WAITS:
                     for cell in report.cells("corpus"):
-                        if len(set(report.counts("corpus", target, cell, mode, wait, -1))) > 1:
+                        if report.differs("corpus", target, cell, mode, wait):
                             quiet.discard((cell.program.name, cell.start))
         self.assertEqual(quiet, {(f"ct_table_scan.clang15-{level}", 0) for level in ("O1", "Os", "Oz")})
 

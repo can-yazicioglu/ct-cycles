@@ -58,7 +58,7 @@ def main():
     print("\nOf {codes} machine codes, {differ off} differ with the mode off and {differ on} with it on.\n"
           "The mode exposes the branch in {exposed} of the {codes} and hides it in {hidden}.".format_map(result))
     committed = json.loads((measure.RESULTS / "summary.json").read_text())["start 0 by setting"]
-    if not result.items() <= committed[f"{target}, 0 wait states, any call"].items():
+    if not result.items() <= committed[f"{target}, 0 wait states"].items():
         raise SystemExit("These are not the numbers in results/summary.json.")
 
 

@@ -1,7 +1,7 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
 import unittest
 
-from ctcycles import assembly, bench, cores, layout, measure, programs
+from ctcycles import assembly, bench, cores, fetch, layout, measure, programs, rule
 
 TARGET = "hazard3-parameters"  # the smallest model
 
@@ -10,8 +10,20 @@ def cell(group, name, start=0):
     return next(c for c in measure.cells_of(group) if c.program.name == name and c.start == start)
 
 
-def run(c, inputs, target=TARGET, mode="none", **options):
-    return bench.run(target, mode, 0, [(c.program, c.start, bench.repeat(inputs, target))], **options)
+def job(c, inputs, target=TARGET):
+    return [(c.program, c.start, bench.repeat(inputs, target))]
+
+
+def run(c, inputs, target=TARGET, mode="none"):
+    return bench.run(target, mode, 0, job(c, inputs, target))
+
+
+def cells_made_of(name, code, start=0):
+    """The cells of a program that is not stored, from its machine code."""
+    entry = layout.CODE_BASE + start
+    program = cell("control", "control.branch-free").program._replace(
+        name=name, size=len(code), code={start: programs.Code(entry, ((entry, code),))})
+    return measure.cells_from([program], assembly.functions())
 
 
 class Alarms(unittest.TestCase):
@@ -56,25 +68,38 @@ class Alarms(unittest.TestCase):
                              "2328d1fe"   # sw   a3, -16(sp)
                              "09c2"       # beqz a2, 1f
                              "8280")      # 1: ret
-        entry = layout.CODE_BASE
-        program = cell("control", "control.branch-free").program._replace(
-            name="control.leaves-a-word", size=len(code), code={0: programs.Code(entry, ((entry, code),))})
         with self.assertRaisesRegex(measure.WrongPath, "the last two calls take 10 and 9 cycles"):
-            measure.measure(measure.cells_from([program], assembly.functions()), TARGET, (0,), 1)
+            measure.measure(cells_made_of("control.leaves-a-word", code), TARGET, (0,), 1)
 
     def test_a_path_that_the_model_does_not_know_is_noticed(self):
         c = cell("control", "control.branch-free")
         paths = tuple(p._replace(steps=p.steps[:-1]) for p in c.paths)
         with self.assertRaises(measure.WrongPath):
-            measure.counts([c._replace(paths=paths)], run(c, c.function.inputs), remembers=False)
+            measure.counts([c._replace(paths=paths)], job(c, c.function.inputs), run(c, c.function.inputs))
 
     def test_two_times_for_one_path_are_noticed(self):
         """With the mode off Ibex divides by zero in fewer cycles than by one, on the same path."""
         c = cell("control", "control.divide")
         divisors = [i for i in c.function.inputs if i.arguments in ((0, 1), (1, 1))]
-        by_path = measure.counts([c], run(c, divisors, "ibex-opentitan", "off"), remembers=False)
+        by_path = measure.counts([c], job(c, divisors), run(c, divisors, "ibex-opentitan", "off"))
         with self.assertRaisesRegex(measure.WrongPath, "took 7,42 cycles"):
             measure.refuse_two_times(by_path)
+
+
+class Turns(unittest.TestCase):
+    def test_a_loop_that_never_settles(self):
+        """On Hazard3 with its branch predictor this loop takes turns between 14 and 13 cycles, and the replay with it."""
+        code = bytes.fromhex("8d47"   # li   a5, 3
+                             "fd17"   # 1: addi a5, a5, -1
+                             "fdff"   # bnez a5, 1b
+                             "8280")  # ret
+        target, cells = "hazard3-default", cells_made_of("control.takes-turns", code, start=2)
+        with self.assertRaisesRegex(measure.WrongPath, "the last two calls take 13 and 14 cycles"):
+            measure.measure(cells, target, (0,), 1)
+        found = measure.measure(cells, target, (0,), 1, settled=False)["none", 0]
+        (path,), guest = cells[0].paths, bench.load_guests()[cores.MODELS[target].guest]
+        predicted = fetch.predict(target, rule.COSTS[target, "none"], 0, path, cells[0].program.code[2], guest)
+        self.assertEqual((found, predicted), ({("control.takes-turns", 2, 0): {14}}, 14))
 
 
 class Sample(unittest.TestCase):
@@ -89,10 +114,10 @@ class Sample(unittest.TestCase):
                     continue
                 c = cell(group, name)
                 table = measure.load(group, target)
+                jobs = [(c.program, 0, measure.runs_of(c, target))]
                 for mode in settings.modes:
                     for wait in waits:
-                        outcomes = bench.run(target, mode, wait, [(c.program, 0, measure.runs_of(c, target))], seed)
-                        found = measure.counts([c], outcomes, settings.remembers)
+                        found = measure.counts([c], jobs, bench.run(target, mode, wait, jobs, seed))
                         for (program, start, path), values in found.items():
                             self.assertEqual(sorted(values), table[program, start, path][mode, wait],
                                              (target, mode, wait, name))

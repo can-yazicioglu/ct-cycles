@@ -25,7 +25,8 @@ WITH_PREDICTOR = "hazard3-default"
 
 def compare(cells, target, workers):
     """{rule: [counts, wrong ones]} for these programs on one target."""
-    columns = measure.measure(cells, target, measure.WAITS, workers)
+    # With the branch predictor a loop can take turns between two times and never settle. The replay knows them.
+    columns = measure.measure(cells, target, measure.WAITS, workers, settled=target != WITH_PREDICTOR)
     by_path = {key: {setting: column[key] for setting, column in columns.items()} for key in next(iter(columns.values()))}
     guest = bench.load_guests()[cores.MODELS[cores.TARGETS[target].model].guest]
     out = {}
