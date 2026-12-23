@@ -21,10 +21,18 @@ A line is one path of one program, that is one sequence of executed instructions
 | File | Content |
 | --- | --- |
 | `verdicts.tsv` | does the secret change the path, and does it change the time? One line for each core, mode and speed |
-| `differences.tsv` | for each code that branches on a secret: the difference between two paths with the mode off and on. Where a code has more paths, these are the paths of two chosen secrets, and a zero does not say that all secrets take the same time. The last column says what the mode does to the difference: `exposed` (zero only with the mode off), `hidden` (zero only with the mode on), `none` (zero in both states), `turned` (the sign changes), `larger`, `smaller` or `same` |
+| `differences.tsv` | for each code that branches on a secret: the difference between two paths with the mode off and on. Where a code has more paths, these are the paths of two chosen secrets, and a zero does not say that all secrets take the same time. The last column holds one of the words below |
 | `repairs.tsv` | for each build that branches: what each repair does to it |
 | `predictions.tsv` | how many counts the rule and the replay predict, and how many of them are wrong |
 | `summary.json` | single numbers, by name. [docs/claims.md](../docs/claims.md) says where each one is used |
 | `origin.tsv` | for each build of `ct_add128`, plain and repaired: the decisions in the intermediate code and the branches in the machine code |
 | `faults.tsv` | the planted faults and what happened to them |
 | `formal.json` | the answers of the proof. `FAIL` is the expected answer for `mulh` and `mulhsu`, with operands that show it |
+
+The last column of `differences.tsv` says what the mode does to a difference:
+
+- `exposed`: it is zero only with the mode off.
+- `hidden`: it is zero only with the mode on.
+- `none`: it is zero in both states.
+- `turned`: its sign changes.
+- `larger`, `smaller`, `same`: its size changes or not, and its sign stays.

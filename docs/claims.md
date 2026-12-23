@@ -157,7 +157,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
 - They are 300 sequences
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), random_programs
-- Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex `opentitan` use a line buffer again one cycle too early, it is wrong for 4 of the 300.
+- Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex `opentitan` use a line buffer again one cycle too early, it is wrong for 4 of the 300, and only with one extra cycle per fetch.
   - Evidence: [tools/plant_faults.py](../tools/plant_faults.py) and [results/faults.tsv](../results/faults.tsv), line-freed-early
 - Of the 260 pairs of a barrier program and a start address, 18 have the machine code of a plain build.
   - Evidence: [results/summary.json](../results/summary.json)

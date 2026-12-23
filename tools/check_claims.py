@@ -636,7 +636,8 @@ CLAIMS = [Claim(*c) for c in (
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", "Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex "
-     f"`opentitan` use a line buffer again one cycle too early, it is wrong for {LINE_FREED_EARLY} of the {assembly.RANDOM_PROGRAMS}.",
+     f"`opentitan` use a line buffer again one cycle too early, it is wrong for {LINE_FREED_EARLY} of the {assembly.RANDOM_PROGRAMS}, "
+     "and only with one extra cycle per fetch.",
      "tools/plant_faults.py and results/faults.tsv, line-freed-early"),
     ("docs/rule.md", f"Of the {S['barrier cells']} pairs of a barrier program and a start address, "
      f"{S['barrier cells'] - S['barrier cells that the corpus does not have']} have the machine code of a plain build.", NUMBERS),

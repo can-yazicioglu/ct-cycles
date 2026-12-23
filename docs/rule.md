@@ -58,7 +58,13 @@ So this is what switching the mode on does to the difference between two paths. 
 
 ### The rule in one line
 
-This is for memory that answers at once ([slower memory](#slower-memory) needs more), and leaves aside the one case on CV32E40S that the paragraph above ends with. Take two paths that execute equally many branches, and call the first one the path on which more of them fall through. It takes `w - k*m` cycles longer than the other with the mode off, and `w + c` with it on:
+This is for memory that answers at once ([slower memory](#slower-memory) needs more), and leaves aside the one case on CV32E40S that the paragraph above ends with. Take two paths that execute equally many branches, and call the first one the path on which more of them fall through. It takes this many cycles longer than the other:
+
+```
+mode off    w - k*m
+mode on     w + c
+```
+
 - `m` is how many more branches fall through on the first path.
 - `k` is what a taken branch costs extra with the mode off, 1 on both cores and 2 on CV32E40S without PC hardening.
 - `w` is what the rest of the first path takes longer, with the extra cycle wherever a taken branch leads to a wide instruction that is not aligned.
@@ -126,7 +132,7 @@ The simple rule does not know the branch predictor of Hazard3, so its column lea
 
 The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
 
-The random programs are the hardest test, because nobody chose them. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex `opentitan` use a line buffer again one cycle too early, it is wrong for 4 of the 300. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
+The random programs are the hardest test, because nobody chose them. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex `opentitan` use a line buffer again one cycle too early, it is wrong for 4 of the 300, and only with one extra cycle per fetch. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 
 Of the 260 pairs of a barrier program and a start address, 18 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
