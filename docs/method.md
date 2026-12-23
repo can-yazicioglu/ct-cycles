@@ -11,13 +11,12 @@ A core sits in a test bench with one memory, which has a port for instructions a
 - The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - Behind the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
-- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so is CHERIoT, another mode of Ibex `opentitan`.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so are the instruction cache of Ibex `opentitan` and CHERIoT, another mode of this core.
 
 The results name the cores and their configurations like this:
 
 - `ibex-small`: Ibex, entry `small` of its `ibex_configs.yaml`. It has no mode.
-- `ibex-opentitan`: Ibex, entry `opentitan`, with the instruction cache off. The mode is bit 1 of `cpuctrl`, which the register page of Ibex calls `cpuctrlsts`.
-- `ibex-opentitan-cache`: the same with the instruction cache on. A function begins at the start of a line or two bytes behind it.
+- `ibex-opentitan`: Ibex, entry `opentitan`. The mode is bit 1 of `cpuctrl`, which the register page of Ibex calls `cpuctrlsts`.
 - `ibex-opentitan-overlap`: `ibex-opentitan` with fetches that overlap, for the corpus only.
 - `ibex-opentitan-slow-data`: `ibex-opentitan` with a data memory that takes one cycle more, for the corpus only.
 - `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
@@ -39,7 +38,7 @@ Every input runs on a fresh model, from reset. A short program ([bench/runner.S]
 
 The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted.
 
-The last call is the one that counts, and the last two have to take the same time, or the run fails. Without a cache and a branch predictor there are two calls. Hazard3 with its branch predictor gets three. Ibex with its cache gets six, and behind each of the first four come calls that take the other paths, so that the cache is warm and also holds what other secrets leave there. On Hazard3 a short loop can take turns between two times and never settle, but none of the programs here does.
+The last call is the one that counts, and the last two have to take the same time, or the run fails. There are two calls, and three on Hazard3 with its branch predictor. On that core a short loop can take turns between two times and never settle, but none of the programs here does.
 
 The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when any two secrets give different counts. The inputs of a function agree in everything that is public.
 
@@ -71,7 +70,7 @@ Most codes have two paths, and the difference is the count of the path on which 
 
 - [tests/](../tests) compare the decoder with LLVM on the code of every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. On Ibex `opentitan` without its cache and on CV32E40S it runs the corpus in every setting of [settings.md](settings.md). With memory that answers at once it also runs the programs with a value barrier, the equal arms and the random programs, there with PC hardening only. Every count and every verdict has to be equal. The two ways share the source code of the cores, the programs, the inputs and two definitions: what a count is, and which two secrets a difference compares.
+- [crosscheck/](../crosscheck) measures and evaluates a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. On Ibex `opentitan` and on CV32E40S it runs the corpus in every setting of [settings.md](settings.md). With memory that answers at once it also runs the programs with a value barrier, the equal arms and the random programs, there with PC hardening only. Every count and every verdict has to be equal. The two ways share the source code of the cores, the programs, the inputs and two definitions: what a count is, and which two secrets a difference compares.
 - Not every count has a second way. Where the second simulator does not reach, most have the predictions of [rule.md](rule.md). Some have one way only, for example single divisions and loads at an address that is not aligned.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on eight layers from the test bench to the proof, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).

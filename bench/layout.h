@@ -16,9 +16,8 @@
 
 // Offsets in the call block
 #define CALL_MODE    0
-#define CALL_DELAY   4
-#define CALL_TARGET  8
-#define CALL_ARGS    16
+#define CALL_TARGET  4
+#define CALL_ARGS    8
 
 // Stores to these addresses talk to the bench
 #define MMIO         0x00020000

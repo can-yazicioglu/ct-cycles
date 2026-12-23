@@ -5,10 +5,6 @@ from typing import NamedTuple
 
 from . import cores, programs
 
-# Turns of the start-up loop. With a cache, all of its lines are cleared before the first call.
-DELAY = 1
-DELAY_CACHE = 200
-
 
 class Call(NamedTuple):
     cycles: int
@@ -65,9 +61,8 @@ def job(guest, cells):
 
 def command(target_name, mode, wait, seed=0):
     target = cores.TARGETS[target_name]
-    delay = DELAY_CACHE if target.modes[mode] & 1 and target.model == "ibex-opentitan" else DELAY
     return [str(cores.build(target.model)), "--mode", hex(target.modes[mode]), "--wait", str(wait),
-            "--data-wait", str(target.data_wait), "--delay", str(delay), "--seed", str(seed),
+            "--data-wait", str(target.data_wait), "--seed", str(seed),
             *(["--overlap"] if target.overlap else [])]
 
 

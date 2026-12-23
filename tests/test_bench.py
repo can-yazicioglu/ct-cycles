@@ -124,7 +124,7 @@ class Sample(unittest.TestCase):
                     continue
                 c = cell(group, name)
                 table = measure.load(group, target)
-                jobs = [(c.program, 0, measure.runs_of(c, target))]
+                jobs = [(c.program, 0, bench.repeat(c.function.inputs, target))]
                 for mode in settings.modes:
                     for wait in waits:
                         found = measure.counts([c], jobs, bench.run(target, mode, wait, jobs, seed))

@@ -67,7 +67,7 @@ So switching the mode on changes the difference between two paths in one way onl
 
 With the mode on, a branch costs the same either way, and the core fetches anew behind it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
-**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data and no cache. At 2 modulo 4, where two of the three codes can begin, it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
+**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4, where two of the three codes can begin, it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
 
 **It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. lowRISC tests the mode of Ibex on such a branch ([`dit_test`](sources.md#branches-and-the-timing-mode-of-these-cores)). No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. For equal addresses there is a second program with the same words behind both copies. How often both paths take the same time with the mode on:
 
@@ -81,15 +81,15 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 | others, same modulo 4 | 694/720 | 716/720 |
 | others | 340/720 | 288/720 |
 
-This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
+This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time. Slower memory stands for 1, 2 and 3 extra cycles per fetch together.
 
-With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases.
+With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well.
 
 Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
 
 ## Slower memory
 
-The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, behind a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. The time then counts fetched words, not instructions.
+The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, behind a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap. The time then counts fetched words, not instructions.
 
 Hazard3 has an optional branch predictor with one entry. It makes the cost of a branch depend on the past, so the simple rule fails there. The replay knows the predictor and does not.
 
@@ -119,4 +119,4 @@ Of the 229 pairs of a barrier program and a start address, 16 have the machine c
 
 **The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache, fetches that overlap or slower data memory.
+Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows fetches that overlap or slower data memory.

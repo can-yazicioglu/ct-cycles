@@ -93,7 +93,7 @@ class Instructions(unittest.TestCase):
 
 
 class EqualArms(unittest.TestCase):
-    """Two arms with the same instructions, read straight from the tables. No cache but in one test."""
+    """Two arms with the same instructions, read straight from the tables."""
 
     TARGETS = ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc")
 
@@ -124,12 +124,6 @@ class EqualArms(unittest.TestCase):
                     elif distance % 4 == 0:
                         others += a[f"on.{wait}"] != b[f"on.{wait}"]
             self.assertGreater(others, 0, target)
-
-    def test_with_a_warm_cache_the_same_address_modulo_4_is_enough_at_every_speed(self):
-        for program, distance, _, a, b in self.pairs("ibex-opentitan-cache"):
-            for wait in measure.WAITS:
-                if distance % 4 == 0:
-                    self.assertEqual(a[f"on.{wait}"], b[f"on.{wait}"], (program, wait))
 
     def test_with_the_mode_off_arms_at_the_same_address_modulo_4_always_differ(self):
         for target in self.TARGETS:
@@ -173,23 +167,15 @@ class SameDifferences(unittest.TestCase):
             found = {key: d for key, d in self.of(target, "on", 0).items() if key[0].startswith("ct_add128.")}
             self.assertEqual({key: d == 0 for key, d in found.items()}, {key: key[1] == start for key in found}, target)
 
-    def test_with_a_warm_cache_slower_memory_is_as_good_as_fast_memory(self):
-        """Up to two extra cycles per fetch, and with the mode on also with three."""
-        fast, cached = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-cache"))
-        for mode in ("off", "on"):
-            for wait in measure.WAITS:
-                same = all(cached[key][mode, wait] == fast[key][mode, 0] for key in fast)
-                self.assertEqual(same, wait < 3 or mode == "on", (mode, wait))
-
     def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
         main = self.of("ibex-opentitan", "on", 0)
         self.assertEqual(self.of("cv32e40s", "on", 0), main)
         self.assertEqual(self.of("cv32e40s-unhardened-pc", "on", 0), main)
 
-    def test_three_codes_never_differ_in_total_without_cache_and_predictor(self):
+    def test_three_codes_never_differ_in_total_without_a_predictor(self):
         quiet = set(self.of("ibex-small", "none", 0))
         for target, settings in cores.TARGETS.items():
-            if settings.cache or target == "hazard3-default":
+            if target == "hazard3-default":
                 continue
             for mode in settings.modes:
                 for wait in measure.WAITS:

@@ -11,14 +11,6 @@ ibex-opentitan	on	0	39	7	0	123
 ibex-opentitan	on	1	36	10	0	123
 ibex-opentitan	on	2	36	10	0	123
 ibex-opentitan	on	3	36	10	0	123
-ibex-opentitan-cache	off	0	22	24	0	123
-ibex-opentitan-cache	off	1	22	24	0	123
-ibex-opentitan-cache	off	2	22	24	0	123
-ibex-opentitan-cache	off	3	24	22	0	123
-ibex-opentitan-cache	on	0	39	7	0	123
-ibex-opentitan-cache	on	1	39	7	0	123
-ibex-opentitan-cache	on	2	39	7	0	123
-ibex-opentitan-cache	on	3	39	7	0	123
 ibex-opentitan-overlap	off	0	22	24	0	123
 ibex-opentitan-overlap	off	1	39	7	0	123
 ibex-opentitan-overlap	off	2	43	3	0	123

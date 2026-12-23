@@ -33,12 +33,6 @@ _start:
 #endif
   sw    t1, MMIO_MODE(s0)
 
-  # An instruction cache clears itself after reset. Wait until that is over.
-  lw    t0, CALL_DELAY(s1)
-1:
-  addi  t0, t0, -1
-  bgtz  t0, 1b
-
 call:
   sw    x0, MMIO_READY(s0)   # the bench fills in arguments and buffers now, or ends the run
   lw    t1, CALL_TARGET(s1)

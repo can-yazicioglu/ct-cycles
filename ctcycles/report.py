@@ -241,11 +241,11 @@ def codes_that_choose_addresses():
 
 def differences_of_partial_fetches():
     """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch. All
-    targets without an instruction cache on which fetches do not overlap."""
+    targets on which fetches do not overlap."""
     out = {}
     for wait in measure.WAITS[1:]:
         found = [difference("corpus", target, cell, mode, wait)
-                 for target, settings in cores.TARGETS.items() if not (settings.cache or settings.overlap)
+                 for target, settings in cores.TARGETS.items() if not settings.overlap
                  for mode in settings.modes for cell in cells("corpus") if len(cell.paths) > 1]
         out[str(wait)] = [sum(d % (1 + wait) != 0 for d in found), len(found)]
     return out
@@ -319,14 +319,6 @@ def start_numbers(target, wait):
             "all codes, these at 2": codes_that_differ(branching(2), target, wait)}
 
 
-def counts_with_a_warm_cache():
-    """How many counts of the corpus with a warm cache are those without a cache on memory that answers at once, by
-    mode and extra cycles per fetch, and of how many."""
-    fast, cached = measured("corpus", MAIN), measured("corpus", f"{MAIN}-cache")
-    return {mode: {str(wait): [sum(cached[key][mode, wait] == fast[key][mode, 0] for key in fast), len(fast)]
-                   for wait in measure.WAITS} for mode in ("off", "on")}
-
-
 def barrier_with_slower_memory():
     """The builds of ct_add128 with an empty barrier: in how many the time depends on the secret, with
     the mode off and on, by extra cycles per fetch."""
@@ -380,7 +372,6 @@ def summary(repairs_table):
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(0), target, wait)
                                for target in WITH_MODE for wait in measure.WAITS},
-        "counts with a warm cache that are those of fast memory": counts_with_a_warm_cache(),
         "start address": {f"{target}, {wait} wait states": start_numbers(target, wait)
                           for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
         "equal arms": equal_arms(),

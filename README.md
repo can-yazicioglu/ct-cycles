@@ -89,7 +89,7 @@ The demo builds Ibex and measures the codes of the figure again, in one to two m
 
 - This simulates published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks.
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call.
-- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)). Random dummy instructions were off.
+- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)). The instruction cache and random dummy instructions were off.
 - In 22 of the 31 codes the secret also chooses data addresses. All are equally fast here, so this does not show.
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
 

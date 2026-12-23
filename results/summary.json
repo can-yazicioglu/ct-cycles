@@ -272,86 +272,6 @@
     "none": 0
    }
   },
-  "ibex-opentitan-cache, 0 wait states": {
-   "the exposed": {
-    "codes": 14,
-    "differ off": 0,
-    "differ on": 14,
-    "exposed": 14,
-    "hidden": 0,
-    "both": 0,
-    "none": 0
-   },
-   "the hidden": {
-    "codes": 3,
-    "differ off": 3,
-    "differ on": 0,
-    "exposed": 0,
-    "hidden": 3,
-    "both": 0,
-    "none": 0
-   }
-  },
-  "ibex-opentitan-cache, 1 wait states": {
-   "the exposed": {
-    "codes": 14,
-    "differ off": 0,
-    "differ on": 14,
-    "exposed": 14,
-    "hidden": 0,
-    "both": 0,
-    "none": 0
-   },
-   "the hidden": {
-    "codes": 3,
-    "differ off": 3,
-    "differ on": 0,
-    "exposed": 0,
-    "hidden": 3,
-    "both": 0,
-    "none": 0
-   }
-  },
-  "ibex-opentitan-cache, 2 wait states": {
-   "the exposed": {
-    "codes": 14,
-    "differ off": 0,
-    "differ on": 14,
-    "exposed": 14,
-    "hidden": 0,
-    "both": 0,
-    "none": 0
-   },
-   "the hidden": {
-    "codes": 3,
-    "differ off": 3,
-    "differ on": 0,
-    "exposed": 0,
-    "hidden": 3,
-    "both": 0,
-    "none": 0
-   }
-  },
-  "ibex-opentitan-cache, 3 wait states": {
-   "the exposed": {
-    "codes": 14,
-    "differ off": 0,
-    "differ on": 14,
-    "exposed": 14,
-    "hidden": 0,
-    "both": 0,
-    "none": 0
-   },
-   "the hidden": {
-    "codes": 3,
-    "differ off": 3,
-    "differ on": 0,
-    "exposed": 0,
-    "hidden": 3,
-    "both": 0,
-    "none": 0
-   }
-  },
   "ibex-opentitan-overlap, 0 wait states": {
    "the exposed": {
     "codes": 14,
@@ -714,42 +634,6 @@
    "both": 21,
    "none": 3
   },
-  "ibex-opentitan-cache, 0 wait states": {
-   "codes": 31,
-   "differ off": 14,
-   "differ on": 25,
-   "exposed": 14,
-   "hidden": 3,
-   "both": 11,
-   "none": 3
-  },
-  "ibex-opentitan-cache, 1 wait states": {
-   "codes": 31,
-   "differ off": 14,
-   "differ on": 25,
-   "exposed": 14,
-   "hidden": 3,
-   "both": 11,
-   "none": 3
-  },
-  "ibex-opentitan-cache, 2 wait states": {
-   "codes": 31,
-   "differ off": 14,
-   "differ on": 25,
-   "exposed": 14,
-   "hidden": 3,
-   "both": 11,
-   "none": 3
-  },
-  "ibex-opentitan-cache, 3 wait states": {
-   "codes": 31,
-   "differ off": 16,
-   "differ on": 25,
-   "exposed": 14,
-   "hidden": 5,
-   "both": 11,
-   "none": 1
-  },
   "ibex-opentitan-overlap, 0 wait states": {
    "codes": 31,
    "differ off": 14,
@@ -893,44 +777,6 @@
    "hidden": 5,
    "both": 20,
    "none": 3
-  }
- },
- "counts with a warm cache that are those of fast memory": {
-  "off": {
-   "0": [
-    291,
-    291
-   ],
-   "1": [
-    291,
-    291
-   ],
-   "2": [
-    291,
-    291
-   ],
-   "3": [
-    259,
-    291
-   ]
-  },
-  "on": {
-   "0": [
-    291,
-    291
-   ],
-   "1": [
-    291,
-    291
-   ],
-   "2": [
-    291,
-    291
-   ],
-   "3": [
-    291,
-    291
-   ]
   }
  },
  "start address": {
@@ -1127,38 +973,6 @@
     "cases": 720,
     "off": 0,
     "on": 340
-   },
-   "alike, memory at once": {
-    "cases": 120,
-    "off": 0,
-    "on": 120
-   },
-   "alike, slower memory": {
-    "cases": 360,
-    "off": 0,
-    "on": 360
-   }
-  },
-  "ibex-opentitan-cache": {
-   "aligned, memory at once": {
-    "cases": 240,
-    "off": 0,
-    "on": 240
-   },
-   "aligned, slower memory": {
-    "cases": 720,
-    "off": 0,
-    "on": 720
-   },
-   "elsewhere, memory at once": {
-    "cases": 240,
-    "off": 0,
-    "on": 104
-   },
-   "elsewhere, slower memory": {
-    "cases": 720,
-    "off": 0,
-    "on": 314
    },
    "alike, memory at once": {
     "cases": 120,
@@ -1763,69 +1577,6 @@
    ]
   },
   "ibex-opentitan on": {},
-  "ibex-opentitan-cache off": {
-   "div": [
-    8,
-    43,
-    2
-   ],
-   "divu": [
-    8,
-    43,
-    2
-   ],
-   "rem": [
-    8,
-    43,
-    2
-   ],
-   "remu": [
-    8,
-    43,
-    2
-   ],
-   "beq": [
-    7,
-    8,
-    2
-   ],
-   "bne": [
-    7,
-    8,
-    2
-   ],
-   "blt": [
-    7,
-    8,
-    2
-   ],
-   "bge": [
-    7,
-    8,
-    2
-   ],
-   "bltu": [
-    7,
-    8,
-    2
-   ],
-   "bgeu": [
-    7,
-    8,
-    2
-   ],
-   "c.beqz": [
-    7,
-    8,
-    2
-   ],
-   "c.bnez": [
-    7,
-    8,
-    2
-   ]
-  },
-  "ibex-opentitan-cache on": {},
   "cv32e40s off": {
    "div": [
     9,

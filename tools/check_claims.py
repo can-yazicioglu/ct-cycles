@@ -69,10 +69,9 @@ def grid(columns, first="Extra"):
 
 BOTH_CORES = (("Ibex", "ibex-opentitan"), ("CV32E40S", "cv32e40s"))
 GRIDS = {
-    "Ibex without its cache": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap"),
-                               ("Slower data", "ibex-opentitan-slow-data")),
-    "a warm cache, and CV32E40S": (("Ibex, warm", "ibex-opentitan-cache"), ("With", "cv32e40s"),
-                                   ("Without", "cv32e40s-unhardened-pc"))}
+    "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap"),
+             ("Slower data", "ibex-opentitan-slow-data")),
+    "CV32E40S": (("With PC hardening", "cv32e40s"), ("Without it", "cv32e40s-unhardened-pc"))}
 
 
 SPEEDS = ["Extra cycles per fetch", "0", "1", "2", "3"]
@@ -329,7 +328,6 @@ UNSEEN = {name: [PREDICTED[f"{name} {group}"] for group in ("barrier", "repair",
           for name in ("costs", "fetch")}
 DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
-WARM_AS_FAST = S["counts with a warm cache that are those of fast memory"]
 FIELDS = S["start 0 by setting"].values()
 START = S["start address"]["ibex-opentitan, 0 wait states"]
 AT_2 = START["all codes, these at 2"]
@@ -338,7 +336,6 @@ BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
 FUNCTIONS = S["main result by function"]
-SPEEDS_OF_ARMS = ("memory at once", "slower memory")
 (_, ONCE), (often, OFTEN) = sorted(S["exposed codes by executed branches on the secret"].items())
 OLDEST, *NEWER = S["main result by compiler"].values()
 ORIGIN, DECISIONS = rows("origin.tsv"), "decisions in intermediate code"
@@ -383,11 +380,6 @@ def with_slower_memory(name):
     """The differences of a control at start 0 with the mode on, for one, two and three extra cycles per fetch."""
     return "{}, {} and {}".format(*(one(control_difference(target, name, f"on.{wait}", starts=("0",))
                                         for target in ("ibex-opentitan", "cv32e40s")) for wait in (1, 2, 3)))
-
-
-def as_fast(wait):
-    """How many counts with a warm cache are those of fast memory, in both states of the mode, and of how many."""
-    return [sum(WARM_AS_FAST[mode][str(wait)][n] for mode in ("off", "on")) for n in range(2)]
 
 
 def second_counts():
@@ -485,7 +477,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of "
      "a call.", "docs/method.md, What this does not show"),
     ("README.md", "`opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its "
-     "select against such a branch (docs/repairs.md). Random dummy instructions were off.",
+     "select against such a branch (docs/repairs.md). The instruction cache and random dummy instructions were off.",
      "ctcycles/cores.py, docs/method.md, The system, docs/sources.md, Compilers"),
     ("README.md", f"In {ADDRESSES['codes']} of the {MAIN['codes']} codes the secret also chooses data addresses. All "
      "are equally fast here, so this does not show.", f"{NUMBERS}, docs/method.md, Paths and secrets"),
@@ -523,7 +515,7 @@ CLAIMS = [Claim(*c) for c in (
      "and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one "
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
     ("docs/rule.md", "This holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
-     "instructions or data and no cache. At 2 modulo 4, where two of the three codes can begin, it is the other way round: "
+     "instructions or data. At 2 modulo 4, where two of the three codes can begin, it is the other way round: "
      "they differ with fast memory, and slower data memory alone makes them equal.",
      "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
@@ -532,14 +524,13 @@ CLAIMS = [Claim(*c) for c in (
      "of an arm at every pair of even addresses modulo 8.", "ctcycles/assembly.py, results/arms/"),
     ("docs/rule.md", "CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address "
      "modulo 4 never take the same time.", f"{NUMBERS}, equal arms"),
-    ("docs/rule.md", "With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in {} "
-     "of {} cases.".format(*(sum(arms("ibex-opentitan-cache", ("alike", "aligned"), speed, field) for speed in SPEEDS_OF_ARMS)
-                             for field in ("on", "cases"))), f"{NUMBERS}, equal arms"),
+    ("docs/rule.md", "Slower memory stands for {}, {} and {} extra cycles per fetch together.".format(*measure.WAITS[1:]),
+     "results/arms/"),
     ("docs/rule.md", "The programs `sweep.*` check those, over 0 to 8 instructions, for every width of the branch, of the "
      "skipped instructions and of the target, at both start addresses.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "
-     "long as there is no cache and fetches do not overlap.", f"{NUMBERS}, differences that are no whole number of fetches"),
+     "long as fetches do not overlap.", f"{NUMBERS}, differences that are no whole number of fetches"),
     ("docs/rule.md", "The simple rule is used for memory that answers at once, the replay for "
      f"{measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles per fetch.", "ctcycles/predict.py"),
     ("docs/rule.md", "With it, {1} of {0} counts of the corpus are wrong.".format(
@@ -571,10 +562,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", "On CV32E40S with PC hardening, {} codes that are hidden on slower memory are among the {}.".format(
         "all" if all(setting("cv32e40s", wait)["hidden"] == elsewhere("cv32e40s", wait, "exposed", "hidden") for wait in (1, 2, 3))
         else "NOT ALL", MAIN["exposed"]), f"{NUMBERS}, main result elsewhere"),
-    ("docs/settings.md", "With up to two extra cycles per fetch, all {} counts of the corpus are those of fast memory without a "
-     "cache. With three it is {}.".format(
-         one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
-    ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
+    ("docs/settings.md", "Three codes show no difference in total time** without a branch predictor.",
      "tests/test_report.py"),
     ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret. The second column "
      f"says in how many of their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
@@ -616,7 +604,7 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, main result in builds and functions"),
     ("docs/repairs.md", "With a barrier behind the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
-     f"memory and no cache in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
+     f"memory in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
      f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),
     ("docs/repairs.md", "begin at the same address modulo 4 and end with a jump", "results/arms/, docs/rule.md"),
     ("docs/repairs.md", "All four compilers turn this into code without a branch at all five levels. It is "

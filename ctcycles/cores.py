@@ -83,7 +83,6 @@ class Target(NamedTuple):
     modes: dict          # name of the mode to the value written to the control register
     reads_back: int = 0  # bits that the register shows in addition
     calls: int = 2  # calls with the same input in one run, so many that the last two take the same time
-    cache: bool = False  # calls with other secrets come in between, see measure.runs_of
     misaligned_loads: bool = True  # False where the core raises an exception instead
     overlap: bool = False  # the instruction memory accepts a fetch in every cycle
     data_wait: int = 0  # extra cycles for every load and store
@@ -93,9 +92,8 @@ class Target(NamedTuple):
 TARGETS = {
     # No timing mode. If the bit is written, it reads back as zero.
     "ibex-small": Target("ibex-small", {"none": 0}),
-    # Bit 0 is the instruction cache, bit 1 the timing mode. Bit 8 says that the cache has a key.
+    # Bit 1 is the timing mode. Bit 0 is the instruction cache, which stays off. Bit 8 says that it has a key.
     "ibex-opentitan": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100),
-    "ibex-opentitan-cache": Target("ibex-opentitan", {"off": 0b01, "on": 0b11}, reads_back=0x100, calls=6, cache=True),
     "ibex-opentitan-overlap": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, overlap=True,
                                      only=("corpus",)),
     "ibex-opentitan-slow-data": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, data_wait=1,

@@ -70,22 +70,6 @@ def cells_from(listing, functions):
     return out
 
 
-def runs_of(cell, target_name):
-    """One run for each input of a cell, as the inputs of its calls. With a cache it begins with rounds in which every path
-    has its turn, so that the cache is warm and also holds what the other secrets have left. Then the input comes back
-    twice."""
-    target, inputs = cores.TARGETS[target_name], cell.function.inputs
-    if not target.cache:
-        return bench.repeat(inputs, target_name)
-    by_name = {case.name: case for case in inputs}
-    runs = []
-    for path in cell.paths:
-        others = tuple(by_name[other.inputs[0]] for other in cell.paths if other is not path)
-        for name in path.inputs:
-            runs.append((by_name[name], *others) * (target.calls - 2) + (by_name[name],) * 2)
-    return runs
-
-
 def counts(cells, jobs, outcomes, settled=True):
     """The cycles of the last call of every run, by (program, start, path). Several values mean that inputs with the same
     path took different times. Every call has to follow the path of its input. If the counts have to be `settled`, the last
@@ -126,7 +110,7 @@ def measure(cells, target_name, waits, workers, seed=0, settled=True):
     target = cores.TARGETS[target_name]
     cores.build(target.model)
     settings = [(mode, wait) for mode in target.modes for wait in waits]
-    jobs = [(c.program, c.start, runs_of(c, target_name)) for c in cells]
+    jobs = [(c.program, c.start, bench.repeat(c.function.inputs, target_name)) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
         outcomes = pool.map(lambda s: bench.run(target_name, *s, jobs, seed), settings)
         return {s: counts(cells, jobs, o, settled) for s, o in zip(settings, outcomes)}

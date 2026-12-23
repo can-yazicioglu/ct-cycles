@@ -4,7 +4,7 @@
 // every cell the code of the function and its runs. A run is a list of calls, and each call has its
 // own arguments, buffers and expected outputs.
 // Each run starts on a fresh model of the core, from reset, so nothing carries over from one run to
-// the next. The later calls of a run show what a cache or a branch predictor remembers.
+// the next. The later calls of a run show what a branch predictor remembers.
 //
 // The clock is read outside the core. A count is the number of cycles between the moments in
 // which the memory accepts two marker stores, one right before the call and one right after it.
@@ -33,7 +33,6 @@ struct Options {
   unsigned wait = 0;       // extra cycles for every instruction fetch
   bool overlap = false;    // accept a fetch in every cycle, even while others are on their way
   unsigned data_wait = 0;  // extra cycles for every load and store
-  uint32_t delay = 1;      // turns of the start-up loop, long enough for a cache to clear itself
   int seed = 0;            // 0 starts every register at zero, anything else at random values
 };
 
@@ -149,17 +148,15 @@ class Run {
     memory_.load(guest.image);
     for (const Segment& s : cell.code) memory_.load(s);
     memory_.write_word(CALL_BLOCK + CALL_MODE, options.mode);
-    memory_.write_word(CALL_BLOCK + CALL_DELAY, options.delay);
   }
 
   Outcome go() {
     // The reset needs a falling edge while the clock runs. Some registers behind a clock gate
     // miss a reset that is active from the start.
     for (unsigned cycle = 0; cycle < 10; cycle++) step(cycle < 2 || cycle >= 8);
-    const uint64_t limit = 200000 + 4ull * options_.delay * (4 + options_.wait);
     while (!done_ && outcome_.problem.empty()) {
       step(true);
-      if (cycle_ > limit) fail("no end after " + std::to_string(cycle_) + " cycles");
+      if (cycle_ > 200000) fail("no end after " + std::to_string(cycle_) + " cycles");
     }
     core_->final();
     return outcome_;
@@ -373,7 +370,6 @@ int main(int argc, char** argv) {
     if (name == "--mode") options.mode = uint32_t(value);
     else if (name == "--wait") options.wait = unsigned(value);
     else if (name == "--data-wait") options.data_wait = unsigned(value);
-    else if (name == "--delay") options.delay = uint32_t(value);
     else if (name == "--seed") options.seed = int(value);
     else {
       std::cerr << "unknown option " << name << "\n";

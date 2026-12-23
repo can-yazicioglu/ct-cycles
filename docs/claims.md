@@ -74,7 +74,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: bench/bench.cpp, docs/method.md, What this does not show
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call.
   - Evidence: docs/method.md, What this does not show
-- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch (docs/repairs.md). Random dummy instructions were off.
+- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch (docs/repairs.md). The instruction cache and random dummy instructions were off.
   - Evidence: ctcycles/cores.py, docs/method.md, The system, docs/sources.md, Compilers
 - In 22 of the 31 codes the secret also chooses data addresses. All are equally fast here, so this does not show.
   - Evidence: results/summary.json, docs/method.md, Paths and secrets
@@ -109,7 +109,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/cost/hazard3-parameters.tsv
 - The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value.
   - Evidence: programs/corpus.json, ctcycles/rule.py
-- This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data and no cache. At 2 modulo 4, where two of the three codes can begin, it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
+- This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4, where two of the three codes can begin, it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
   - Evidence: results/differences.tsv, tests/test_report.py
 - No code of the corpus has two such arms.
   - Evidence: tests/test_trace.py
@@ -117,11 +117,11 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: ctcycles/assembly.py, results/arms/
 - CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
   - Evidence: results/summary.json, equal arms
-- With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases.
-  - Evidence: results/summary.json, equal arms
+- Slower memory stands for 1, 2 and 3 extra cycles per fetch together.
+  - Evidence: results/arms/
 - The programs `sweep.*` check those, over 0 to 8 instructions, for every width of the branch, of the skipped instructions and of the target, at both start addresses.
   - Evidence: ctcycles/assembly.py
-- From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap.
+- From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap.
   - Evidence: results/summary.json, differences that are no whole number of fetches
 - The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch.
   - Evidence: ctcycles/predict.py
@@ -152,15 +152,13 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: bench/bench.cpp, results/corpus/
 - At least 23 of the 31 codes differ with the mode on.
   - Evidence: results/summary.json, start 0 by setting
-- The mode exposes more codes than it hides in 11 fields, as many in 6 and fewer in 7.
+- The mode exposes more codes than it hides in 7 fields, as many in 6 and fewer in 7.
   - Evidence: results/summary.json, start 0 by setting
 - With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there.
   - Evidence: results/summary.json, main result elsewhere
 - On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
   - Evidence: results/summary.json, main result elsewhere
-- With up to two extra cycles per fetch, all 582 counts of the corpus are those of fast memory without a cache. With three it is 550.
-  - Evidence: results/summary.json, warm cache
-- Three codes show no difference in total time as long as there is no cache and no branch predictor.
+- Three codes show no difference in total time without a branch predictor.
   - Evidence: tests/test_report.py
 - Nine of the 17 functions branch on a secret. The second column says in how many of their 20 builds.
   - Evidence: programs/corpus.json
@@ -182,9 +180,9 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/summary.json
 - The other 123 cells have one path for every secret, and in every setting that was measured they have one time, too.
   - Evidence: results/verdicts.tsv, tests/test_report.py
-- The table "Ibex without its cache"
+- The table "Ibex"
   - Evidence: results/corpus/
-- The table "a warm cache, and CV32E40S"
+- The table "CV32E40S"
   - Evidence: results/corpus/
 - The table "cores without a mode"
   - Evidence: results/verdicts.tsv
@@ -209,7 +207,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/origin.tsv
 - It takes the difference away from 20 of these builds, all of `ct_add128`, and in 38 others the total time shows the branch only with the mode on.
   - Evidence: results/summary.json, main result in builds and functions
-- With a barrier behind the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory and no cache in all 20.
+- With a barrier behind the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory in all 20.
   - Evidence: results/repairs.tsv, results/summary.json, ct_add128 with a barrier
 - begin at the same address modulo 4 and end with a jump
   - Evidence: results/arms/, docs/rule.md
