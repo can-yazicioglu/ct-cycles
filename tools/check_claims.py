@@ -631,6 +631,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/repairs.md", f"It takes the difference away from {HIDDEN['builds']} of these builds, all of `ct_add128`, and in "
      f"{EXPOSED['builds']} others the total time shows the branch only with the mode on.",
      f"{NUMBERS}, main result in builds and functions"),
+    ("docs/repairs.md", f"constant-time-mcu built the same {S['builds that branch on a secret']} builds with two published sets of "
+     f"them, without the flag that is for x86 only, and all {S['builds that branch on a secret']} keep the branch.",
+     "constant-time-mcu, results/protections.jsonl, flags_gm and flags_gm_ctgrep"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
      f"memory in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",

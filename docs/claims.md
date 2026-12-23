@@ -219,6 +219,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/origin.tsv
 - It takes the difference away from 20 of these builds, all of `ct_add128`, and in 38 others the total time shows the branch only with the mode on.
   - Evidence: results/summary.json, main result in builds and functions
+- constant-time-mcu built the same 82 builds with two published sets of them, without the flag that is for x86 only, and all 82 keep the branch.
+  - Evidence: constant-time-mcu, results/protections.jsonl, flags_gm and flags_gm_ctgrep
 - With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory in all 20.
   - Evidence: results/repairs.tsv, results/summary.json, ct_add128 with a barrier
 - begin at the same address modulo 4 and end with a jump

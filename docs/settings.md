@@ -40,7 +40,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 - **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
 - **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
 
-Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. The instruction cache of Ibex was always off. With it on, the time of a call also depends on what ran before, so these numbers do not carry over.
+Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. The instruction cache of Ibex was always off. With it on, the time of a call also depends on what ran before. This page says nothing about that case.
 
 ## Cores without a mode
 

@@ -19,7 +19,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 - No manual of a core says anything about the instructions that a branch skips. The ISA manual leaves them to the software: by its rules for audits, a branch on a secret is a violation of its own ([sources](sources.md#documents)).
 - That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex with its security features switched on. Deutschmann and others did this, and the same for its arithmetic, multiplications, divisions and jumps. The developers of CV32E40S check branches with assertions, but not a branch right after a load or store. Those of Ibex check them with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)).
 - For Ibex `opentitan` and CV32E40S it is measured here, not proved. The random programs of [rule.md](rule.md) put branches between loads, stores, multiplications and other branches. Both rules assume that the two directions cost the same with the mode on, and miss none of their counts.
-- Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified, for programs without compressed instructions, that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them. The measurements here give the [same list](#the-same-as-a-contract).
+- Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified, for programs without compressed instructions, that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them. The measurements here give a [similar list](#the-same-as-a-contract).
 - Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex leaves the details of fetch timing to the memory system, and its page on fetching says that an instruction across two words takes two fetches (`instruction_fetch.rst`).
 
 ## What was measured
@@ -49,13 +49,13 @@ A leakage contract names what the time may depend on ([sources](sources.md#what-
 
 | The total time depends on | Off | On |
 | --- | --- | --- |
-| which instructions run, and at which addresses | yes | yes |
+| the code in memory, and which of its instructions run | yes | yes |
 | whether a data address is aligned | yes | yes |
 | the outcome of a branch in itself | yes | no |
 | the operands of a division | yes | no |
 | any other operand | no | no |
 
-The last row rests on the 50 instructions above and on the other programs, without the controls. There 1,312 paths ran with two or more inputs, and all inputs of such a path took the same time in every setting. The outcome of a branch still shows with the mode on if it changes which instructions run, and that is what this repository is about. The table sums up measurements. It is no proof.
+The first row includes words that a core fetches ahead and never runs. On CV32E40S with slower memory they can count ([rule.md](rule.md#when-the-mode-hides-a-branch)). The last row rests on the 50 instructions above and on the other programs, without the controls. There 1,312 paths ran with two or more inputs, and all inputs of such a path took the same time in every setting. The outcome of a branch still shows with the mode on if it changes which instructions run, and that is what this repository is about. The table sums up measurements. It is no proof.
 
 ## Controls
 

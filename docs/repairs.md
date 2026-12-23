@@ -27,7 +27,7 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 
 **A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved. The empty barrier costs from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
-OpenTitan's library guards its select in the same way, for the same reason ([sources](sources.md#compilers)). Compiler flags that avoid such branches were not tried. Liu and others found them less effective for RISC-V than for x86 ([sources](sources.md#compilers)).
+OpenTitan's library guards its select in the same way, for the same reason ([sources](sources.md#compilers)). Compiler flags that are meant to avoid such branches do not help here. constant-time-mcu built the same 82 builds with two published sets of them, without the flag that is for x86 only, and all 82 keep the branch. Liu and others also found such flags less effective for RISC-V than for x86 ([sources](sources.md#compilers)).
 
 **`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
 
