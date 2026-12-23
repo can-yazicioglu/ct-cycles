@@ -577,7 +577,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"`k` is what a taken branch costs extra with the mode off, "
      f"{one(EXTRA[core] for core in ('ibex-opentitan', 'cv32e40s'))} on both cores and {EXTRA[UNHARDENED]} on CV32E40S without PC "
      "hardening.", "ctcycles/rule.py, docs/rule.md, The costs"),
-    ("docs/rule.md", f"This gives the measured differences of all {MAIN['codes']} codes, at both start addresses, on Ibex `opentitan` and "
+    ("docs/rule.md", f"With such memory this gives the measured differences of all {MAIN['codes']} codes, at both start addresses, on Ibex `opentitan` and "
      f"on CV32E40S with PC hardening and without. In the {MAIN['exposed']} exposed codes of the main result `w` and `m` are both 1 or "
      "both 4.", "tests/test_rule.py, OneLine"),
     ("docs/rule.md", "A `mul` costs one cycle like other arithmetic, except on Ibex `small` with "

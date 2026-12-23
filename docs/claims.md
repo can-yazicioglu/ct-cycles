@@ -115,7 +115,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
 - `k` is what a taken branch costs extra with the mode off, 1 on both cores and 2 on CV32E40S without PC hardening.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [docs/rule.md](rule.md), The costs
-- This gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4.
+- With such memory this gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4.
   - Evidence: [tests/test_rule.py](../tests/test_rule.py), OneLine
 - A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/cost/](../results/cost)

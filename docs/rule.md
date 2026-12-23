@@ -26,7 +26,7 @@ Frank Denis showed the same shape with clang 23 ([sources](sources.md#compilers)
 
 With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on, the branch costs three cycles either way, and what is left is the `mv`. On a core where a taken branch costs two cycles more than one that falls through, the two do not cancel, and the difference shows in both states ([settings.md](settings.md#memory-speed-and-core)).
 
-clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what the taken branch costs extra here. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
+RV32IMC has no conditional move, so clang can turn a select into a branch over a single move, and one move is exactly what the taken branch costs extra here. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
 
 ## The costs
 
@@ -58,13 +58,13 @@ So this is what switching the mode on does to the difference between two paths. 
 
 ### The rule in one line
 
-Leave that last case aside. Take two paths that execute equally many branches, and call the first one the path on which more of them fall through. It takes `w - k*m` cycles longer than the other with the mode off, and `w + c` with it on:
+This is for memory that answers at once ([slower memory](#slower-memory) needs more), and leaves aside the one case on CV32E40S that the paragraph above ends with. Take two paths that execute equally many branches, and call the first one the path on which more of them fall through. It takes `w - k*m` cycles longer than the other with the mode off, and `w + c` with it on:
 - `m` is how many more branches fall through on the first path.
 - `k` is what a taken branch costs extra with the mode off, 1 on both cores and 2 on CV32E40S without PC hardening.
-- `w` is what the rest of the first path takes longer.
+- `w` is what the rest of the first path takes longer, with the extra cycle wherever a taken branch leads to a wide instruction that is not aligned.
 - `c` counts the cycles that the mode adds where a branch falls through to a wide instruction that is not aligned, again the first path minus the other.
 
-So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code if `w + c` is zero and `w` is not `k*m`. This gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4.
+So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code if `w + c` is zero and `w` is not `k*m`. With such memory this gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4. For a single branch without `c` its two halves were known: Dewald and others have the one with the mode off as a rule for AVR, and Pouyanrad and others the one with it on for MSP430 ([sources](sources.md#balanced-branches)).
 
 ### Where the costs are documented
 
