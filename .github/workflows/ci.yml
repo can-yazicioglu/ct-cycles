@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make numbers
+      # These three are caught through words and numbers of the pages, which change more often than the code.
+      - run: python3 tools/plant_faults.py --check both-starts-counted alignment-misjudged readme-number
 
   demo:
     name: quick start

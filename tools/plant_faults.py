@@ -7,7 +7,7 @@ reason does not count. Before that, the same command has to pass on a copy witho
 stays in build/faults only if its fault was not caught. Writes results/faults.tsv.
 
 Usage: python3 tools/plant_faults.py [--check] [name ...]      (needs the packages in requirements.txt)
-       python3 tools/plant_faults.py --table                   does the table belong to this list?
+       python3 tools/plant_faults.py --table                   does the table belong to this list, and this list to the files?
 """
 import argparse
 import json
@@ -197,7 +197,7 @@ FAULTS = (
     Fault("both-starts-counted", "report", "The main result counts every code twice, once for each start.",
           "ctcycles/report.py",
           swap("if len(cell.paths) > 1 and cell.start == start]", "if len(cell.paths) > 1]"),
-          REPORTED + CLAIMED, "README.md: not found: .* a branch on a secret into 62 of them"),
+          REPORTED + CLAIMED, r"README.md: not found: .*\b62\b"),
     Fault("two-secrets-only", "report", "Only the smallest and the largest secret are compared.", "ctcycles/report.py",
           swap("return len(set(counts(group, target, cell, mode, wait))) > 1",
                "return bool(pairs.pair_of(cell)) and difference(group, target, cell, mode, wait) != 0"),
@@ -261,6 +261,14 @@ def changes_a_model(fault):
     return fault.path.startswith(("bench/", "rtl/", "ctcycles/cores.py"))
 
 
+def with_fault(fault, folder):
+    before = (folder / fault.path).read_text()
+    after = fault.edit(before)
+    if after == before:
+        raise SystemExit(f"{fault.name} changes nothing in {fault.path}")
+    return after
+
+
 def plant(fault, passed):
     if fault.command not in passed:
         code, output = run(fault.command, copy_of("none", False))
@@ -268,11 +276,7 @@ def plant(fault, passed):
             raise SystemExit(f"without a fault this fails: {fault.command}\n{output[-3000:]}")
         passed.add(fault.command)
     folder = copy_of(fault.name, changes_a_model(fault))
-    path = folder / fault.path
-    before = path.read_text()
-    after = fault.edit(before)
-    assert after != before
-    path.write_text(after)
+    (folder / fault.path).write_text(with_fault(fault, folder))
     code, output = run(fault.command, folder)
     if not code:
         return "MISSED"
@@ -283,11 +287,14 @@ def plant(fault, passed):
 
 
 def check_table():
-    """The table has to hold the answer "caught" for every fault of this file, and for no other."""
+    """The table has to hold the answer "caught" for every fault of this file, and for no other. Each one also has to find its
+    place in the files as they are now."""
+    for fault in FAULTS:
+        with_fault(fault, ROOT)
     lines = [tuple(line.split("\t")) for line in OUTPUT.read_text().splitlines()[1:]]
     same = lines == [(f.layer, f.name, f.what, shown(f), "caught") for f in FAULTS]
-    print(f"{OUTPUT.name}: " + (f"{len(lines)} faults, all recorded as caught (make faults plants them again)" if same
-                                else "does not belong to this list of faults"))
+    print(f"{OUTPUT.name}: " + (f"{len(lines)} faults, all recorded as caught, and each finds its place (make faults plants "
+                                "them again)" if same else "does not belong to this list of faults"))
     return not same
 
 
