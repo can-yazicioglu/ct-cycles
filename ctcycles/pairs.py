@@ -4,9 +4,9 @@ Most programs with a secret-dependent branch have two paths. A few have many, on
 a table or every pattern of message bits. There the paths of the smallest and of the largest secret
 are compared: index 0 against index 15, a message of zeros against a message of ones.
 
-The difference is always counted in one direction: the path on which more of the secret-dependent
-branches fall through, minus the other one. If both have the same number, it is the path of the
-larger secret minus that of the smaller one.
+The difference is always counted in one direction: the path on which more branches fall through, minus
+the other one. If the same number falls through on both, it is the path of the larger secret minus that
+of the smaller one.
 """
 from typing import NamedTuple
 
@@ -17,7 +17,7 @@ EXTREMES = {
 
 
 class Pair(NamedTuple):
-    falls_through: object  # the path on which more secret-dependent branches are not taken
+    falls_through: object  # the path on which more branches are not taken
     jumps: object
 
 
@@ -28,7 +28,9 @@ def secret_branches(path):
 
 
 def not_taken(path):
-    return sum(not taken for _, taken in secret_branches(path))
+    """How many branches fall through. All of them count, because in the corpus the branches that do not depend on the
+    secret go the same way on every path of a code."""
+    return sum(s.instruction.kind == "branch" and not s.taken for s in path.steps)
 
 
 def pair_of(cell):

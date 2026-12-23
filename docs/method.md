@@ -55,7 +55,7 @@ Many builds give the same machine code. The 340 builds hold 98 different ones, a
 
 ## Paths and secrets
 
-A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every program on every input. It knows no cycles. It checks the outputs and marks every value that was computed from a secret. The mark does not follow a branch: a value that only one arm changes is not marked. A path is a sequence of executed instructions together with the direction of every branch.
+A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every program on every input. It knows no cycles. It checks the outputs and marks every value that was computed from a secret. The mark does not follow a branch: a value that only one arm changes is not marked. No branch in the corpus depends on such a value, so those that are not marked go the same way on every path. A path is a sequence of executed instructions together with the direction of every branch.
 
 - In every run the core has to retire exactly the instructions of the path that the model expects.
 - More than one path exists exactly where a branch depends on a secret.
@@ -67,7 +67,7 @@ The last point matters. A test with random values would call `ct_add128` clean. 
 
 ### The difference between two paths
 
-Most codes have two paths, and the difference is the count of the path on which more of these branches fall through, minus the count of the other one. Two functions have more paths. In `ct_table_scan` every index of the table has its own. In `ct_frommsg_bits` the path depends on the top bits of four message bytes, and 12 of the 16 patterns were run. Whether their time depends on the secret is decided by all inputs. Where one difference is given for them, index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of `ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the count for index 0.
+Most codes have two paths, and the difference is the count of the path on which more branches fall through, minus the count of the other one. Two functions have more paths. In `ct_table_scan` every index of the table has its own. In `ct_frommsg_bits` the path depends on the top bits of four message bytes, and 12 of the 16 patterns were run. Whether their time depends on the secret is decided by all inputs. Where one difference is given for them, index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of `ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the count for index 0.
 
 ## What guards the numbers
 

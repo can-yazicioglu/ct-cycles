@@ -117,7 +117,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/cost/hazard3-parameters.tsv](../results/cost/hazard3-parameters.tsv)
 - No two paths in the corpus go the other way, in any setting (settings.md).
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
-- In the random programs below, the mode moves up to 12 of 754 pairs of paths the other way in one setting.
+- In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode
 - The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value.
   - Evidence: [programs/corpus.json](../programs/corpus.json), [ctcycles/rule.py](../ctcycles/rule.py)

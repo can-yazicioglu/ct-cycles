@@ -298,8 +298,8 @@ def way_of_the_mode(chosen):
 
 
 def way_in_random_programs():
-    """The same question for every two paths of a random program on which a different number of branches on the secret falls
-    through. There the mode moves some differences the other way. Gives the most such pairs in one setting."""
+    """The same question for every two paths of a random program on which a different number of branches falls through. There
+    the mode moves some differences the other way. Gives the most such pairs in one setting."""
     chosen = [(cell, one, other) for cell in cells("random") for one, other in permutations(cell.paths, 2)
               if pairs.not_taken(one) > pairs.not_taken(other)]
     down = Counter()

@@ -115,6 +115,13 @@ class Pairs(unittest.TestCase):
             branches = {sum(s.instruction.kind == "branch" for s in p.steps) for p in cell.paths}
             self.assertEqual(len(branches), 1, cell.program.name)
 
+    def test_branches_on_nothing_secret_go_the_same_way_on_every_path(self):
+        """So the number of branches that fall through differs only by those on the secret."""
+        for cell in measure.cells_of("corpus") + measure.cells_of("barrier") + measure.cells_of("repair"):
+            others = {tuple((s.instruction.address, s.taken) for s in p.steps
+                            if s.instruction.kind == "branch" and not s.secret) for p in cell.paths}
+            self.assertEqual(len(others), 1, cell.program.name)
+
     def test_the_first_path_of_a_pair_does_not_jump_more_often(self):
         for cell in measure.cells_of("corpus"):
             pair = pairs.pair_of(cell)

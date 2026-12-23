@@ -884,9 +884,9 @@
    "codes that never move": 0
   },
   "random programs": {
-   "pairs of paths": 754,
+   "pairs of paths": 746,
    "settings": 12,
-   "down at most": 12
+   "down at most": 4
   }
  },
  "faster path by setting": {
