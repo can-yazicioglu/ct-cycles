@@ -287,8 +287,8 @@ def equal_arms():
 
 
 PROGRAM_GROUPS = {"corpus": "Corpus", "barrier": "Corpus with value barriers", "repair": "Other ways to write `ct_add128`",
-                  "arms": "Two equal arms", "random": "Random programs", "cost": "Single instructions", "sweep": "Sweep",
-                  "control": "Controls"}
+                  "arms": "Two equal arms", "random": "Random programs", "cost": "Single instructions",
+                  "operand": "The same on many operands", "sweep": "Sweep", "control": "Controls"}
 
 
 def wrong(name):

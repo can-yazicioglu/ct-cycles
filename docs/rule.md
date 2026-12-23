@@ -105,6 +105,7 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Two equal arms | 0 of 8,320 | 0 of 37,440 |
 | Random programs | 0 of 9,504 | 0 of 42,768 |
 | Single instructions | 0 of 368 | 0 of 1,656 |
+| The same on many operands | 0 of 816 | 0 of 918 |
 | Sweep | 0 of 2,176 | 0 of 9,792 |
 | Controls | 10 of 190 | 13 of 848 |
 

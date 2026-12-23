@@ -12,7 +12,7 @@ import sys
 
 from . import bench, cores, fetch, measure, rule
 
-GROUPS = ("cost", "sweep", "arms", "random", "control", "corpus", "barrier", "repair")
+GROUPS = ("cost", "sweep", "operand", "arms", "random", "control", "corpus", "barrier", "repair")
 OUTPUT = measure.RESULTS / "predictions.tsv"
 
 
@@ -60,7 +60,7 @@ def table():
         for name, (predict, waits) in RULES.items():
             for target, mode in rule.COSTS:
                 guest = guests[cores.MODELS[cores.TARGETS[target].model].guest]
-                for wait in waits:
+                for wait in (w for w in waits if w in measure.WAITS_OF[group]):
                     predicted, missed = compare(predict, tables[target], target, mode, wait, cells, guest)
                     rows.append((name, group, target, mode, wait, predicted, len(missed),
                                  " ".join(sorted(set(missed))) if len(set(missed)) <= 3 else

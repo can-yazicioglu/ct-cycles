@@ -842,6 +842,18 @@
    9792,
    0
   ],
+  "costs operand": [
+   816,
+   0
+  ],
+  "costs operand with a branch predictor": [
+   102,
+   0
+  ],
+  "fetch operand": [
+   918,
+   0
+  ],
   "costs arms": [
    8320,
    0
