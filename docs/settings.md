@@ -33,12 +33,14 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 25→23 (3/5) | 25→23 (3/5) |
 | 3 | 25→23 (3/5) | 25→23 (3/5) |
 
+- **In every field the mode pushes the same way.** The difference is the time of the path on which more of the branches fall through, minus that of the other path ([exact definition](method.md#the-difference-between-two-paths)). In 28 of the 31 codes the mode raises it in all 20 fields. In the other 3 the two paths take the same time in every field.
+- **Where the two paths start decides what one sees.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
 - **In no field does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on.
 - **Exposing is not the rule.** The mode exposes more codes than it hides in 7 fields, as many in 6 and fewer in 7.
 - **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
 - **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
 
-Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S depends on the call before it, so there is no single count to give. The instruction cache of Ibex was always off. With it on, the time of a call also depends on what ran before, so these numbers do not carry over.
+Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. The instruction cache of Ibex was always off. With it on, the time of a call also depends on what ran before, so these numbers do not carry over.
 
 ## Cores without a mode
 
@@ -87,7 +89,7 @@ The main setting again, for each version of clang on its own. A code that two ve
 | 18.1.3 | 7 | 4/1 |
 | 23.1.7 | 7 | 4/1 |
 
-The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`. In whole libraries for 64-bit RISC-V, Liu and others also found fewer such branches with newer versions ([sources](sources.md#compilers)).
+The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`. This is no trend to rely on. In whole libraries Liu and others found more such code with newer versions of clang in general, and fewer for 64-bit RISC-V at the usual levels ([sources](sources.md#compilers)).
 
 ## Path and time
 

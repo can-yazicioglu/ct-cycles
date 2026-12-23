@@ -103,7 +103,7 @@ class Turns(unittest.TestCase):
         self.assertEqual((found, predicted), ({("control.takes-turns", 2, 0): {14}}, 14))
 
     def test_overlapping_fetches_on_cv32e40s(self):
-        """The time of a call depends on the call before it, so docs/settings.md has no numbers for this."""
+        """The time of a call can depend on the call before it, so docs/settings.md has no table for this."""
         target, c = "cv32e40s-overlap", cell("corpus", "ct_sel_and_or.clang15-O1")
         settings = cores.TARGETS["cv32e40s"]._replace(overlap=True, calls=6)
         falls_through = next(i for i in c.function.inputs if i.name == c.paths[1].inputs[0])

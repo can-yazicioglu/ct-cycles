@@ -779,6 +779,111 @@
    "none": 3
   }
  },
+ "way of the mode": {
+  "start 0": {
+   "codes": 31,
+   "settings": 20,
+   "up": 560,
+   "nowhere": 60,
+   "down": 0,
+   "codes that never move": 3
+  },
+  "start 2": {
+   "codes": 15,
+   "settings": 20,
+   "up": 299,
+   "nowhere": 1,
+   "down": 0,
+   "codes that never move": 0
+  },
+  "random programs": {
+   "pairs of paths": 754,
+   "settings": 12,
+   "down at most": 12
+  }
+ },
+ "faster path by setting": {
+  "ibex-opentitan, 0 wait states": {
+   "falls through faster": 4,
+   "turned": 1
+  },
+  "ibex-opentitan, 1 wait states": {
+   "falls through faster": 19,
+   "turned": 17
+  },
+  "ibex-opentitan, 2 wait states": {
+   "falls through faster": 16,
+   "turned": 14
+  },
+  "ibex-opentitan, 3 wait states": {
+   "falls through faster": 16,
+   "turned": 14
+  },
+  "ibex-opentitan-overlap, 0 wait states": {
+   "falls through faster": 4,
+   "turned": 1
+  },
+  "ibex-opentitan-overlap, 1 wait states": {
+   "falls through faster": 18,
+   "turned": 18
+  },
+  "ibex-opentitan-overlap, 2 wait states": {
+   "falls through faster": 22,
+   "turned": 22
+  },
+  "ibex-opentitan-overlap, 3 wait states": {
+   "falls through faster": 22,
+   "turned": 22
+  },
+  "ibex-opentitan-slow-data, 0 wait states": {
+   "falls through faster": 4,
+   "turned": 1
+  },
+  "ibex-opentitan-slow-data, 1 wait states": {
+   "falls through faster": 20,
+   "turned": 19
+  },
+  "ibex-opentitan-slow-data, 2 wait states": {
+   "falls through faster": 19,
+   "turned": 17
+  },
+  "ibex-opentitan-slow-data, 3 wait states": {
+   "falls through faster": 19,
+   "turned": 17
+  },
+  "cv32e40s, 0 wait states": {
+   "falls through faster": 4,
+   "turned": 1
+  },
+  "cv32e40s, 1 wait states": {
+   "falls through faster": 18,
+   "turned": 13
+  },
+  "cv32e40s, 2 wait states": {
+   "falls through faster": 22,
+   "turned": 17
+  },
+  "cv32e40s, 3 wait states": {
+   "falls through faster": 22,
+   "turned": 17
+  },
+  "cv32e40s-unhardened-pc, 0 wait states": {
+   "falls through faster": 20,
+   "turned": 17
+  },
+  "cv32e40s-unhardened-pc, 1 wait states": {
+   "falls through faster": 22,
+   "turned": 17
+  },
+  "cv32e40s-unhardened-pc, 2 wait states": {
+   "falls through faster": 22,
+   "turned": 17
+  },
+  "cv32e40s-unhardened-pc, 3 wait states": {
+   "falls through faster": 22,
+   "turned": 17
+  }
+ },
  "start address": {
   "ibex-opentitan, 0 wait states": {
    "codes": 15,

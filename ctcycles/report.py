@@ -14,6 +14,7 @@ import statistics
 import sys
 from collections import Counter
 from functools import cache
+from itertools import permutations
 
 from . import assembly, cores, isa, measure, pairs, predict, programs
 
@@ -283,6 +284,41 @@ def main_result_elsewhere():
             for target in WITH_MODE for wait in measure.WAITS}
 
 
+def way_of_the_mode(chosen):
+    """Which way the mode moves the difference of these cells, over all settings of the cores with a mode. "up" means that
+    the path on which the branch falls through gets slower, compared with the other path."""
+    moves = {(target, wait, cell.program.name): difference("corpus", target, cell, "on", wait)
+             - difference("corpus", target, cell, "off", wait)
+             for target in WITH_MODE for wait in measure.WAITS for cell in chosen}
+    return {"codes": len(chosen), "settings": len({key[:2] for key in moves}),
+            "up": sum(move > 0 for move in moves.values()), "nowhere": sum(move == 0 for move in moves.values()),
+            "down": sum(move < 0 for move in moves.values()),
+            "codes that never move": len(chosen) - len({name for (_, _, name), move in moves.items() if move})}
+
+
+def way_in_random_programs():
+    """The same question for every two paths of a random program on which a different number of branches on the secret falls
+    through. There the mode moves some differences the other way. Gives the most such pairs in one setting."""
+    chosen = [(cell, one, other) for cell in cells("random") for one, other in permutations(cell.paths, 2)
+              if pairs.not_taken(one) > pairs.not_taken(other)]
+    down = Counter()
+    for target in WITH_MODE:
+        for wait in measure.WAITS if measure.is_measured("random", target) else ():
+            for cell, one, other in chosen:
+                off, on = (counts("random", target, cell, mode, wait) for mode in ("off", "on"))
+                price = [after - before for before, after in zip(off, on)]
+                down[target, wait] += price[one.number] < price[other.number]
+    return {"pairs of paths": len(chosen), "settings": len(down), "down at most": max(down.values())}
+
+
+def faster_paths(target, wait):
+    """In how many codes the path on which the branch falls through is the faster one with the mode off, and in how many
+    the mode turns the difference round."""
+    pairs_of_differences = [tuple(difference("corpus", target, cell, mode, wait) for mode in ("off", "on")) for cell in branching(0)]
+    return {"falls through faster": sum(off < 0 for off, _ in pairs_of_differences),
+            "turned": sum(word(*both) == "turned" for both in pairs_of_differences)}
+
+
 def main_result_by_function():
     """The main result for each function that branches on a secret, the one with the most builds in front."""
     chosen = {}
@@ -373,6 +409,11 @@ def summary(repairs_table):
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(0), target, wait)
                                for target in WITH_MODE for wait in measure.WAITS},
+        "way of the mode": {"start 0": way_of_the_mode(branching(0)),
+                            "start 2": way_of_the_mode([c for c in cells("corpus") if len(c.paths) > 1 and c.start == 2]),
+                            "random programs": way_in_random_programs()},
+        "faster path by setting": {f"{target}, {wait} wait states": faster_paths(target, wait)
+                                   for target in WITH_MODE for wait in measure.WAITS},
         "start address": {f"{target}, {wait} wait states": start_numbers(target, wait)
                           for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
         "equal arms": equal_arms(),

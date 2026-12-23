@@ -1,9 +1,10 @@
 """The words for a pair of differences, and a second way to count them."""
+import itertools
 import json
 import unittest
 from collections import Counter
 
-from ctcycles import assembly, cores, measure, report
+from ctcycles import assembly, cores, measure, pairs, report
 
 
 def rows(name):
@@ -131,6 +132,36 @@ class EqualArms(unittest.TestCase):
                 for wait in measure.WAITS:
                     if distance % 4 == 0:
                         self.assertNotEqual(a[f"off.{wait}"], b[f"off.{wait}"], (target, program, wait))
+
+
+class OneWay(unittest.TestCase):
+    """In the corpus the mode slows the path on which more of the branches fall through, compared with the other one."""
+
+    def test_no_difference_goes_down(self):
+        still = Counter()
+        for row in rows("differences.tsv"):
+            off, on = int(row["off"]), int(row["on"])
+            self.assertGreaterEqual(on, off, row)
+            still[row["program"], row["start"]] += on == off == 0
+        self.assertEqual({key for key, settings in still.items() if settings},
+                         {(f"ct_table_scan.clang15-{level}", "0") for level in ("O1", "Os", "Oz")})
+        self.assertEqual({settings for settings in still.values() if settings}, {len(report.WITH_MODE) * len(measure.WAITS)})
+
+    def test_it_holds_for_every_two_paths_and_not_only_for_the_two_that_are_compared(self):
+        for target in report.WITH_MODE:
+            table = measure.load("corpus", target)
+            for cell in report.cells("corpus"):
+                name, start = cell.program.name, cell.start
+                for wait in measure.WAITS:
+                    price = {path: table[name, start, path.number]["on", wait][0]
+                             - table[name, start, path.number]["off", wait][0] for path in cell.paths}
+                    for one, other in itertools.permutations(cell.paths, 2):
+                        if pairs.not_taken(one) > pairs.not_taken(other):
+                            self.assertGreaterEqual(price[one], price[other], (target, name, start, wait))
+
+    def test_it_is_no_law(self):
+        """In some random programs the mode moves a difference the other way, for example because of a branch in an arm."""
+        self.assertGreater(report.way_in_random_programs()["down at most"], 0)
 
 
 class SameDifferences(unittest.TestCase):
