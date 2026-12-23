@@ -25,9 +25,9 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 
 **The mode alone** is not a repair. It takes the difference away from 20 of these builds, all of `ct_add128`, and in 38 others the total time shows the branch only with the mode on.
 
-**A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved: from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
+**A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved. The empty barrier costs from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
-OpenTitan's library guards its select in the same way, for the same reason ([sources.md](sources.md), Compilers).
+OpenTitan's library guards its select in the same way, for the same reason ([sources](sources.md#compilers)).
 
 **`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
 
@@ -38,9 +38,9 @@ uint64_t carry =
 x[1] += y[1] + carry;
 ```
 
-RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory and no cache in all 20.
+RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). Daniel and others saw before that late passes of clang can add a branch that a check of the intermediate code misses ([sources](sources.md#compilers)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory and no cache in all 20.
 
-**What works is not to compare.** Frank Denis gives similar advice for this kind of addition ([sources.md](sources.md), Compilers). [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
+**What works is not to compare 64 bits.** Frank Denis gives similar advice for this kind of addition ([sources](sources.md#compilers)). [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
 
 ```c
 uint64_t low, high;
@@ -60,4 +60,5 @@ All four compilers turn this into code without a branch at all five levels. It i
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. Its time depends on the compiler, the memory, the cache and the address.
 2. Put a value barrier on the mask, and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
 3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. A core with a data cache shows those, too.
-4. Switch the timing mode on for what it names: division, remainder, and on some cores multiplication. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.
+4. Do not divide by a secret. The ISA manual lets secrets touch only the instructions on the Zkt list, and division is not on it ([sources](sources.md#documents)). Where a division cannot be avoided, the timing mode gives it one time on Ibex and on CV32E40S.
+5. These results are no reason to leave the mode off. The branch is there in both states, and whoever sees more than the total time sees it in both. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.

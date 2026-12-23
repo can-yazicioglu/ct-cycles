@@ -1,6 +1,6 @@
 # The rule, and where it comes from
 
-The rule predicts how many cycles a function takes. It knows two things: which instructions were executed, and what an instruction costs on the core. It never sees a measured count.
+The rule predicts how many cycles a function takes. It knows two things: which instructions were executed, and what an instruction costs on the core. The costs come from the manuals and, where these are silent, from small programs. It does not see the count that it predicts.
 
 ## One function, step by step
 
@@ -14,7 +14,7 @@ clang 18.1.3 compiles `ct_sel_and_or`, which selects one of two words with a mas
 1:  ret
 ```
 
-Frank Denis showed the same compilation ([sources.md](sources.md), Compilers). The `andi` takes the secret bit, and `beqz` branches on it. If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once:
+Frank Denis showed the same shape with clang 23 ([sources](sources.md#compilers)). The `andi` takes the secret bit, and `beqz` branches on it. If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once, at start address 0 modulo 4:
 
 | Cycles | bit 0, taken | bit 1, falls through |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a me
 
 With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in 304 of 480 cases in the first call and in 382 of 480 in the second.
 
-Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([promises.md](promises.md), Controls). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources.md](sources.md), Balanced branches).
+Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
 
 ## Slower memory
 
@@ -116,6 +116,6 @@ The random programs are the hardest test, because nobody chose them. Their seed 
 
 Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
-**The only misses** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
+**The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
 Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache or fetches that overlap.

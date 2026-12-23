@@ -17,7 +17,9 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 **What to know besides**
 - No manual says anything about the instructions that a branch skips.
-- The branch itself costs the same either way, and the next instruction can still take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex does not. Its page on fetching says that an instruction across two words takes two fetches, and names the cycle behind a branch for the optional branch predictor only (`instruction_fetch.rst`).
+- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex by Deutschmann and others ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For the configurations here it is measured, not proved.
+- Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them.
+- Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex does not. Its page on fetching says that an instruction across two words takes two fetches, and names the cycle behind a branch for the optional branch predictor only (`instruction_fetch.rst`).
 
 ## What was measured
 
@@ -63,7 +65,7 @@ The first row is a branch with nothing to skip. In the second the two arms do th
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off, this works on both configurations of Ibex. With the mode on, the paths are two cycles apart.
 
-`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. On Ibex `opentitan` a call takes 7 or 42 cycles with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
+`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. At start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more while memory answers at once, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
 
 ## A proof for Hazard3's sequential circuit
 

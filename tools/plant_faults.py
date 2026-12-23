@@ -204,7 +204,7 @@ FAULTS = (
     Fault("count-edited", "results", "One count in a table is changed by one.", "results/corpus/hazard3-parameters.tsv",
           one_more(r"ct_csubq\.clang15-O1\t0\t0\t"), measured("corpus", SMALL), "DIFFERENT"),
     Fault("readme-number", "results", "The README names one code too many.", "README.md",
-          swap("exposes the branch in 14 of the 31 codes", "exposes the branch in 15 of the 31 codes"),
+          swap("exposes the branch in 14 of 31 machine codes", "exposes the branch in 15 of 31 machine codes"),
           CLAIMED, "README.md: not found"),
     Fault("second-count-edited", "results", "One count of the second simulator is changed by one.",
           "crosscheck/results/counts.tsv", one_more(r"ct_csubq\.clang15-O1\t0\ti0\t"),
@@ -275,7 +275,8 @@ def check_table():
     """The table has to hold the answer "caught" for every fault of this file, and for no other."""
     lines = [tuple(line.split("\t")) for line in OUTPUT.read_text().splitlines()[1:]]
     same = lines == [(f.layer, f.name, f.what, shown(f), "caught") for f in FAULTS]
-    print(f"{OUTPUT.name}: {f'{len(lines)} faults, all caught' if same else 'does not belong to this list of faults'}")
+    print(f"{OUTPUT.name}: " + (f"{len(lines)} faults, all recorded as caught (make faults plants them again)" if same
+                                else "does not belong to this list of faults"))
     return not same
 
 

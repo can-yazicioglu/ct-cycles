@@ -4,7 +4,7 @@ The main result holds for one setting: Ibex `opentitan`, instruction cache off, 
 
 ## Memory speed, cache and core
 
-The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) says that the time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on, that the mode exposes this in 14 codes, and that it hides it in 3.
+The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) holds four numbers. The time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on. The mode exposes this in 14 codes and hides it in 3.
 
 **Ibex `opentitan` without its cache.** The memory serves one fetch at a time, or it accepts one in every cycle and answers each of them that much later, so that fetches overlap.
 

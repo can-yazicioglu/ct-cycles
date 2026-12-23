@@ -1,55 +1,49 @@
 # Claims and their evidence
 
-Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits. The script also writes this list.
+Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names and in versions. The script also writes this list.
 
 ## README.md
 
 | Claim | Evidence |
 |---|---|
 | Constant-time C, a compiler and a RISC-V core with a timing mode. When does the mode hide a branch on a secret, and when does it expose it? | the question |
-| Compilers sometimes turn constant-time C back into a branch on the secret. | docs/sources.md, Compilers |
-| The same author's constant-time-mcu found this in 82 of 340 RV32IMC builds of 17 small functions. | results/summary.json, and the results of constant-time-mcu |
-| The cores Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. | docs/promises.md, The promises in short |
-| This repository simulates them from their public source code and counts cycles. | docs/method.md |
-| With the mode on, a branch costs the same either way. What is left is the work behind it. So the mode hides a branch whose two sides take equally long. | docs/rule.md, When the mode hides a branch |
-| It exposes a branch that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off. | docs/rule.md, One function, step by step |
-| The 82 builds are 31 different machine codes. | results/summary.json, docs/method.md |
-| On Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode **exposes the branch in 14 of the 31 codes** (38 builds) and hides it in 3 (20 builds). Another 11 codes differ in both states, and 3 in neither. | results/summary.json, main result |
+| With the mode on, a branch costs the same, taken or not. What is left is the work behind it. So the mode hides a branch from the total time if both sides take equally long. | docs/rule.md, When the mode hides a branch |
+| It exposes one that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off. | docs/rule.md, One function, step by step |
+| On the open core Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode exposes the branch in 14 of 31 machine codes and hides it in 3. | results/summary.json, main result |
 | This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing about the work behind it (docs/promises.md). | docs/promises.md, The promises in short |
-| The branch is there in both states. The mode only changes whether the total time shows it. | docs/promises.md, tests/test_trace.py |
-| Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through. | ctcycles/pairs.py, tools/make_figure.py |
-| Codes with more than two paths are compared at two secrets (docs/method.md). | ctcycles/pairs.py |
+| Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through (exact definition). | ctcycles/pairs.py, tools/make_figure.py, docs/method.md, Paths and secrets |
 | one line for each of 31 machine codes | results/differences.tsv |
 | 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none. | results/differences.tsv |
+| Compilers sometimes turn constant-time C back into a branch on the secret. | docs/sources.md, Compilers |
+| An earlier repository, constant-time-mcu, found this in 82 of 340 RV32IMC builds of 17 small functions. These 82 builds are 31 different machine codes. | results/summary.json, and the results of constant-time-mcu |
+| Ibex and CV32E40S have a mode for data-independent timing (`data_ind_timing`, `dataindtiming`), in which a branch that falls through costs as much as a taken one. | docs/promises.md, The promises in short |
+| This repository simulates both cores from their public source code and counts cycles. | docs/method.md |
+| The 14 exposed codes are 38 builds of 4 functions, and the 3 hidden ones are 20 builds of one function. Another 11 codes differ in both states, and 3 in neither. | results/summary.json, main result in builds and functions |
+| The branch is there in both states. The mode only changes whether the total time shows it. | docs/promises.md, tests/test_trace.py |
 | clang often turns a select into a branch over one move. | docs/rule.md, One function, step by step |
 | With the mode off, skipping the move saves one cycle and the taken branch costs one more. Branch plus move, in cycles: | docs/rule.md, The costs |
 | The two paths take the same time by coincidence, and the mode ends it. | docs/rule.md |
-| One function, `ct_cmovznz_u64`, accounts for 9 of the 14 codes. | results/summary.json, exposed codes by function |
-| The 3 hidden codes, all `ct_add128`, are a coincidence as well. With slower memory and no cache none of them stays hidden. | docs/rule.md, results/summary.json, hidden codes that stay hidden |
-| No code here has two sides with the same instructions, which would be a better reason (docs/rule.md). | docs/rule.md, results/arms/, tests/test_trace.py |
+| The 3 hidden codes are a coincidence as well. Without the cache, none stays hidden on the slower memories (docs/rule.md). | docs/rule.md, results/summary.json, hidden codes that stay hidden |
 | That a fixed cost per branch cannot hide which instructions run is no surprise. | docs/sources.md |
 | But a timing test with the mode off passes 17 of the 31 codes, and 14 of these fail once the mode is on. | results/summary.json, main result |
 | In how many of the 31 codes the time depends on the secret: | results/summary.json, start 0 by setting |
 | In no setting does the mode bring the number to zero. | results/summary.json, start 0 by setting |
-| PC hardening guards against injected faults. | docs/method.md, The system |
-| The mode does help where its manual says so. On Ibex a call that divides by a secret takes 7 or 42 cycles with the mode off and always 42 with it on (docs/promises.md). | results/control/ibex-opentitan.tsv, control.divide |
+| The mode does help where its manual says so. On Ibex, as in the figure, a call that divides by a secret takes 7 or 42 cycles with the mode off and always 42 with it on (docs/promises.md). | results/control/ibex-opentitan.tsv, control.divide |
 | The 82 builds with a branch on the secret, in the setting of the figure: | results/repairs.tsv |
-| A value barrier hides the mask from the compiler. With the mode off, it costs 2 cycles in the median and up to 87. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
-| In 32-bit halves the function needs no comparison and is faster (docs/repairs.md). | repairs/add128_halves.c, results/repairs.tsv, docs/repairs.md |
-| treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Use the mode for division, and test in the state in which the product runs. | docs/repairs.md, A rule for firmware |
+| A value barrier hides the mask from the compiler. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. In 32-bit halves the function needs no such comparison. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
+| treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
-| Two rules predict the counts of programs that were not used to complete them: 13,696 for fast memory from the executed instructions and a few costs, and 68,480 for every speed with a replay of the fetches. None is wrong. docs/rule.md names what they cannot predict. | results/predictions.tsv, docs/rule.md, How well they predict |
-| `make fresh SEED=7` tries new random programs and needs `clang-18`. | tools/fresh_programs.py |
-| A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal. | crosscheck/compare.py |
-| 37 planted faults, on every layer, are each caught by the check named for them. | results/faults.tsv, python3 tools/plant_faults.py --table |
+| Two rules predict the counts of programs that were not used to complete them, 13,696 for fast memory and 68,480 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
+| A second simulator and a second evaluation share no code with the first. All 57,722 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
+| Each of 37 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
-| The demo takes one to two minutes. `make check` runs the tests and compares the numbers on this page with the results (about five minutes). `make verify` measures everything again (about an hour). | Makefile |
+| The demo downloads Ibex, builds it and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares the numbers on this page with the results (about five minutes). `make verify` measures everything again (about an hour). | tools/demo.py, Makefile |
 | This simulates published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks. | bench/bench.cpp, docs/method.md, What this does not show |
-| A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time. | docs/method.md, What this does not show |
-| `opentitan` is the name of a configuration of Ibex. No OpenTitan firmware was tested, and the random dummy instructions of both cores were off. | ctcycles/cores.py, docs/method.md, The system |
+| A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call. | docs/method.md, What this does not show |
+| `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and the random dummy instructions of both cores were off. | ctcycles/cores.py, docs/method.md, The system |
 | In 22 of the 31 codes the secret also chooses data addresses. All addresses are equally fast here, so this does not show. | results/summary.json, docs/method.md, Paths and secrets |
-| It covers 17 functions and four versions of clang at five levels, not GCC and not the current versions of any library. | docs/method.md, The programs |
-| Schneider and others found such branches in cryptographic libraries, and four functions here follow their examples. Frank Denis showed how clang makes them for RV32, and how to avoid them. Deutschmann and others proved for the two-stage pipeline of Ibex that the mode makes a branch independent of its operands, and noted that it then allows balanced branches. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. | docs/sources.md, Related work |
+| The 17 functions were written after published code, and each is called on its own. No library was compiled, so these numbers are no rates. GCC was not tried. | docs/method.md, The programs, docs/sources.md |
+| Agat proposed in 2000 to give both sides of a branch on a secret the same time. Dewald and others and Pouyanrad and others have the condition for processors with and without an extra cost for a taken branch. Deutschmann and others proved for the `small` Ibex that a branch costs the same either way in the mode, and noted that balanced branches then become possible. Schneider and others found branches on secrets in cryptographic libraries, and four functions here follow their examples. Frank Denis showed how clang makes them for RV32. | docs/sources.md, Related work |
 | The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md). | THIRD_PARTY.md |
 | The table "branch_plus_move" | ctcycles/rule.py, results/cost/ |
 | The table "readme_settings" | results/corpus/ |
@@ -59,6 +53,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 | Claim | Evidence |
 |---|---|
+| with memory that answers at once, at start address 0 modulo 4: | results/corpus/ibex-opentitan.tsv |
 | If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. | programs/corpus.json, ct_sel_and_or.clang18-O1 |
 | In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. | results/summary.json, codes whose branches skip |
 | 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart. | results/summary.json, exposed codes by executed branches on the secret |
@@ -88,12 +83,12 @@ Every claim is in the file named above it, word for word, with its measured numb
 | Claim | Evidence |
 |---|---|
 | code at an address that is 0 modulo 4. | docs/method.md |
-| The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) says that the time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on, that the mode exposes this in 14 codes, and that it hides it in 3. | bench/bench.cpp, results/corpus/ |
+| The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) holds four numbers. The time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on. The mode exposes this in 14 codes and hides it in 3. | bench/bench.cpp, results/corpus/ |
 | On a slower memory that allows this, the mode exposes 4 codes with one extra cycle and none with two or three, and it hides none. | results/summary.json, start 0 by setting |
 | At least 23 of the 31 codes differ with the mode on in every field. | results/corpus/ |
 | The mode hides 3 codes in the main setting, all of them `ct_add128`. With slower memory and no cache it hides none of these. The 2 codes that Ibex hides with one fetch at a time are others. | results/summary.json, hidden codes that stay hidden |
 | Of the 46 cells below, 45 have the same two differences as without a cache if the memory behind it answers at once, and all 46 with one extra cycle. With two and three extra cycles it is 39 and 31. | results/summary.json, warm cache |
-| Three codes show no difference in total time** as long as there is no cache and no branch predictor. | tests/test_report.py |
+| Three codes show no difference in total time as long as there is no cache and no branch predictor. | tests/test_report.py |
 | The two columns with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, | bench/layout.h, CODE_BASE |
 | In the first call between 28 and 31 of the 31 codes differ with the mode off | results/corpus/ |
 | In how many of the 46 cells that branch on a secret the time depends on it: | results/verdicts.tsv |
@@ -125,10 +120,6 @@ Every claim is in the file named above it, word for word, with its measured numb
 | begin at the same address modulo 4 and end with a jump | results/arms/, docs/rule.md |
 | All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. | results/repairs.tsv, results/origin.tsv |
 | also works in all 20 builds and is slightly larger. | results/repairs.tsv |
-| 1. Treat | the numbering of a list |
-| 2. Put | the numbering of a list |
-| 3. Then | the numbering of a list |
-| 4. Switch | the numbering of a list |
 | The table "effects" | results/repairs.tsv |
 | The table "prices" | results/repairs.tsv |
 
@@ -141,9 +132,9 @@ Every claim is in the file named above it, word for word, with its measured numb
 | With the mode on, each of the 50 instructions has one count on Ibex `opentitan` and on CV32E40S. | results/summary.json, instructions with more than one count |
 | Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says. | tests/test_report.py |
 | 300 pairs are a sample. | ctcycles/assembly.py |
-| On Ibex `opentitan` a call takes 7 or 42 cycles with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. | results/control/ |
+| At start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. | results/control/ |
 | The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. | results/control/, control.equal-arms |
-| **`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per cycle. | results/formal.json |
+| `mul` and `mulhu`: proved for runs of any length, by induction, for one and for two bits per cycle. | results/formal.json |
 | The solver returns two pairs of operands for each, and the simulated core takes a different time for them, too. | tests/test_formal.py |
 | The table "operands" | results/operand/ |
 | The table "controls on Ibex" | results/control/ |
