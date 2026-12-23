@@ -2,7 +2,7 @@
 import unittest
 from unittest import mock
 
-from ctcycles import assembly, bench, cores, fetch, layout, measure, programs, rule
+from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, programs, rule
 
 TARGET = "hazard3-parameters"  # the smallest model
 
@@ -110,6 +110,30 @@ class Turns(unittest.TestCase):
         with mock.patch.dict(cores.TARGETS, {target: settings}):
             outcome, = bench.run(target, "off", 1, job(c, [falls_through], target))
         self.assertEqual([call.cycles for call in outcome.calls], [15, 14] * 3)
+
+
+class LongerBranch(unittest.TestCase):
+    def test_a_wait_that_disappears(self):
+        """On CV32E40S without PC hardening `ret` waits for its register if a load wrote it right before the branch. With the
+        mode on the branch is longer, and the wait is gone. So the mode adds one cycle here and not two."""
+        code = bytes.fromhex("232e11fe"   # sw   ra, -4(sp)
+                             "93771500"   # andi a5, a0, 1
+                             "8320c1ff"   # lw   ra, -4(sp)
+                             "91c3"       # beqz a5, 1f
+                             "8280"       # ret
+                             "0100"       # 1: nop
+                             "8280")      # ret
+        name, target = "control.wait", "cv32e40s-unhardened-pc"
+        cells = cells_made_of(name, code)
+        found = measure.measure(cells, target, (0,), 1)
+        jumps, falls = sorted(cells[0].paths, key=pairs.not_taken)
+        differences = []
+        for mode in ("off", "on"):
+            count = {path: found[mode, 0][name, 0, path.number] for path in (jumps, falls)}
+            for path in count:
+                self.assertEqual(count[path], {rule.predict(path.steps, rule.COSTS[target, mode])})
+            differences.append(min(count[falls]) - min(count[jumps]))
+        self.assertEqual(differences, [-2, -1])
 
 
 class Sample(unittest.TestCase):

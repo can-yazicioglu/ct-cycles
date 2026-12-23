@@ -118,7 +118,8 @@ def predict(steps, costs):
 
 
 def change(steps, off, on):
-    """The part of the rule that the mode adds: how much longer a path takes with the mode on."""
+    """The part of the rule that the mode adds: how much longer a path takes with the mode on. This leaves out that a wait
+    right after a branch can disappear when the branch gets longer. docs/rule.md says where."""
     total = 0
     for step, following in zip(steps, [s.instruction for s in steps[1:]] + [None]):
         if step.instruction.kind == "branch":

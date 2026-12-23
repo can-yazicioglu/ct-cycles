@@ -45,6 +45,14 @@ class OnePath(unittest.TestCase):
             self.assertEqual(rule.predict(steps, rule.COSTS["cv32e40s-unhardened-pc", "off"]), 3 + 1 + between + late + 2)
             self.assertEqual(rule.predict(steps, OFF), 3 + 1 + between + max(late - 1, 0) + 2)
 
+    def test_a_wait_can_disappear_in_the_longer_branch(self):
+        """`change` leaves this case out. docs/rule.md names it, and tests/test_bench.py measures it."""
+        load, back = isa.Instruction(0, 2, "lw", 1, 2, 0, 12), isa.Instruction(4, 2, "jalr", 0, 1, 0, 0)
+        steps = [isa.Step(i, i.end, False, False) for i in (load, isa.Instruction(2, 2, "beq", 0, 8, 0, 4), back)]
+        for target, disappears in (("ibex-opentitan", 0), ("cv32e40s", 0), ("cv32e40s-unhardened-pc", 1)):
+            off, on = rule.COSTS[target, "off"], rule.COSTS[target, "on"]
+            self.assertEqual(rule.predict(steps, on) - rule.predict(steps, off), rule.change(steps, off, on) - disappears)
+
     def test_an_instruction_without_a_fixed_cost_is_refused(self):
         with self.assertRaises(rule.NoFixedCost):
             rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)

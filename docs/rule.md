@@ -30,7 +30,7 @@ clang makes this shape often. RV32IMC has no conditional move, so the compiler t
 
 ## The costs
 
-With memory that answers at once, every instruction has a fixed cost, except division, the upper half of a product, and a load or store at an address that is not aligned. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
+With memory that answers at once and without a branch predictor, every instruction has a fixed cost, except division, the upper half of a product, and a load or store at an address that is not aligned. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
 
 | Cost of a branch | Taken | Falls through |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Two additions:
 
 A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34. A store on Hazard3 does not wait for the loaded value that it stores.
 
-So switching the mode on changes the difference between two paths in one way only. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch, and one more cycle if the instruction behind it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
+So this is what switching the mode on does to the difference between two paths. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch to its path, and one more cycle if the instruction after it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus. One case differs, and no program here has it: on CV32E40S without PC hardening, a jump to a register that was loaded right before a branch that falls through no longer has to wait with the mode on, so this branch adds one cycle less.
 
 **Where the costs are documented**
 - **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that, with the mode on, every branch takes two cycles in the decode stage.
