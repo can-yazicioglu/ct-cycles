@@ -18,7 +18,8 @@ TARGET = "ibex-opentitan"
 WIDTH, HEIGHT = 340, 684
 MARGIN = 2
 LEFT, RIGHT = 98, 226             # where the lines begin and end
-TOP, UNIT = 154, 27               # the height of +12, and of one cycle
+LEGEND = 113                      # above the lines, so that a small window shows what the colours mean
+HEADS, TOP, UNIT = 228, 254, 27   # the names of the two states, the height of +12, and of one cycle
 LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the next one
 HIGHEST = 12
 
@@ -73,6 +74,12 @@ def labels(found, side, x, anchor, c):
     return parts
 
 
+def below_a_bundle(found, key, side):
+    """How far a single grey line moves down where it would end behind a coloured bundle."""
+    bundles = [n for other, n in found.items() if other[side] == key[side] and other[2] in STORY]
+    return (max(bundles) + 1) / 2 * STEP if bundles and found[key] == 1 and key[2] not in STORY else 0
+
+
 def draw(theme):
     c, found = COLOURS[theme], groups()
     total = {word: sum(n for key, n in found.items() if key[2] == word) for word in STORY}
@@ -89,8 +96,8 @@ def draw(theme):
         text(MARGIN, 43, f"{everything} machine codes that branch on a secret.", 14, c["quiet"]),
         text(MARGIN, 63, "Ibex, simulated, configuration opentitan,", 14, c["quiet"]),
         text(MARGIN, 83, "cache off, fast memory, word-aligned code", 14, c["quiet"]),
-        text(LEFT, 128, "mode off", 16, c["ink"], "middle", "600"),
-        text(RIGHT, 128, "mode on", 16, c["ink"], "middle", "600"),
+        text(LEFT, HEADS, "mode off", 16, c["ink"], "middle", "600"),
+        text(RIGHT, HEADS, "mode on", 16, c["ink"], "middle", "600"),
     ]
     # Zero is marked outside only, because the codes that never differ are flat lines at this height.
     parts += [f'<line x1="{x}" x2="{x + 6}" y1="{height_of(0)}" y2="{height_of(0)}" stroke="{c["ink"]}" stroke-width="1"/>'
@@ -99,17 +106,17 @@ def draw(theme):
     for key in sorted(found, key=lambda k: STORY.index(k[2]) + 1 if k[2] in STORY else 0):
         colour = c.get(key[2], c["rest"])
         for n in range(found[key]):
-            y1, y2 = (height_of(value) + (n - (found[key] - 1) / 2) * STEP for value in key[:2])
+            y1, y2 = (height_of(key[side]) + (n - (found[key] - 1) / 2) * STEP + below_a_bundle(found, key, side)
+                      for side in (0, 1))
             parts.append(f'<line x1="{LEFT}" y1="{y1:.2f}" x2="{RIGHT}" y2="{y2:.2f}" stroke="{colour}" '
                          f'stroke-width="{LINE}"/>')
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
-    foot = height_of(min(value for key in found for value in key[:2])) + 40
     for n, (count, name, colour, sentence) in enumerate((
             (total["exposed"], "exposed", "exposed", "same time only with mode off"),
             (total["hidden"], "hidden", "hidden", "same time only with mode on"),
             (everything - sum(total.values()) - flat, "codes", "rest", "a difference in both states"),
             (flat, "codes", "rest", "same time in both states"))):
-        y = foot + 24 * n
+        y = LEGEND + 24 * n
         parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 18}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
                      'stroke-width="5"/>')
         parts.append(text(MARGIN + 26, y, f'<tspan font-weight="600">{count} {name}:</tspan> {sentence}', 14, c["ink"]))
