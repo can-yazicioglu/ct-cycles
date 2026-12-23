@@ -1,6 +1,9 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
+import subprocess
+import tempfile
 import unittest
 from functools import cache
+from pathlib import Path
 from unittest import mock
 
 from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, programs, rule
@@ -62,6 +65,27 @@ class Alarms(unittest.TestCase):
                 run(c, c.function.inputs, "ibex-small, asked for the mode", "on")
         finally:
             del cores.TARGETS["ibex-small, asked for the mode"]
+
+    def test_a_core_that_was_changed_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(cores, "THIRD_PARTY", Path(folder)):
+            core = Path(folder) / "core"
+            core.mkdir()
+
+            def git(*arguments):
+                identity = ("-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false")
+                return subprocess.run(["git", "-C", core, *identity, *arguments], check=True, capture_output=True, text=True).stdout
+
+            (core / "core.sv").write_text("as published")
+            git("init", "--quiet"), git("add", "."), git("commit", "--quiet", "--message", "the core")
+            commit = git("rev-parse", "HEAD").strip()
+            check = cores.check_source.__wrapped__  # without its memory
+            check("core", commit)
+            for name, wanted, reason in (("core", "another", "not an unchanged"), ("no-core", commit, "is missing")):
+                with self.assertRaisesRegex(SystemExit, reason):
+                    check(name, wanted)
+            (core / "core.sv").write_text("changed")
+            with self.assertRaisesRegex(SystemExit, "not an unchanged"):
+                check("core", commit)
 
     def test_two_calls_that_take_different_times_are_noticed(self):
         """The function leaves a word below the stack pointer. The next call finds it there, and its branch to the next

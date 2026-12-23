@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import subprocess
+from functools import cache
 from typing import NamedTuple
 
 from . import layout
@@ -122,12 +123,24 @@ def verilator_command(name, folder):
             "-CFLAGS", f"-I{ROOT / 'bench'} -O2 -std=c++17", "-o", str(folder / "bench")]
 
 
+@cache
+def check_source(name, commit):
+    """Every table belongs to the pinned source code of a core, so no other one is simulated."""
+    folder = THIRD_PARTY / name
+    if not folder.exists():
+        raise SystemExit(f"The source code of {name} is missing. Run: make cores")
+    found = [subprocess.run(["git", "--no-optional-locks", "-C", str(folder), *command], capture_output=True, text=True).stdout
+             for command in (["rev-parse", "HEAD"], ["status", "--porcelain", "--untracked-files=no"])]
+    if [text.strip() for text in found] != [commit, ""]:
+        raise SystemExit(f"third_party/{name} is not an unchanged check-out of commit {commit}")
+
+
 def build(name):
     """Build the simulator of one model unless it is up to date. Returns the path of the program."""
     folder = BUILD / name
     model = MODELS[name]
-    if not (THIRD_PARTY / model.source).exists():
-        raise SystemExit(f"The source code of {model.source} is missing. Run: make cores")
+    pin = json.loads((ROOT / "config/sources.json").read_text())[model.source]["commit"]
+    check_source(model.source, pin)
     folder.mkdir(parents=True, exist_ok=True)
     configuration = ""
     if model.configuration:
@@ -135,7 +148,6 @@ def build(name):
         configuration = write()
         (folder / header).write_text(configuration)
     command = verilator_command(name, folder)
-    pin = json.loads((ROOT / "config/sources.json").read_text())[model.source]["commit"]
     own = [ROOT / "rtl" / model.port, ROOT / "bench/bench.cpp", ROOT / "bench/layout.h", ROOT / "rtl/cv32e40s.vlt"]
     # Without the place of this repository, so that a copy of it can use the same models.
     stamp = json.dumps([[part.replace(str(ROOT), "") for part in command], configuration, pin,
