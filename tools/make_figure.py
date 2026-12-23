@@ -104,15 +104,15 @@ def draw(theme):
                          f'stroke-width="{LINE}"/>')
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
     foot = height_of(min(value for key in found for value in key[:2])) + 40
-    for n, (count, colour, sentence) in enumerate((
-            (total["exposed"], "exposed", "same time until the mode is on"),
-            (total["hidden"], "hidden", "same time once the mode is on"),
-            (everything - sum(total.values()) - flat, "rest", "a difference in both states"),
-            (flat, "rest", "same time in both states"))):
+    for n, (count, name, colour, sentence) in enumerate((
+            (total["exposed"], "exposed", "exposed", "same time only with mode off"),
+            (total["hidden"], "hidden", "hidden", "same time only with mode on"),
+            (everything - sum(total.values()) - flat, "codes", "rest", "a difference in both states"),
+            (flat, "codes", "rest", "same time in both states"))):
         y = foot + 24 * n
         parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 18}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
                      'stroke-width="5"/>')
-        parts.append(text(MARGIN + 26, y, f'<tspan font-weight="600">{count} codes:</tspan> {sentence}', 14, c["ink"]))
+        parts.append(text(MARGIN + 26, y, f'<tspan font-weight="600">{count} {name}:</tspan> {sentence}', 14, c["ink"]))
     return "\n".join(parts) + "\n</svg>\n"
 
 

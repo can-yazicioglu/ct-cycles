@@ -56,9 +56,9 @@
 <text x="238" y="476" font-size="14" fill="#191919" text-anchor="start" font-weight="600">same time</text>
 <text x="238" y="493" font-size="14" fill="#191919" text-anchor="start" font-weight="400">6 codes</text>
 <line x1="2" x2="20" y1="594" y2="594" stroke="#e25a12" stroke-width="5"/>
-<text x="28" y="599" font-size="14" fill="#191919" text-anchor="start" font-weight="400"><tspan font-weight="600">14 codes:</tspan> same time until the mode is on</text>
+<text x="28" y="599" font-size="14" fill="#191919" text-anchor="start" font-weight="400"><tspan font-weight="600">14 exposed:</tspan> same time only with mode off</text>
 <line x1="2" x2="20" y1="618" y2="618" stroke="#257de0" stroke-width="5"/>
-<text x="28" y="623" font-size="14" fill="#191919" text-anchor="start" font-weight="400"><tspan font-weight="600">3 codes:</tspan> same time once the mode is on</text>
+<text x="28" y="623" font-size="14" fill="#191919" text-anchor="start" font-weight="400"><tspan font-weight="600">3 hidden:</tspan> same time only with mode on</text>
 <line x1="2" x2="20" y1="642" y2="642" stroke="#949494" stroke-width="5"/>
 <text x="28" y="647" font-size="14" fill="#191919" text-anchor="start" font-weight="400"><tspan font-weight="600">11 codes:</tspan> a difference in both states</text>
 <line x1="2" x2="20" y1="666" y2="666" stroke="#949494" stroke-width="5"/>
