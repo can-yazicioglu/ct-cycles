@@ -459,8 +459,9 @@ CLAIMS = [Claim(*c) for c in (
      f"them: {sum(n for n, _ in UNSEEN['costs']):,} with fast memory and {sum(n for n, _ in UNSEEN['fetch']):,} at every speed. "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong.",
      "results/predictions.tsv, docs/rule.md, How well they predict"),
-    ("README.md", "A second simulator and a second evaluation share no code with the first. "
-     f"All {second_counts():,} counts that were measured both ways are equal (crosscheck/).", "crosscheck/compare.py"),
+    ("README.md", "A second simulator and a second evaluation share only the cores, the programs, the inputs and two "
+     f"definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
+     "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
     ("README.md", "On Ubuntu 24.04, without a compiler for RISC-V:", "Makefile, demo"),
@@ -565,8 +566,8 @@ CLAIMS = [Claim(*c) for c in (
          one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
-    ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret in some of their "
-     f"{S['builds'] // S['functions']} builds.", "programs/corpus.json"),
+    ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret in at least one of "
+     f"their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", "On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without "

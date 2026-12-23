@@ -27,8 +27,8 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 - **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on in every field.
 - **The hidden codes do not stay hidden.** The mode hides 3 codes in the main setting, all of them `ct_add128`. Without the cache, it hides none of these on any slower memory in the table. The 2 codes that Ibex hides with one fetch at a time are others.
 - **How often a difference appears depends on the speed of the memory.** With memory that answers at once, a branch over one short instruction makes no difference on Ibex `opentitan` and on CV32E40S with PC hardening, and the mode uncovers it. A warm cache does the same. With up to two extra cycles per fetch, all 582 counts of the corpus with a warm cache are those of fast memory without a cache. With three it is 550. With slower memory and no cache most codes already differ with the mode off, because a taken branch then throws away words that are on their way. The mode still changes the size and often the sign.
-- **Slower data memory ends the hiding of `ct_add128`, not the exposing.** If only loads and stores take one cycle more, the mode exposes 13 codes and hides none. One side of `ct_add128` has one load more than the other. The repairs and the equal arms were not measured this way.
-- **If fetches overlap, the coincidences end sooner.** Ibex can ask for the next words while others are on their way. On a slower memory that allows this, the mode exposes 4 codes with one extra cycle and none with two or three, and it hides none. CV32E40S was not measured this way.
+- **Slower data memory ends the hiding of `ct_add128`, not the exposing.** If only loads and stores take one cycle more, the mode exposes 13 codes and hides none. One side of `ct_add128` has one load more than the other. CV32E40S, the repairs and the equal arms were not measured this way.
+- **If fetches overlap, the coincidences end sooner.** Ibex can ask for the next words while others are on their way. On a slower memory that allows this, the mode exposes 4 codes with one extra cycle and none with two or three, and it hides none. On CV32E40S there is no single count to give, because the time of a call then depends on the call before it.
 - **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. The total is the same. The moment of the odd branch and the address that is read are not. This study compares totals only.
 - **A cold cache was not measured.** The first call of a function can take longer than the later ones.
 
@@ -52,7 +52,7 @@ If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
 
 ## The functions
 
-Nine of the 17 functions branch on a secret in some of their 20 builds. The main setting again, for each of them:
+Nine of the 17 functions branch on a secret in at least one of their 20 builds. The main setting again, for each of them:
 
 | Function | Builds that branch | Codes | Exposed / hidden |
 | --- | --- | --- | --- |

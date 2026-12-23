@@ -1,5 +1,6 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
 import unittest
+from unittest import mock
 
 from ctcycles import assembly, bench, cores, fetch, layout, measure, programs, rule
 
@@ -100,6 +101,15 @@ class Turns(unittest.TestCase):
         (path,), guest = cells[0].paths, bench.load_guests()[cores.MODELS[target].guest]
         predicted = fetch.predict(target, rule.COSTS[target, "none"], 0, path, cells[0].program.code[2], guest)
         self.assertEqual((found, predicted), ({("control.takes-turns", 2, 0): {14}}, 14))
+
+    def test_overlapping_fetches_on_cv32e40s(self):
+        """The time of a call depends on the call before it, so docs/settings.md has no numbers for this."""
+        target, c = "cv32e40s-overlap", cell("corpus", "ct_sel_and_or.clang15-O1")
+        settings = cores.TARGETS["cv32e40s"]._replace(overlap=True, calls=6)
+        falls_through = next(i for i in c.function.inputs if i.name == c.paths[1].inputs[0])
+        with mock.patch.dict(cores.TARGETS, {target: settings}):
+            outcome, = bench.run(target, "off", 1, job(c, [falls_through], target))
+        self.assertEqual([call.cycles for call in outcome.calls], [15, 14] * 3)
 
 
 class Sample(unittest.TestCase):

@@ -1,4 +1,5 @@
 """What the functional model says about paths and secrets."""
+import itertools
 import unittest
 
 from ctcycles import measure, pairs, trace
@@ -6,6 +7,21 @@ from ctcycles import measure, pairs, trace
 
 def secret_steps(cell, *kinds):
     return [s for p in cell.paths for s in p.steps if s.secret and s.instruction.kind in kinds]
+
+
+def arms(first, second):
+    """The two arms of every branch at which two paths part, as the names of the instructions up to the
+    next address that both execute."""
+    a, b = 0, 0
+    while a < len(first) and b < len(second):
+        if first[a].taken == second[b].taken:
+            a, b = a + 1, b + 1
+            continue
+        behind = {step.instruction.address: n for n, step in reversed([*enumerate(second)][b + 1:])}
+        end = next((n for n in range(a + 1, len(first)) if first[n].instruction.address in behind), len(first))
+        other_end = behind[first[end].instruction.address] if end < len(first) else len(second)
+        yield tuple([step.instruction.name for step in arm] for arm in (first[a + 1:end], second[b + 1:other_end]))
+        a, b = end, other_end
 
 
 class Secrets(unittest.TestCase):
@@ -30,11 +46,15 @@ class Secrets(unittest.TestCase):
             self.assertLessEqual(kinds, {"alu", "load", "store", "branch", "jump"}, cell.program.name)
 
     def test_no_code_has_two_equal_arms(self):
-        """Two paths of one code never execute the same instructions in the same order, even if only
-        the names of the instructions are compared."""
+        """Behind no branch on a secret do both arms hold the same instructions in the same order, even
+        if only their names are compared. The programs made for this do have such arms."""
         for cell in self.cells:
-            by_name = {tuple(s.instruction.name for s in p.steps) for p in cell.paths}
-            self.assertEqual(len(by_name), len(cell.paths), cell.program.name)
+            for p, q in itertools.combinations(cell.paths, 2):
+                for one, other in arms(p.steps, q.steps):
+                    self.assertNotEqual(one, other, cell.program.name)
+        for cell in measure.cells_of("arms"):
+            ((one, other),) = arms(*(p.steps for p in cell.paths))
+            self.assertEqual(one, other, cell.program.name)
 
     def test_a_branch_on_a_secret_can_choose_an_address(self):
         """The compiler turns the choice between two words into one between two pointers. Then the
