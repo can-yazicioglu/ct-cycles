@@ -151,11 +151,8 @@ class Run {
   }
 
   Outcome go() {
-    // The reset needs a falling edge while the clock runs. Some registers behind a clock gate
-    // miss a reset that is active from the start.
-    for (unsigned cycle = 0; cycle < 10; cycle++) step(cycle < 2 || cycle >= 8);
     while (!done_ && outcome_.problem.empty()) {
-      step(true);
+      step();
       if (cycle_ > 200000) fail("no end after " + std::to_string(cycle_) + " cycles");
     }
     core_->final();
@@ -167,11 +164,16 @@ class Run {
     if (outcome_.problem.empty()) outcome_.problem = what;
   }
 
+  // The reset needs a falling edge while the clock runs. Some registers behind a clock gate miss a
+  // reset that is active from the start. What the core does before the reset does not count.
+  static constexpr uint64_t RESET_BEGINS = 2, RESET_ENDS = 8;
+
   // One clock cycle. The inputs of the core are set while the clock is low, from the state that
   // the memory had after the last edge, so no answer depends on a request of the same cycle.
-  void step(bool reset_released) {
+  void step() {
     Vcore_port& c = *core_;
-    c.rst_ni = reset_released;
+    const bool runs = cycle_ >= RESET_ENDS;
+    c.rst_ni = runs || cycle_ < RESET_BEGINS;
     c.instr_gnt_i = instr_.grants();
     c.instr_rvalid_i = instr_.answers();
     c.instr_rdata_i = instr_.answers() ? memory_.read(instr_.address()) : 0;
@@ -182,16 +184,16 @@ class Run {
     c.eval();
     context_.timeInc(1);
 
-    const bool instr_request = c.instr_req_o && reset_released;
+    const bool instr_request = c.instr_req_o && runs;
     const uint32_t instr_address = c.instr_addr_o;
-    const bool data_request = c.data_req_o && reset_released;
+    const bool data_request = c.data_req_o && runs;
     const uint32_t data_address = c.data_addr_o;
     const bool data_write = c.data_we_o;
     const unsigned data_enable = c.data_be_o;
     const uint32_t write_data = c.data_wdata_o;  // belongs to the store accepted one cycle ago
-    const bool retired = c.retire_o && reset_released;
+    const bool retired = c.retire_o && runs;
     const uint32_t retired_pc = c.retire_pc_o;
-    if (reset_released && cycle_ > 10 && c.alert_o) fail("the core raised an alert");
+    if (runs && c.alert_o) fail("the core raised an alert");
 
     c.clk_i = 1;
     c.eval();

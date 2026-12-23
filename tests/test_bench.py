@@ -140,6 +140,14 @@ class Sample(unittest.TestCase):
         self.compare((0,), seed=1)
         self.compare((0,), seed=2)
 
+    def test_a_fetch_from_before_the_reset_is_not_answered_after_it(self):
+        """With a memory this slow the answer would come when the core already runs its program."""
+        c = cell("corpus", "ct_sel_and_or.clang15-O1")
+        for target, settings in cores.TARGETS.items():
+            for mode in settings.modes:
+                for case in bench.run(target, mode, 12, job(c, c.function.inputs, target)):
+                    self.assertEqual(case.calls[0].cycles, case.calls[1].cycles, (target, mode, case.input))
+
 
 if __name__ == "__main__":
     unittest.main()
