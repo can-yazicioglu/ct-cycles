@@ -72,6 +72,19 @@ def cells_from(listing, functions):
     return out
 
 
+def runs_of(cell, target_name):
+    """The runs of a cell, as the inputs of their calls. There is one run for each input. For a warm cache there is one for
+    the first input of every path, and it begins with rounds in which every path has its turn, so that the cache also holds
+    what the other secrets have left."""
+    target = cores.TARGETS[target_name]
+    if not target.warm_up:
+        return bench.repeat(cell.function.inputs, target_name)
+    by_name = {case.name: case for case in cell.function.inputs}
+    turns = [by_name[path.inputs[0]] for path in cell.paths]
+    rounds = -(-target.warm_up // len(turns))
+    return [turns * rounds + [case] * target.calls for case in turns]
+
+
 def counts(cells, jobs, outcomes, settled=True):
     """The cycles of the last call of every run, by (program, start, path). Several values mean that inputs with the same
     path took different times. Every call has to follow the path of its input. If the counts have to be `settled`, the last
@@ -112,7 +125,7 @@ def measure(cells, target_name, waits, workers, seed=0, settled=True):
     target = cores.TARGETS[target_name]
     cores.build(target.model)
     settings = [(mode, wait) for mode in target.modes for wait in waits]
-    jobs = [(c.program, c.start, bench.repeat(c.function.inputs, target_name)) for c in cells]
+    jobs = [(c.program, c.start, runs_of(c, target_name)) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
         outcomes = pool.map(lambda s: bench.run(target_name, *s, jobs, seed), settings)
         return {s: counts(cells, jobs, o, settled) for s, o in zip(settings, outcomes)}
@@ -177,7 +190,11 @@ def main():
             continue
         (RESULTS / group).mkdir(parents=True, exist_ok=True)
         for target in (t for t in options.targets if is_measured(group, t)):
-            text = table(group, target, waits, options.workers, options.seed)
+            speeds = [w for w in waits if w in cores.TARGETS[target].waits]
+            if not speeds:
+                print(f"{group} on {target}: skipped, it is not measured at this speed")
+                continue
+            text = table(group, target, speeds, options.workers, options.seed)
             path = RESULTS / group / f"{target}.tsv"
             if not options.check:
                 path.write_text(text)

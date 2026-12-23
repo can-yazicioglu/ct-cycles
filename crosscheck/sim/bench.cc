@@ -1,10 +1,12 @@
 // Test bench: runs one program with a list of inputs and prints the cycles of each timed call.
 //
-// Usage: <simulator> <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1> < <jobs>
+// Usage: <simulator> <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1>
+//        <calls that come first> < <jobs>
 //
-// The two delays say how many cycles later than in the next one an answer arrives.
+// The two delays say how many cycles later than in the next one an answer arrives. Every input is
+// called twice. The calls that come first take the inputs of the program in turn and fill a cache.
 // jobs.h describes the jobs. One line comes out per input: its name, the control register as read
-// back, the cycles of each call.
+// back, the cycles of its two calls.
 
 #include <algorithm>
 #include <deque>
@@ -32,7 +34,7 @@ enum Mark : uint32_t {
   kDone = kMarks + 20,
   kTrap = kMarks + 24,
 };
-constexpr size_t kCalls = 2;
+constexpr size_t kCalls = 2;  // of the input that is measured
 
 constexpr int kResetCycles = 8;
 constexpr uint64_t kCycleLimit = 200000;
@@ -40,6 +42,7 @@ constexpr uint64_t kCycleLimit = 200000;
 struct Timing {
   size_t fetch_delay, data_delay;
   bool overlap;  // the memory accepts a fetch while the answer to another one is on its way
+  size_t calls_first;
 };
 
 // One side of the memory. A response is on its way for `delay` cycles before it reaches the core.
@@ -79,14 +82,14 @@ void check_outputs(const Input& input, const Memory& memory, uint32_t result) {
 }
 
 // Every run starts with a core and a memory that have never been used, so no run can depend on the
-// ones before it.
-Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const Input& input) {
+// ones before it. It makes these calls one after the other.
+Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const std::vector<const Input*>& calls) {
   Memory memory;
   memory.write_bytes(kVectors, startup);
   for (const auto& [address, bytes] : jobs.program) memory.write_bytes(address, bytes);
   memory.write_word(kParameters + 0, jobs.mode, 0xf);
   memory.write_word(kParameters + 4, jobs.entry, 0xf);
-  for (int i = 0; i < 4; i++) memory.write_word(kParameters + 8 + 4 * i, input.arguments[i], 0xf);
+  memory.write_word(kParameters + 24, uint32_t(calls.size()), 0xf);
 
   std::unique_ptr<Core> core = make_core();
   core->set_reset(true);
@@ -101,7 +104,7 @@ Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const 
   Port fetches(timing.fetch_delay, timing.overlap), accesses(timing.data_delay, false);
   bool running = false;  // from the first mark on
   uint64_t started = 0;
-  size_t results = 0;
+  size_t prepared = 0, results = 0;
   for (uint64_t cycle = 0; cycle < kCycleLimit; cycle++) {
     const Grants grants{fetches.accepts(), accesses.accepts()};
     const Requests requests = core->settle(instruction, data, grants);
@@ -126,15 +129,17 @@ Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const 
           outcome.mode = access.data;
           running = true;
           break;
-        case kPrepare:
+        case kPrepare: {
+          const Input& input = *calls.at(prepared++);
+          for (int i = 0; i < 4; i++) memory.write_word(kParameters + 8 + 4 * i, input.arguments[i], 0xf);
           for (const auto& [address, bytes] : input.fill) memory.write_bytes(address, bytes);
           break;
+        }
         case kResult:
-          check_outputs(input, memory, access.data);
-          results++;
+          check_outputs(*calls.at(results++), memory, access.data);
           break;
         case kDone:
-          if (outcome.cycles.size() != kCalls || results != kCalls) fail("a call is missing");
+          if (outcome.cycles.size() != calls.size() || results != calls.size()) fail("a call is missing");
           return outcome;
         case kTrap:
           fail("exception with cause " + std::to_string(access.data));
@@ -149,14 +154,19 @@ Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const 
 
 void run_all(const Bytes& startup, const Timing& timing, const Jobs& jobs) {
   for (const Input& input : jobs.inputs) {
+    std::vector<const Input*> calls;
+    while (calls.size() < timing.calls_first) {
+      for (const Input& other : jobs.inputs) calls.push_back(&other);
+    }
+    calls.insert(calls.end(), kCalls, &input);
     Outcome outcome;
     try {
-      outcome = run(startup, timing, jobs, input);
+      outcome = run(startup, timing, jobs, calls);
     } catch (const std::exception& error) {
       fail(input.name + ": " + error.what());
     }
     std::cout << input.name << ' ' << std::hex << outcome.mode << std::dec;
-    for (uint64_t cycles : outcome.cycles) std::cout << ' ' << cycles;
+    for (auto cycles = outcome.cycles.end() - kCalls; cycles != outcome.cycles.end(); ++cycles) std::cout << ' ' << *cycles;
     std::cout << '\n';
   }
 }
@@ -164,16 +174,18 @@ void run_all(const Bytes& startup, const Timing& timing, const Jobs& jobs) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 5) {
+  if (argc != 6) {
     std::cerr << "usage: " << argv[0]
-              << " <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1> < <jobs>\n";
+              << " <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1>"
+                 " <calls that come first> < <jobs>\n";
     return 2;
   }
   try {
     std::ifstream file(argv[1], std::ios::binary);
     const Bytes startup{std::istreambuf_iterator<char>(file), {}};
     if (startup.empty()) fail("cannot read the start-up program");
-    run_all(startup, {std::stoul(argv[2]), std::stoul(argv[3]), std::stoul(argv[4]) != 0}, read_jobs(std::cin));
+    run_all(startup, {std::stoul(argv[2]), std::stoul(argv[3]), std::stoul(argv[4]) != 0, std::stoul(argv[5])},
+            read_jobs(std::cin));
   } catch (const std::exception& error) {
     std::cerr << error.what() << "\n";
     return 1;

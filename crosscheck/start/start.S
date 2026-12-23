@@ -1,4 +1,4 @@
-# Start-up program: calls one function twice and marks both calls on the data bus.
+# Start-up program: calls one function several times and marks every call on the data bus.
 #
 # The test bench writes the parameter block before it releases the reset, and it reads everything it
 # has to know from the stores to the mark block. The same source serves both cores, only the number
@@ -13,18 +13,18 @@
         # Offsets in the parameter block.
         .equ    PARAMETER_MODE,     0       # value for the control register
         .equ    PARAMETER_ENTRY,    4       # entry address of the function
-        .equ    PARAMETER_A0,       8       # four argument registers
+        .equ    PARAMETER_A0,       8       # four argument registers, written anew for every call
+        .equ    PARAMETER_CALLS,    24      # number of calls
 
         # Offsets in the mark block.
         .equ    MARK_START,     0           # the clock starts
         .equ    MARK_STOP,      4           # the clock stops
         .equ    MARK_MODE,      8           # control register as read back
-        .equ    MARK_PREPARE,   12          # asks for freshly written buffers
+        .equ    MARK_PREPARE,   12          # asks for the arguments and the buffers of the next call
         .equ    MARK_RESULT,    16          # a0 after the call
-        .equ    MARK_DONE,      20          # both calls are finished
+        .equ    MARK_DONE,      20          # all calls are finished
         .equ    MARK_TRAP,      24          # an exception was taken, the value is its cause
 
-        .equ    CALLS,          2
         .equ    LEADING_NOPS,   4           # between the jump to a timed call and its first store
 
         # All instructions of this file are 32 bits wide. The function under test may start at any
@@ -51,7 +51,7 @@ reset:
         csrr    t0, MODE_CSR
         sw      t0, MARK_MODE(s0)
 
-        li      s2, CALLS
+        lw      s2, PARAMETER_CALLS(s1)
 next_call:
         sw      x0, MARK_PREPARE(s0)
         lw      t1, PARAMETER_ENTRY(s1)
@@ -59,7 +59,7 @@ next_call:
         lw      a1, PARAMETER_A0 + 4(s1)
         lw      a2, PARAMETER_A0 + 8(s1)
         lw      a3, PARAMETER_A0 + 12(s1)
-        # The remaining registers a function may change start from the same value in both calls.
+        # The remaining registers a function may change start from the same value in every call.
         li      a4, 0
         li      a5, 0
         li      a6, 0

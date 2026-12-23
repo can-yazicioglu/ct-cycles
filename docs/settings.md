@@ -24,6 +24,8 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 26→26 (2/2) |
 | 3 | 26→26 (2/2) |
 
+**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 582 counts of the corpus is the one of the main setting, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
+
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 
 | Extra | With PC hardening | Without it |
@@ -33,18 +35,18 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 25→23 (3/5) | 25→23 (3/5) |
 | 3 | 25→23 (3/5) | 25→23 (3/5) |
 
-These are 19 settings, because without an extra cycle both columns of the first table are the same one.
+These are 22 settings, because without an extra cycle both columns of the first table are the same one.
 
-- **In every setting the mode pushes the same way.** The difference is the time of the path on which more of the branches fall through, minus that of the other path ([exact definition](method.md#the-difference-between-two-paths)). In 28 of the 31 codes the mode raises it in all 19 settings. In the other 3 the two paths take the same time in every setting.
+- **In every setting the mode pushes the same way.** The difference is the time of the path on which more of the branches fall through, minus that of the other path ([exact definition](method.md#the-difference-between-two-paths)). In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
 - **With the mode on, the difference belongs to the code.** With fast memory each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it. What is left is the work on the two sides.
 - **With the mode off, it also belongs to the core.** With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same.
 - **Where the two paths start decides what one sees.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
 - **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on.
-- **Exposing is not the rule.** The mode exposes more codes than it hides in 6 settings, as many in 6 and fewer in 7.
+- **Exposing is not the rule.** The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7.
 - **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
 - **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `O1`, `Os` and `Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
 
-Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. The instruction cache of Ibex was always off. With it on, the time of a call also depends on what ran before. This page says nothing about that case.
+Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. A cold cache was not measured. With it the time of a call also depends on what ran before.
 
 ## Cores without a mode
 

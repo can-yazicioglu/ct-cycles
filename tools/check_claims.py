@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from ctcycles import assembly, measure, rule  # noqa: E402
+from ctcycles import assembly, cores, measure, rule  # noqa: E402
 import plant_faults  # noqa: E402
 
 RESULTS = ROOT / "results"
@@ -337,18 +337,23 @@ UNHARDENED = "cv32e40s-unhardened-pc"
 # Overlapping fetches with fast memory are the same setting as one fetch at a time.
 SETTINGS = [found for name, found in S["start 0 by setting"].items() if name != "ibex-opentitan-overlap, 0 wait states"]
 WITH_SLOWER_FETCHES = [found for name, found in S["start 0 by setting"].items()
-                       if name.startswith("ibex") and ", 0 wait" not in name]
+                       if name.startswith("ibex") and ", 0 wait" not in name and "warm-cache" not in name]
 MOST = "most" if min(found["both"] for found in WITH_SLOWER_FETCHES) > MAIN["codes"] / 2 else "NOT MOST"
 WAY = S["way of the mode"]["start 0"]
 # The codes that never move have the same difference in both states, and it is zero.
 ALWAYS_UP = (WAY["settings"] == len(SETTINGS) and WAY["up"] == len(SETTINGS) * (WAY["codes"] - WAY["codes that never move"])
              and not any(int(r["off"]) for r in rows("differences.tsv") if r["start"] == "0" and r["off"] == r["on"]))
 AT_ONCE = S["faster path by setting"]["ibex-opentitan, 0 wait states"]
-SLOWER = [found for name, found in S["faster path by setting"].items() if ", 0 wait" not in name]
+SLOWER = [found for name, found in S["faster path by setting"].items() if ", 0 wait" not in name and "warm-cache" not in name]
 MOSTLY = [found["falls through faster"] for found in SLOWER]
 START = S["start address"]["ibex-opentitan, 0 wait states"]
 AT_2 = START["all codes, these at 2"]
-SLOWER_AT_2 = [v["all codes, these at 2"] for setting, v in S["start address"].items() if ", 0 " not in setting]
+SLOWER_AT_2 = [S["start address"][f"{target}, {wait} wait states"]["all codes, these at 2"]
+               for target in ("ibex-opentitan", "cv32e40s") for wait in (1, 2, 3)]
+# The fewest codes that differ with the mode on, in any setting and at both start addresses.
+FEWEST = min(found["differ on"] for found in (*SETTINGS, *(v["all codes, these at 2"] for v in S["start address"].values())))
+WARM = S["counts with a warm cache"]
+SAME_WHEN_WARM = WARM["as in the main setting"] == {wait: WARM["counts"] for wait in ("0", "1", "2")}
 ONE_START_ONLY = START["mode on, differ at one start only"]
 BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
@@ -426,9 +431,11 @@ CLAIMS = [Claim(*c) for c in (
      f"branch. With the mode on, the time of {MAIN['differ on']} of the {MAIN['codes']} depends on the secret. This is a "
      "simulation with the cache off, memory that answers at once and functions on a word boundary.", f"{NUMBERS}, main result, "
      "ctcycles/cores.py"),
-    ("README.md", "With slower instruction memory {} of the {} differ in both states, and the mode exposes {} to {} and hides {} to "
-     "{} (other settings).".format(MOST, MAIN["codes"], *ends_of(v["exposed"] for v in WITH_SLOWER_FETCHES),
-                                   *ends_of(v["hidden"] for v in WITH_SLOWER_FETCHES)),
+    ("README.md", "On slower memory a warm instruction cache gives the same numbers, for up to two extra cycles per fetch."
+     if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache"),
+    ("README.md", "Without a cache {} of the {} then differ in both states, and the mode exposes {} to {} and hides {} to {} (other "
+     "settings).".format(MOST, MAIN["codes"], *ends_of(v["exposed"] for v in WITH_SLOWER_FETCHES),
+                         *ends_of(v["hidden"] for v in WITH_SLOWER_FETCHES)),
      f"{NUMBERS}, start 0 by setting"),
     ("README.md", f"On this core a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
      "removes this advantage, so the path on which the branch falls through gets slower, compared with the other path.",
@@ -480,10 +487,9 @@ CLAIMS = [Claim(*c) for c in (
      f"{four_numbers(MAIN)} means "
      f"{MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, {MAIN['exposed']} exposed and {MAIN['hidden']} hidden:",
      f"{NUMBERS}, start 0 by setting"),
-    ("README.md", f"With the mode on, at least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ in every "
-     f"setting of core and memory that was tried (docs/settings.md), and in {'none' if not WAY['down'] else 'SOME'} of them does a line "
-     "go down.",
-     f"{NUMBERS}, start 0 by setting, way of the mode"),
+    ("README.md", f"With the mode on, at least {FEWEST} of the {MAIN['codes']} codes differ in every setting that was tried, at both start "
+     f"addresses (docs/settings.md), and in {none_of(S['way of the mode'][start]['down'] for start in ('start 0', 'start 2'))} of them "
+     "does a line go down.", f"{NUMBERS}, start 0 by setting, start address, way of the mode"),
     ("README.md", "The speed of the memory and the address of the code decide where a line begins, so the same code can change "
      "sides.", f"{NUMBERS}, main result elsewhere, start address"),
     ("README.md", f"The size of the advantage matters as well. With fast memory a branch that is not taken is "
@@ -524,8 +530,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about "
      "half an hour).", "tools/demo.py, Makefile"),
-    ("README.md", "This simulates published source code with an ideal memory, and with the instruction cache and random dummy "
-     "instructions off. It says nothing about finished chips, power, contention or fault attacks.",
+    ("README.md", "This simulates published source code with an ideal memory and without random dummy instructions. It says "
+     "nothing about a cold cache, finished chips, power, contention or fault attacks.",
      "bench/bench.cpp, ctcycles/cores.py, docs/method.md, The system, What this does not show"),
     ("README.md", "A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of "
      f"a call. By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} codes fail in both states.",
@@ -587,7 +593,9 @@ CLAIMS = [Claim(*c) for c in (
      "skipped instructions and of the target, at both start addresses.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "
-     "long as fetches do not overlap.", f"{NUMBERS}, differences that are no whole number of fetches"),
+     "long as fetches do not overlap and no cache is on."
+     if not any(S["differences that are no whole number of fetches"][wait][0] for wait in ("2", "3")) else "NOT TRUE",
+     f"{NUMBERS}, differences that are no whole number of fetches"),
     ("docs/rule.md", "The simple rule is used for memory that answers at once, the replay for "
      f"{measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles per fetch.", "ctcycles/predict.py"),
     ("docs/rule.md", "With the predictor it misses {1:,} of {0:,} counts of the corpus, and {3:,} of {2:,} of the four groups "
@@ -607,8 +615,13 @@ CLAIMS = [Claim(*c) for c in (
      f"{MAIN['differ on']} with it on. The mode exposes this in {MAIN['exposed']} codes and hides it in {MAIN['hidden']}.",
      "bench/bench.cpp, results/corpus/"),
     ("docs/settings.md", f"In {WAY['codes'] - WAY['codes that never move']} of the {WAY['codes']} codes the mode raises it in all "
-     f"{WAY['settings']} settings. In the other {WAY['codes that never move']} the two paths take the same time in every setting."
-     if ALWAYS_UP else "NOT TRUE", f"{NUMBERS}, way of the mode, results/differences.tsv"),
+     f"{len(SETTINGS)} settings. In the other {WAY['codes that never move']} the two paths take the same time in every setting."
+     if ALWAYS_UP else "NOT TRUE", f"{NUMBERS}, way of the mode, tests/test_report.py, OneWay"),
+    ("docs/settings.md", f"With no, one or two extra cycles per fetch, each of the {WARM['counts']} counts of the corpus is the one of the "
+     f"main setting, and the field is {one(four_numbers(setting('ibex-opentitan-warm-cache', wait)) for wait in range(3))}."
+     if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting"),
+    ("docs/settings.md", "On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns "
+     "between two times.", "tests/test_bench.py"),
     ("docs/settings.md", f"These are {len(SETTINGS)} settings, because without an extra cycle both columns of the first table are the "
      "same one.", "tests/test_report.py, SameDifferences"),
     ("docs/settings.md", f"With fast memory each of the {MAIN['codes']} codes has the same difference on Ibex `opentitan` and on "
@@ -727,6 +740,10 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/method.md", "The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 "
      "both are the same.", "bench/bench.cpp, tests/test_report.py"),
     ("docs/method.md", "bit 1 of `cpuctrl`", "ctcycles/cores.py"), ("docs/method.md", "bit 0 of `cpuctrl`", "ctcycles/cores.py"),
+    ("docs/method.md", f"For a warm cache at least {cores.TARGETS['ibex-opentitan-warm-cache'].warm_up} more calls come first, in which "
+     "every path has its turn.", "ctcycles/cores.py, ctcycles/measure.py, runs_of"),
+    ("docs/method.md", "By then the cache has cleared itself, which takes 256 cycles after the reset",
+     "rtl/ibex_icache.sv and rtl/ibex_pkg.sv in the source code of Ibex, one pair of lines in every cycle"),
     ("docs/method.md", f"{S['functions']} small functions written without a branch on a secret", "programs/corpus.json"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
     ("docs/method.md", f"The {S['builds']} builds hold {S['machine codes']} different ones, and the "

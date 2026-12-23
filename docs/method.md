@@ -11,12 +11,13 @@ A core sits in a test bench with one memory, which has a port for instructions a
 - The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
-- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so are the instruction cache of Ibex `opentitan` and CHERIoT, another mode of this core.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so is CHERIoT, another mode of Ibex `opentitan`. The instruction cache of this core is on in one setting only.
 
 The results name the cores and their configurations like this:
 
 - `ibex-small`: Ibex, entry `small` of its `ibex_configs.yaml`. It has no mode.
 - `ibex-opentitan`: Ibex, entry `opentitan`. The mode is bit 1 of `cpuctrl`, which the register page of Ibex calls `cpuctrlsts`.
+- `ibex-opentitan-warm-cache`: `ibex-opentitan` with its instruction cache on and warm, for the corpus only.
 - `ibex-opentitan-overlap`: `ibex-opentitan` with fetches that overlap, for the corpus only.
 - `ibex-opentitan-slow-data`: `ibex-opentitan` with a data memory that takes one cycle more, for the corpus only.
 - `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
@@ -39,6 +40,8 @@ Every input runs on a fresh model, from reset. A short program ([bench/runner.S]
 The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted.
 
 The last call is the one that counts, and the last two have to take the same time, or the run fails. There are two calls, and three on Hazard3 with its branch predictor. On that core a short loop can take turns between two times and never settle, but none of the programs here does.
+
+For a warm cache at least 40 more calls come first, in which every path has its turn. By then the cache has cleared itself, which takes 256 cycles after the reset, and holds what this secret and the others have left in it. In this setting one input of every path was run.
 
 The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when any two secrets give different counts. The inputs of a function agree in everything that is public.
 

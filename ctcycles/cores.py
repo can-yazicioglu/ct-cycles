@@ -83,17 +83,23 @@ class Target(NamedTuple):
     modes: dict          # name of the mode to the value written to the control register
     reads_back: int = 0  # bits that the register shows in addition
     calls: int = 2  # calls with the same input in one run, so many that the last two take the same time
+    warm_up: int = 0  # calls in front of these, in which every path has its turn, see measure.runs_of
     misaligned_loads: bool = True  # False where the core raises an exception instead
     overlap: bool = False  # the instruction memory accepts a fetch in every cycle
     data_wait: int = 0  # extra cycles for every load and store
+    waits: tuple = (0, 1, 2, 3)  # extra cycles for every instruction fetch, one after the other
     only: tuple = ()  # the groups of programs that are measured, all of them if empty
 
 
 TARGETS = {
     # No timing mode. If the bit is written, it reads back as zero.
     "ibex-small": Target("ibex-small", {"none": 0}),
-    # Bit 1 is the timing mode. Bit 0 is the instruction cache, which stays off. Bit 8 says that it has a key.
+    # Bit 1 is the timing mode. Bit 0 is the instruction cache, which is off. Bit 8 says that it has a key.
     "ibex-opentitan": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100),
+    # With the cache on. After reset it first clears its 256 pairs of lines, one in every cycle, so 40 calls come first.
+    # With three extra cycles per fetch and more, a count can also depend on the code in front of the call.
+    "ibex-opentitan-warm-cache": Target("ibex-opentitan", {"off": 0b01, "on": 0b11}, reads_back=0x100, warm_up=40,
+                                        waits=(0, 1, 2), only=("corpus",)),
     "ibex-opentitan-overlap": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, overlap=True,
                                      only=("corpus",)),
     "ibex-opentitan-slow-data": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, data_wait=1,

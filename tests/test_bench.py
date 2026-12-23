@@ -115,6 +115,15 @@ class Turns(unittest.TestCase):
             outcome, = bench.run(target, "off", 1, job(c, [falls_through], target))
         self.assertEqual([call.cycles for call in outcome.calls], [15, 14] * 3)
 
+    def test_a_warm_cache_in_front_of_slower_memory(self):
+        """It stands for fast memory no longer, so docs/settings.md stops at two extra cycles per fetch."""
+        target, c = "ibex-opentitan-warm-cache", cell("corpus", "ct_table_scan.clang15-Os")
+        fast = measure.load("corpus", "ibex-opentitan")
+        found = measure.measure([c], target, (3,), 1)["off", 3]
+        self.assertTrue(any(cycles != set(fast[key]["off", 0]) for key, cycles in found.items()))
+        with self.assertRaisesRegex(measure.WrongPath, "the last two calls take 10 and 9 cycles"):
+            measure.measure([cell("corpus", "ct_sel_and_or.clang18-O1")], target, (5,), 1)
+
 
 class LongerBranch(unittest.TestCase):
     def test_a_wait_that_disappears(self):
@@ -152,9 +161,9 @@ class Sample(unittest.TestCase):
                     continue
                 c = cell(group, name)
                 table = measure.load(group, target)
-                jobs = [(c.program, 0, bench.repeat(c.function.inputs, target))]
+                jobs = [(c.program, 0, measure.runs_of(c, target))]
                 for mode in settings.modes:
-                    for wait in waits:
+                    for wait in (w for w in waits if w in settings.waits):
                         found = measure.counts([c], jobs, bench.run(target, mode, wait, jobs, seed))
                         for (program, start, path), values in found.items():
                             self.assertEqual(sorted(values), table[program, start, path][mode, wait],
@@ -172,7 +181,7 @@ class Sample(unittest.TestCase):
         """With a memory this slow the answer would come when the core already runs its program."""
         c = cell("corpus", "ct_sel_and_or.clang15-O1")
         for target, settings in cores.TARGETS.items():
-            for mode in settings.modes:
+            for mode in settings.modes if not settings.warm_up else ():
                 for case in bench.run(target, mode, 12, job(c, c.function.inputs, target)):
                     self.assertEqual(case.calls[0].cycles, case.calls[1].cycles, (target, mode, case.input))
 

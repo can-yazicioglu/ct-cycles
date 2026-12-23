@@ -47,8 +47,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [ibex-small, ibex-opentitan ibex-opentitan-overlap ibex-opentitan-slow-data, cv32e40s,
-                 cv32e40s-unhardened-pc, hazard3-default, hazard3-parameters]
+        target: [ibex-small, ibex-opentitan ibex-opentitan-overlap ibex-opentitan-slow-data ibex-opentitan-warm-cache,
+                 cv32e40s, cv32e40s-unhardened-pc, hazard3-default, hazard3-parameters]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y verilator

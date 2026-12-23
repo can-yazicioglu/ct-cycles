@@ -3,7 +3,7 @@
 Writes results/predictions.tsv. A row is one rule on one group of programs, on one target in one
 setting: how many counts it predicted, how many of them are wrong, and for which programs. rule.py
 speaks about memory that answers at once, fetch.py about every speed. Neither knows fetches that
-overlap or slower data memory.
+overlap, slower data memory or a cache.
 
 Usage: python3 -m ctcycles.predict [--check]
 """

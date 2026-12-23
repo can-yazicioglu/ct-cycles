@@ -4,7 +4,7 @@
 
 **Constant-time C, compiled for a RISC-V core with a mode for data-independent timing: when does the mode hide a branch on a secret, and when does it expose it?**
 
-**Answer.** clang put a branch on a secret into 31 different compiled versions of nine small functions. On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, the mode **exposes the branch in 14 of these 31**: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary. With slower instruction memory most of the 31 differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 ([other settings](#other-settings)).
+**Answer.** clang put a branch on a secret into 31 different compiled versions of nine small functions. On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, the mode **exposes the branch in 14 of these 31**: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary. On slower memory a warm instruction cache gives the same numbers, for up to two extra cycles per fetch. Without a cache most of the 31 then differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 ([other settings](#other-settings)).
 
 **Why.** On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path. If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden. None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it ([docs/promises.md](docs/promises.md)).
 
@@ -46,7 +46,7 @@ How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if e
 | 2 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
 | 3 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
 
-With the mode on, at least 23 of the 31 codes differ in every setting of core and memory that was tried ([docs/settings.md](docs/settings.md)), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
+With the mode on, at least 21 of the 31 codes differ in every setting that was tried, at both start addresses ([docs/settings.md](docs/settings.md)), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
 
 The size of the advantage matters as well. With fast memory a branch that is not taken is one cycle cheaper on both cores. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, it is two cycles cheaper, and the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed. With the mode on and fast memory, every code has the same difference on both cores.
 
@@ -70,7 +70,7 @@ A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` k
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
 - A list of costs, most of them from the manuals, predicts 19,856 counts with fast memory, and a replay of the fetches 89,352 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
-- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 81,860 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
+- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 83,606 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 38 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
 
@@ -91,7 +91,7 @@ The demo builds Ibex and measures the codes of the figure again, in one to two m
 
 ## Limits
 
-- This simulates published source code with an ideal memory, and with the instruction cache and random dummy instructions off. It says nothing about finished chips, power, contention or fault attacks.
+- This simulates published source code with an ideal memory and without random dummy instructions. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call. By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
 - `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)).
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.

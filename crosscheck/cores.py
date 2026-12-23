@@ -25,6 +25,7 @@ class Core:
     mode_register: int
     mode_values: dict  # value to write per mode
     mode_mask: int  # bits of the register that must read back as written
+    cache_bit: int = 0  # bit of the register that switches the instruction cache on, 0 without a cache
     simulator: str = ""  # name of the core that shares its simulator, empty if it has its own
 
     @property
@@ -54,6 +55,7 @@ IBEX = Core(
     mode_register=0x7C0,
     mode_values={"off": 0x0, "on": 0x2},
     mode_mask=0xFFFFFEFF,
+    cache_bit=0x1,
 )
 
 CV32E40S = Core(

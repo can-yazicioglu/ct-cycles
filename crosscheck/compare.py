@@ -15,12 +15,14 @@ from ctcycles import measure  # noqa: E402
 MODES = ("off", "on")
 CORES = {group: ("ibex-opentitan", "cv32e40s") for group in ("barrier", "arms", "random")}
 CORES["corpus"] = (*CORES["arms"], "cv32e40s-unhardened-pc")
-# The settings with slower memory: the target in results/, the extra cycles per fetch, and the name of the other way.
-SLOWER_MEMORY = [
+# Slower memory and a warm cache: the target in results/, the extra cycles per fetch, and the name of the other way.
+OTHER_SETTINGS = [
     *((core, wait, f"{core}.{{}}.fetch{wait}") for core in CORES["corpus"] for wait in (1, 2, 3)),
     *(("ibex-opentitan-overlap", wait, f"ibex-opentitan.{{}}.overlap{wait}") for wait in (1, 2, 3)),
     ("ibex-opentitan-slow-data", 0, "ibex-opentitan.{}.data1"),
-    *(("ibex-opentitan-slow-data", wait, f"ibex-opentitan.{{}}.fetch{wait}.data1") for wait in (1, 2, 3))]
+    *(("ibex-opentitan-slow-data", wait, f"ibex-opentitan.{{}}.fetch{wait}.data1") for wait in (1, 2, 3)),
+    ("ibex-opentitan-warm-cache", 0, "ibex-opentitan.{}.cache"),
+    *(("ibex-opentitan-warm-cache", wait, f"ibex-opentitan.{{}}.cache.fetch{wait}") for wait in (1, 2))]
 
 
 def table(path):
@@ -43,13 +45,13 @@ def first_counts(group):
     return out
 
 
-def first_counts_with_slower_memory():
-    """The same for the corpus with slower memory, for the first input of every path."""
-    tables = {target: measure.load("corpus", target) for target, *_ in SLOWER_MEMORY}
+def first_counts_in_other_settings():
+    """The same for the corpus with slower memory or a warm cache, for the first input of every path."""
+    tables = {target: measure.load("corpus", target) for target, *_ in OTHER_SETTINGS}
     out = {}
     for cell in measure.cells_of("corpus"):
         for path in cell.paths:
-            for target, wait, setting in SLOWER_MEMORY:
+            for target, wait, setting in OTHER_SETTINGS:
                 for mode in MODES:
                     (cycles,) = tables[target][cell.program.name, cell.start, path.number][mode, wait]
                     out[cell.program.name, str(cell.start), path.inputs[0], setting.format(mode)] = str(cycles)
@@ -64,7 +66,7 @@ def second_counts(name):
 def first_verdicts():
     """The differences in every setting, under the name that the setting has on the other side."""
     names = {(core, "0"): core for core in CORES["corpus"]}
-    names |= {(target, str(wait)): setting.replace(".{}", "") for target, wait, setting in SLOWER_MEMORY}
+    names |= {(target, str(wait)): setting.replace(".{}", "") for target, wait, setting in OTHER_SETTINGS}
     _, lines = table(measure.RESULTS / "differences.tsv")
     return {(names[target, wait], program, start): tuple(verdict) for target, wait, program, start, *verdict in lines
             if (target, wait) != ("ibex-opentitan-overlap", "0")}  # one fetch at a time is the same there
@@ -85,7 +87,7 @@ def compare(what, first, second):
 
 def main():
     counts = {"of the corpus": (first_counts("corpus"), second_counts("counts.tsv")),
-              "with slower memory": (first_counts_with_slower_memory(), second_counts("counts_memory.tsv")),
+              "with slower memory or a warm cache": (first_counts_in_other_settings(), second_counts("counts_memory.tsv")),
               "with a value barrier": (first_counts("barrier"), second_counts("counts_barrier.tsv")),
               "of equal arms": (first_counts("arms"), second_counts("counts_arms.tsv")),
               "of random programs": (first_counts("random"), second_counts("counts_random.tsv"))}

@@ -20,8 +20,9 @@ from . import assembly, cores, isa, measure, pairs, predict
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
+MEASURED = [(target, wait) for target in WITH_MODE for wait in cores.TARGETS[target].waits]
 # While memory answers at once, overlapping fetches are the same setting as one fetch at a time, so it counts once.
-SETTINGS = [(target, wait) for target in WITH_MODE for wait in measure.WAITS if (target, wait) != ("ibex-opentitan-overlap", 0)]
+SETTINGS = [setting for setting in MEASURED if setting != ("ibex-opentitan-overlap", 0)]
 
 
 @cache
@@ -77,12 +78,11 @@ def difference(group, target, cell, mode, wait):
 
 def differences():
     rows = [("target", "wait", "program", "start", "off", "on", "word")]
-    for target in WITH_MODE:
-        for wait in measure.WAITS:
-            for cell in cells("corpus"):
-                if len(cell.paths) > 1:
-                    off, on = (difference("corpus", target, cell, mode, wait) for mode in ("off", "on"))
-                    rows.append((target, wait, cell.program.name, cell.start, off, on, word(off, on)))
+    for target, wait in MEASURED:
+        for cell in cells("corpus"):
+            if len(cell.paths) > 1:
+                off, on = (difference("corpus", target, cell, mode, wait) for mode in ("off", "on"))
+                rows.append((target, wait, cell.program.name, cell.start, off, on, word(off, on)))
     return rows
 
 
@@ -94,7 +94,7 @@ def verdicts():
     for target, settings in cores.TARGETS.items():
         table = measured("corpus", target)
         for mode in settings.modes:
-            for wait in measure.WAITS:
+            for wait in settings.waits:
                 found = Counter()
                 for cell in cells("corpus"):
                     cycles = {value for path in cell.paths
@@ -244,11 +244,11 @@ def codes_that_choose_addresses():
 
 def differences_of_partial_fetches():
     """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch. All
-    targets on which fetches do not overlap."""
+    targets without a cache on which fetches do not overlap."""
     out = {}
     for wait in measure.WAITS[1:]:
         found = [difference("corpus", target, cell, mode, wait)
-                 for target, settings in cores.TARGETS.items() if not settings.overlap
+                 for target, settings in cores.TARGETS.items() if not (settings.overlap or settings.warm_up)
                  for mode in settings.modes for cell in cells("corpus") if len(cell.paths) > 1]
         out[str(wait)] = [sum(d % (1 + wait) != 0 for d in found), len(found)]
     return out
@@ -282,7 +282,7 @@ def main_result_elsewhere():
     """What the codes that the mode exposes in the main setting do in every setting, and the same for those that it hides."""
     chosen = {word: [cell for cell, name, _ in main_words() if name == word] for word in ("exposed", "hidden")}
     return {f"{target}, {wait} wait states": {f"the {word}": codes_that_differ(chosen[word], target, wait) for word in chosen}
-            for target in WITH_MODE for wait in measure.WAITS}
+            for target, wait in MEASURED}
 
 
 def way_of_the_mode(chosen):
@@ -310,6 +310,15 @@ def way_in_random_programs():
                 price = [after - before for before, after in zip(off, on)]
                 down[target, wait] += price[one.number] < price[other.number]
     return {"pairs of paths": len(chosen), "settings": len(down), "down at most": max(down.values())}
+
+
+def warm_cache():
+    """How many counts of the corpus are with a warm cache the same as in the main setting, by extra cycles per fetch."""
+    target = "ibex-opentitan-warm-cache"
+    main, warm = measured("corpus", MAIN), measured("corpus", target)
+    keys = [(key, mode) for key in main for mode in ("off", "on")]
+    return {"counts": len(keys), "as in the main setting": {
+        str(wait): sum(warm[key][mode, wait] == main[key][mode, 0] for key, mode in keys) for wait in cores.TARGETS[target].waits}}
 
 
 def faster_paths(target, wait):
@@ -410,14 +419,13 @@ def summary(repairs_table):
         "main result elsewhere": main_result_elsewhere(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(0), target, wait)
-                               for target in WITH_MODE for wait in measure.WAITS},
+                               for target, wait in MEASURED},
         "way of the mode": {"start 0": way_of_the_mode(branching(0)),
                             "start 2": way_of_the_mode([c for c in cells("corpus") if len(c.paths) > 1 and c.start == 2]),
                             "random programs": way_in_random_programs()},
-        "faster path by setting": {f"{target}, {wait} wait states": faster_paths(target, wait)
-                                   for target in WITH_MODE for wait in measure.WAITS},
-        "start address": {f"{target}, {wait} wait states": start_numbers(target, wait)
-                          for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
+        "faster path by setting": {f"{target}, {wait} wait states": faster_paths(target, wait) for target, wait in MEASURED},
+        "counts with a warm cache": warm_cache(),
+        "start address": {f"{target}, {wait} wait states": start_numbers(target, wait) for target, wait in SETTINGS},
         "equal arms": equal_arms(),
         "codes whose branches skip": codes_that_skip_one_instruction(),
         "differences that are no whole number of fetches": differences_of_partial_fetches(),

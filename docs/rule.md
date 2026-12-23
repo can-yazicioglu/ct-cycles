@@ -91,7 +91,7 @@ Arms that do the same work in another way are not enough either. Two nops and a 
 
 ## Slower memory
 
-The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, after a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap. The time then counts fetched words, not instructions.
+The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, after a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap and no cache is on. The time then counts fetched words, not instructions.
 
 Hazard3 has an optional branch predictor with one entry. It makes the cost of a branch depend on the past, so the simple rule fails there. The replay knows the predictor and does not fail there.
 
@@ -121,4 +121,4 @@ Of the 229 pairs of a barrier program and a start address, 16 have the machine c
 
 **The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows fetches that overlap or slower data memory.
+Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows fetches that overlap, slower data memory or a cache.

@@ -145,7 +145,7 @@ class OneWay(unittest.TestCase):
             still[row["program"], row["start"]] += on == off == 0
         self.assertEqual({key for key, settings in still.items() if settings},
                          {(f"ct_table_scan.clang15-{level}", "0") for level in ("O1", "Os", "Oz")})
-        self.assertEqual({settings for settings in still.values() if settings}, {len(report.WITH_MODE) * len(measure.WAITS)})
+        self.assertEqual({settings for settings in still.values() if settings}, {len(report.MEASURED)})
 
     def test_a_line_stays_at_zero_exactly_where_both_paths_fall_through_equally_often(self):
         level = {row["program"] for row in rows("differences.tsv")
@@ -158,7 +158,7 @@ class OneWay(unittest.TestCase):
             table = measure.load("corpus", target)
             for cell in report.cells("corpus"):
                 name, start = cell.program.name, cell.start
-                for wait in measure.WAITS:
+                for wait in cores.TARGETS[target].waits:
                     price = {path: table[name, start, path.number]["on", wait][0]
                              - table[name, start, path.number]["off", wait][0] for path in cell.paths}
                     for one, other in itertools.permutations(cell.paths, 2):
@@ -188,6 +188,10 @@ class SameDifferences(unittest.TestCase):
             same = all(alone[key][mode, wait] == overlapping[key][mode, wait] for key in alone for mode in ("off", "on"))
             self.assertEqual(same, wait == 0, wait)
 
+    def test_a_warm_cache_gives_the_counts_of_fast_memory(self):
+        found = report.warm_cache()
+        self.assertEqual(found["as in the main setting"], {wait: found["counts"] for wait in ("0", "1", "2")})
+
     def test_slower_data_memory_adds_at_most_one_cycle_to_a_load_or_store(self):
         usual, slower = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-slow-data"))
         for cell in measure.cells_of("corpus"):
@@ -214,11 +218,10 @@ class SameDifferences(unittest.TestCase):
         for target, settings in cores.TARGETS.items():
             if target == "hazard3-default":
                 continue
-            for mode in settings.modes:
-                for wait in measure.WAITS:
-                    for cell in report.cells("corpus"):
-                        if report.differs("corpus", target, cell, mode, wait):
-                            quiet.discard((cell.program.name, cell.start))
+            for mode, wait in itertools.product(settings.modes, settings.waits):
+                for cell in report.cells("corpus"):
+                    if report.differs("corpus", target, cell, mode, wait):
+                        quiet.discard((cell.program.name, cell.start))
         self.assertEqual(quiet, {(f"ct_table_scan.clang15-{level}", 0) for level in ("O1", "Os", "Oz")})
 
 

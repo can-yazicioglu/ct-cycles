@@ -4,10 +4,10 @@
 Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
 with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus with
-slower memory, for one input of every path. verdicts.tsv has a line for each setting of core and
-memory and each program of the corpus whose executed instructions depend on a secret, with the
-difference in cycles between two paths in both modes and a word for what the mode does to it. With
---check nothing is written, and the tables have to be the same as before.
+slower memory or a warm cache, for one input of every path. verdicts.tsv has a line for each setting
+of core and memory and each program of the corpus whose executed instructions depend on a secret,
+with the difference in cycles between two paths in both modes and a word for what the mode does to
+it. With --check nothing is written, and the tables have to be the same as before.
 """
 
 import argparse
@@ -33,10 +33,12 @@ class Setting:
     fetch_delay: int = 0  # how much later than in the next cycle a fetch is answered
     data_delay: int = 0   # the same for a load or store
     overlap: bool = False  # the memory accepts a fetch while another one is on its way
+    cache: bool = False  # the instruction cache is on, and other calls have filled it
 
     def name(self, *mode):
         delays = {"overlap" if self.overlap else "fetch": self.fetch_delay, "data": self.data_delay}
-        return ".".join([self.core.name, *mode, *(f"{port}{delay}" for port, delay in delays.items() if delay)])
+        return ".".join([self.core.name, *mode, *(["cache"] if self.cache else []),
+                         *(f"{port}{delay}" for port, delay in delays.items() if delay)])
 
     def __str__(self):
         return self.name(self.mode)
@@ -46,10 +48,12 @@ SETTINGS = [Setting(core, mode) for core in CORES for mode in MODES]
 # The corpus is measured in more settings.
 CORPUS_CORES = (IBEX, CV32E40S, CV32E40S_UNHARDENED_PC)
 CORPUS_SETTINGS = [Setting(core, mode) for core in CORPUS_CORES for mode in MODES]
-SLOWER_MEMORY = [
+OTHER_SETTINGS = [
     *(Setting(core, mode, delay) for core in CORPUS_CORES for mode in MODES for delay in (1, 2, 3)),
     *(Setting(IBEX, mode, delay, overlap=True) for mode in MODES for delay in (1, 2, 3)),
-    *(Setting(IBEX, mode, delay, data_delay=1) for mode in MODES for delay in (0, 1, 2, 3))]
+    *(Setting(IBEX, mode, delay, data_delay=1) for mode in MODES for delay in (0, 1, 2, 3)),
+    *(Setting(IBEX, mode, delay, cache=True) for mode in MODES for delay in (0, 1, 2))]
+CALLS_FIRST = 50  # with a cache. Ibex clears it for 256 cycles after reset.
 
 
 def job_text(cell, mode_value):
@@ -69,9 +73,9 @@ def job_text(cell, mode_value):
 def measure(setting, cell):
     """Runs all inputs of one program and returns one count per input."""
     core, where = setting.core, f"{setting}, {cell.program}, start {cell.start}"
-    wanted_mode = core.mode_values[setting.mode]
-    memory = map(str, (setting.fetch_delay, setting.data_delay, int(setting.overlap)))
-    result = subprocess.run([core.folder / "simulator", core.folder / "start.bin", *memory],
+    wanted_mode = core.mode_values[setting.mode] | (core.cache_bit if setting.cache else 0)
+    options = map(str, (setting.fetch_delay, setting.data_delay, int(setting.overlap), CALLS_FIRST if setting.cache else 0))
+    result = subprocess.run([core.folder / "simulator", core.folder / "start.bin", *options],
                             input=job_text(cell, wanted_mode), capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(f"{where}: {result.stderr.strip()}")
@@ -158,9 +162,9 @@ def main():
             compared = [compared_paths(cell, trace) for cell, trace in zip(cells, traces)]
             rows = verdicts(cells, traces, compared, settings, counts)
             cells, traces = zip(*map(first_inputs, cells, traces))
-            counts = measure_all(cells, SLOWER_MEMORY, arguments.jobs)
-            tables["counts_memory.tsv"] = count_table(cells, traces, SLOWER_MEMORY, counts)
-            rows += verdicts(cells, traces, compared, SLOWER_MEMORY, counts)
+            counts = measure_all(cells, OTHER_SETTINGS, arguments.jobs)
+            tables["counts_memory.tsv"] = count_table(cells, traces, OTHER_SETTINGS, counts)
+            rows += verdicts(cells, traces, compared, OTHER_SETTINGS, counts)
             tables["verdicts.tsv"] = table(("setting", "program", "start", "off", "on", "word"), rows)
 
     different = False
