@@ -315,6 +315,8 @@ def main():
     if options.table:
         return check_table()
     chosen = [f for f in FAULTS if (not options.names or f.name in options.names) and f.layer not in options.without]
+    if any(CORPUS_PYTHON in f.command for f in chosen) and not (ROOT / CORPUS_PYTHON).exists():
+        raise SystemExit("one of these faults is planted in a compiler run, and that needs make corpus first")
     passed, rows, status = set(), [("layer", "fault", "what", "check", "answer")], 0
     for fault in chosen:
         answer = plant(fault, passed)
