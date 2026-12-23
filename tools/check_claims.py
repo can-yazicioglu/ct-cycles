@@ -419,8 +419,8 @@ CLAIMS = [Claim(*c) for c in (
      "while the mode is off.", "docs/rule.md, One function, step by step"),
     ("README.md", "On the open core Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and "
      f"functions on a word boundary, the mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** "
-     "that branch on a secret. Each of them passes a timing test with the mode off and fails it with the mode on. In "
-     f"{MAIN['hidden']} codes the mode hides the branch.", f"{NUMBERS}, main result"),
+     f"that branch on a secret. Each of the {MAIN['exposed']} passes a timing test with the mode off and fails it with the mode on. "
+     f"In {MAIN['hidden']} codes the mode hides the branch.", f"{NUMBERS}, main result"),
     ("README.md", "This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing "
      "about the work behind it (docs/promises.md).", "docs/promises.md, The promises in short"),
     ("README.md", "Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch "

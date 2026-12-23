@@ -6,7 +6,7 @@
 
 **Answer.** With the mode on, a branch costs the same, taken or not. What is left is the work behind it. So the mode hides a branch from the total time if both sides take equally long. It exposes one that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off.
 
-On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode **exposes the branch in 14 of the 31 machine codes** that branch on a secret. Each of them passes a timing test with the mode off and fails it with the mode on. In 3 codes the mode hides the branch. This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing about the work behind it ([docs/promises.md](docs/promises.md)).
+On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode **exposes the branch in 14 of the 31 machine codes** that branch on a secret. Each of the 14 passes a timing test with the mode off and fails it with the mode on. In 3 codes the mode hides the branch. This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing about the work behind it ([docs/promises.md](docs/promises.md)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">

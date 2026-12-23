@@ -8,7 +8,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: docs/rule.md, When the mode hides a branch
 - It exposes one that skips exactly as much work as a taken branch costs extra, because the two cancel only while the mode is off.
   - Evidence: docs/rule.md, One function, step by step
-- On the open core Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode exposes the branch in 14 of the 31 machine codes that branch on a secret. Each of them passes a timing test with the mode off and fails it with the mode on. In 3 codes the mode hides the branch.
+- On the open core Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and functions on a word boundary, the mode exposes the branch in 14 of the 31 machine codes that branch on a secret. Each of the 14 passes a timing test with the mode off and fails it with the mode on. In 3 codes the mode hides the branch.
   - Evidence: results/summary.json, main result
 - This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing about the work behind it (docs/promises.md).
   - Evidence: docs/promises.md, The promises in short
