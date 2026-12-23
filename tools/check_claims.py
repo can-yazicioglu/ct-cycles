@@ -436,7 +436,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"Each line is one of the {MAIN['codes']}, here called a machine code. Its height is the extra time, in cycles, of "
      "the path on which the branch falls through (exact definition).",
      "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two paths"),
-    ("README.md", f"one line for each of {MAIN['codes']} machine codes", "results/differences.tsv"),
+    ("README.md", f"Slope chart with one line for each of {MAIN['codes']} machine codes, from its difference in cycles with the mode "
+     "off to its difference with the mode on.", "tools/make_figure.py, results/differences.tsv"),
     ("README.md", f"{MAIN['exposed']} lines start at zero and end at {ends('exposed', 'on')} cycles. {MAIN['hidden']} lines "
      f"start at {ends('hidden', 'off')} and end at zero. {MAIN['both']} differ in both states and {MAIN['none']} in none.",
      "results/differences.tsv"),
@@ -805,7 +806,7 @@ def check_file(name, problems):
 def check_sentences(problems):
     """Every sentence of the README has to be a claim or a pointer."""
     raw = without_links(without_code((ROOT / "README.md").read_text()))
-    raw = re.sub(r"<picture>.*?</picture>", " ", raw, flags=re.S)
+    raw = re.sub(r'<picture>.*?alt="([^"]*)".*?</picture>', r"\1", raw, flags=re.S)  # a reader may get the picture as text
     problems += [f"README.md: not found: {pointer}" for pointer in POINTERS if pointer not in flat(raw.replace("**", ""))]
     known = [flat(without_links(c.text)) for c in CLAIMS if c.file == "README.md"]
     layout = raw.index("## Layout")
