@@ -526,15 +526,15 @@ CLAIMS = [Claim(*c) for c in (
      "nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs, because "
      "a test in one state does not cover the other.",
      "docs/repairs.md, A rule for firmware"),
-    ("README.md", "Every run gives the right output and executes exactly the instructions that a separate model expects.",
+    ("README.md", "Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.",
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
     ("README.md", f"A list of costs, most of them from the manuals, predicts {sum(n for n, _ in UNSEEN['costs']):,} counts with fast "
-     f"memory, and a replay of the "
-     f"fetches {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory, all of programs that were not used to set "
-     f"them up. {none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
+     f"memory. A replay of the fetches predicts {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory. Each is the count "
+     "of one path in a program that was not used to set the two up. "
+     f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
      "the branch predictor of Hazard3 (docs/rule.md).", "results/predictions.tsv, docs/rule.md, How well they predict"),
     ("README.md", "A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and "
-     f"three definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
+     f"three definitions with the first. All {second_counts():,} counts that were measured both ways, one per input, are equal (crosscheck/).",
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),

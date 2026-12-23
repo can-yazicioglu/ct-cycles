@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, in the 22 settings of [docs/settings.md](../docs/settings.md) on Ibex `opentitan` and on CV32E40S. With memory that answers at once it also measures the variants with a value barrier, the programs with two equal arms and the random programs. With the rest of the repository it shares the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, how the memory behaves, and which two secrets a difference compares. It shares no other code, except that `compare.py` reads the tables of both ways.
+This folder measures and evaluates the corpus again, in the 22 settings of [docs/settings.md](../docs/settings.md) on Ibex `opentitan` and on CV32E40S. With memory that answers at once it also measures the variants with a value barrier, the programs with two equal arms and the random programs. With the rest of the repository it shares the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, with and without a warm cache, how the memory behaves, and which path a difference subtracts from which. It shares no other code, except that `compare.py` reads the tables of both ways.
 
 | | First way | Second way |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ This folder measures and evaluates the corpus again, in the 22 settings of [docs
 | Model | `isa.py` | `rv32.py` |
 | Verdicts | `ctcycles/` | `paths.py` |
 
-CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The two start programs stand at other addresses and have other code around the call. A model of the instructions gives the paths, and the expected outputs of the programs that come without them.
+CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The two start programs stand at other addresses and have other code around the call. A model of the instructions gives the paths, and the expected outputs of the programs that come without them. The second simulator compares outputs and does not see which instructions the core retires.
 
 `compare.py` holds the two against each other: every count on Ibex `opentitan` and on CV32E40S, with the mode off and on, and every verdict.
 

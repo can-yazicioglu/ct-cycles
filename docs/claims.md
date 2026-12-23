@@ -72,11 +72,11 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs, because a test in one state does not cover the other.
   - Evidence: [docs/repairs.md](repairs.md), A rule for firmware
-- Every run gives the right output and executes exactly the instructions that a separate model expects.
+- Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.
   - Evidence: [ctcycles/bench.py](../ctcycles/bench.py), [ctcycles/measure.py](../ctcycles/measure.py), [tests/test_bench.py](../tests/test_bench.py)
-- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory, and a replay of the fetches 90,648 with fast and slower memory, all of programs that were not used to set them up. None is wrong. Only the replay covers the branch predictor of Hazard3 (docs/rule.md).
+- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory. A replay of the fetches predicts 90,648 with fast and slower memory. Each is the count of one path in a program that was not used to set the two up. None is wrong. Only the replay covers the branch predictor of Hazard3 (docs/rule.md).
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), How well they predict
-- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
+- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways, one per input, are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
 - Each of 40 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table

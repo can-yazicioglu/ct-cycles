@@ -123,11 +123,14 @@ class Pairs(unittest.TestCase):
             self.assertEqual(len(others), 1, cell.program.name)
 
     def test_the_first_path_of_a_pair_does_not_jump_more_often(self):
+        """Counted from the addresses alone: a branch falls through if the instruction right behind it comes next."""
+        def falls_through(path):
+            following = [s.instruction.address for s in path.steps[1:]]
+            return sum(s.instruction.kind == "branch" and s.instruction.end == after for s, after in zip(path.steps, following))
         for cell in measure.cells_of("corpus"):
             pair = pairs.pair_of(cell)
             if pair:
-                self.assertGreaterEqual(pairs.not_taken(pair.falls_through), pairs.not_taken(pair.jumps),
-                                        cell.program.name)
+                self.assertGreaterEqual(falls_through(pair.falls_through), falls_through(pair.jumps), cell.program.name)
 
 
 if __name__ == "__main__":

@@ -75,9 +75,9 @@ A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` k
 
 ## How it was checked
 
-- Every run gives the right output and executes exactly the instructions that a separate model expects.
-- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory, and a replay of the fetches 90,648 with fast and slower memory, all of programs that were not used to set them up. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
-- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
+- Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.
+- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory. A replay of the fetches predicts 90,648 with fast and slower memory. Each is the count of one path in a program that was not used to set the two up. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
+- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways, one per input, are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 40 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
 
