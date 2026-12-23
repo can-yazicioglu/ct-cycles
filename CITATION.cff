@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "ct-cycles: when does a core's timing mode hide a branch in constant-time code, and when does it expose it?"
+title: "ct-cycles: when does a core's timing mode hide a branch in compiled constant-time C, and when does it expose it?"
 type: software
 authors:
   - family-names: "Yazıcıoğlu"
