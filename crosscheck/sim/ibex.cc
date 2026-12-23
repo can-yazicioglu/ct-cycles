@@ -36,15 +36,14 @@ class Ibex : public Core {
     top_.p_cheriot__enable__shadow__i.set<uint32_t>(kOff);
     top_.p_cheriot__enable__cmp__i.set<uint32_t>(kOff);
     top_.p_data__tag__i.set<uint32_t>(kOff);
-
-    // Every request is granted at once.
-    top_.p_instr__gnt__i.set<bool>(true);
-    top_.p_data__gnt__i.set<bool>(true);
   }
 
   void set_reset(bool active) override { top_.p_rst__ni.set<bool>(!active); }
 
-  Requests settle(const Response& instruction, const Response& data) override {
+  Requests settle(const Response& instruction, const Response& data, const Grants& grants) override {
+    top_.p_instr__gnt__i.set<bool>(grants.instruction);
+    top_.p_data__gnt__i.set<bool>(grants.data);
+
     top_.p_instr__rvalid__i.set<bool>(instruction.valid);
     top_.p_instr__rdata__i.set<uint32_t>(instruction.data);
     top_.p_instr__rdata__intg__i.set<uint32_t>(integrity(instruction.data));

@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It also measures the corpus on Ibex with two other kinds of memory: with overlapping fetches, and with data that comes one cycle later. With the rest of the repository it shares the source code of the cores, the programs, the inputs and two definitions: what a count is, and which two secrets a difference compares. It shares no other code, except that `compare.py` reads the tables of both ways.
+This folder measures and evaluates the corpus again, in every setting of [docs/settings.md](../docs/settings.md) on Ibex `opentitan` without its cache and on CV32E40S. With memory that answers at once it also measures the variants with a value barrier, the programs with two equal arms and the random programs. With the rest of the repository it shares the source code of the cores, the programs, the inputs and two definitions: what a count is, and which two secrets a difference compares. It shares no other code, except that `compare.py` reads the tables of both ways.
 
 | | First way | Second way |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ This folder measures and evaluates the corpus again, its variants with a value b
 
 CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The two start programs call the function from other addresses with other instructions. A model of the instructions gives the paths and the expected outputs.
 
-`compare.py` holds the two against each other: every count of every input on Ibex `opentitan` and on CV32E40S, with the mode off and on, and every verdict.
+`compare.py` holds the two against each other: every count on Ibex `opentitan` and on CV32E40S, with the mode off and on, and every verdict.
 
 ## Use
 
@@ -27,7 +27,7 @@ This builds both simulators, measures every program and compares the tables in [
 
 ## Tables
 
-`counts.tsv` holds the corpus, `counts_barrier.tsv` its variants with a value barrier, `counts_arms.tsv` the programs with two equal arms and `counts_random.tsv` the random ones. They have one line for each program, start and input, and one column for each core and mode. `counts_memory.tsv` holds the corpus with the other two kinds of memory, for the first input of every path. There the end of a column says what comes later and by how many cycles, for example `fetch2` or `data1`. `start` is the entry address of the function modulo 4.
+`counts.tsv` holds the corpus, `counts_barrier.tsv` its variants with a value barrier, `counts_arms.tsv` the programs with two equal arms and `counts_random.tsv` the random ones. They have one line for each program, start and input, and one column for each core and mode. `counts_memory.tsv` holds the corpus with slower memory, for the first input of every path. There the end of a column says what comes later and by how many cycles: `fetch2` a fetch if the memory serves one at a time, `overlap2` a fetch if they overlap, and `data1` a load or store. `start` is the entry address of the function modulo 4.
 
 `verdicts.tsv` has one line for each core and program that executes different instructions for different secrets. `off` and `on` are the differences in cycles between two paths, `word` says what the mode does to them: `none` (zero in both), `exposed` (zero only with the mode off), `hidden` (zero only with the mode on), `turned` (the sign changes), `larger`, `smaller` or `same`.
 

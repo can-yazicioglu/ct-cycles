@@ -3,12 +3,11 @@
 
 Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
-with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus on Ibex
-with two other kinds of memory, for one input of every path: fetches that overlap, and data that
-comes one cycle later. verdicts.tsv has a line for each program of the corpus whose executed
-instructions depend on a secret, with the difference in cycles between two paths in both modes and a
-word for what the mode does to it. With --check nothing is written, and the tables have to be the
-same as before.
+with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus with
+slower memory, for one input of every path. verdicts.tsv has a line for each program of the corpus
+whose executed instructions depend on a secret, with the difference in cycles between two paths in
+both modes and a word for what the mode does to it. With --check nothing is written, and the tables
+have to be the same as before.
 """
 
 import argparse
@@ -18,7 +17,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 
-from cores import BUILD, CORES, HERE, IBEX, ROOT, Core
+from cores import CORES, CV32E40S, CV32E40S_UNHARDENED_PC, HERE, IBEX, ROOT, Core
 from paths import check_counts, compared_inputs, effect, first_inputs, trace_inputs
 from programs import ASSEMBLY, load_cells
 
@@ -33,15 +32,22 @@ class Setting:
     mode: str
     fetch_delay: int = 0  # how much later than in the next cycle a fetch is answered
     data_delay: int = 0   # the same for a load or store
+    overlap: bool = False  # the memory accepts a fetch while another one is on its way
 
     def __str__(self):
         name = f"{self.core.name}.{self.mode}"
-        delays = {"fetch": self.fetch_delay, "data": self.data_delay}
+        delays = {"overlap" if self.overlap else "fetch": self.fetch_delay, "data": self.data_delay}
         return ".".join([name, *(f"{port}{delay}" for port, delay in delays.items() if delay)])
 
 
 SETTINGS = [Setting(core, mode) for core in CORES for mode in MODES]
-OTHER_MEMORY = [Setting(IBEX, mode, *delays) for mode in MODES for delays in ((1, 0), (2, 0), (3, 0), (0, 1))]
+# The corpus is measured in more settings.
+CORPUS_CORES = (IBEX, CV32E40S, CV32E40S_UNHARDENED_PC)
+CORPUS_SETTINGS = [Setting(core, mode) for core in CORPUS_CORES for mode in MODES]
+SLOWER_MEMORY = [
+    *(Setting(core, mode, delay) for core in CORPUS_CORES for mode in MODES for delay in (1, 2, 3)),
+    *(Setting(IBEX, mode, delay, overlap=True) for mode in MODES for delay in (1, 2, 3)),
+    *(Setting(IBEX, mode, delay, data_delay=1) for mode in MODES for delay in (0, 1, 2, 3))]
 
 
 def job_text(cell, mode_value):
@@ -61,10 +67,9 @@ def job_text(cell, mode_value):
 def measure(setting, cell):
     """Runs all inputs of one program and returns one count per input."""
     core, where = setting.core, f"{setting}, {cell.program}, start {cell.start}"
-    folder = BUILD / core.name
     wanted_mode = core.mode_values[setting.mode]
-    delays = str(setting.fetch_delay), str(setting.data_delay)
-    result = subprocess.run([folder / "simulator", folder / "start.bin", *delays],
+    memory = map(str, (setting.fetch_delay, setting.data_delay, int(setting.overlap)))
+    result = subprocess.run([core.folder / "simulator", core.folder / "start.bin", *memory],
                             input=job_text(cell, wanted_mode), capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(f"{where}: {result.stderr.strip()}")
@@ -124,7 +129,7 @@ def verdict_table(cells, traces, counts):
         if pair is None:
             continue
         a, b = pair
-        for core in CORES:
+        for core in CORPUS_CORES:
             values = [counts[Setting(core, mode), index] for mode in MODES]
             off, on = (value[a] - value[b] for value in values)
             rows.append((core.name, cell.program, cell.start, off, on, effect(off, on)))
@@ -143,13 +148,14 @@ def main():
         traces = [trace_inputs(cell) for cell in cells]
         if group in ASSEMBLY:
             cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
-        counts = measure_all(cells, SETTINGS, arguments.jobs)
-        tables[name] = count_table(cells, traces, SETTINGS, counts)
+        settings = CORPUS_SETTINGS if group == "corpus" else SETTINGS
+        counts = measure_all(cells, settings, arguments.jobs)
+        tables[name] = count_table(cells, traces, settings, counts)
         if group == "corpus":
             tables["verdicts.tsv"] = verdict_table(cells, traces, counts)
             cells, traces = zip(*map(first_inputs, cells, traces))
-            counts = measure_all(cells, OTHER_MEMORY, arguments.jobs)
-            tables["counts_memory.tsv"] = count_table(cells, traces, OTHER_MEMORY, counts)
+            counts = measure_all(cells, SLOWER_MEMORY, arguments.jobs)
+            tables["counts_memory.tsv"] = count_table(cells, traces, SLOWER_MEMORY, counts)
 
     different = False
     for name, text in tables.items():

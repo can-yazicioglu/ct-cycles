@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yowasp_yosys
 
-from cores import BUILD, CORES, HERE, ROOT, read_configuration
+from cores import CORES, HERE, ROOT, read_configuration
 from split_model import split_model
 
 # The Python package yowasp-yosys holds Yosys and the C++ headers that a CXXRTL model needs.
@@ -134,7 +134,7 @@ def main():
     for core in CORES:
         # Yosys runs in a sandbox that does not follow links, so it gets resolved paths.
         tree = (ROOT / "third_party" / core.source).resolve()
-        folder = BUILD.resolve() / core.name
+        folder = core.folder.resolve()
         folder.mkdir(parents=True, exist_ok=True)
         check_commit(core, tree, sources)
         print(f"{core.name}: translate", flush=True)

@@ -1,11 +1,12 @@
 // Test bench: runs one program with a list of inputs and prints the cycles of each timed call.
 //
-// Usage: <simulator> <start-up program> <delay of fetches> <delay of data> < <jobs>
+// Usage: <simulator> <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1> < <jobs>
 //
 // The two delays say how many cycles later than in the next one an answer arrives.
 // jobs.h describes the jobs. One line comes out per input: its name, the control register as read
 // back, the cycles of each call.
 
+#include <algorithm>
 #include <deque>
 #include <exception>
 #include <fstream>
@@ -36,8 +37,31 @@ constexpr size_t kCalls = 2;
 constexpr int kResetCycles = 8;
 constexpr uint64_t kCycleLimit = 200000;
 
-struct Delays {
-  size_t fetches, data;
+struct Timing {
+  size_t fetch_delay, data_delay;
+  bool overlap;  // the memory accepts a fetch while the answer to another one is on its way
+};
+
+// One side of the memory. A response is on its way for `delay` cycles before it reaches the core.
+class Port {
+ public:
+  Port(size_t delay, bool overlap) : overlap_(overlap), coming_(delay) {}
+
+  bool accepts() const {
+    return overlap_ || std::none_of(coming_.begin(), coming_.end(), [](const Response& r) { return r.valid; });
+  }
+
+  // Takes the response to the request of this cycle and returns what the core sees in the next one.
+  Response pass(const Response& response) {
+    coming_.push_back(response);
+    const Response next = coming_.front();
+    coming_.pop_front();
+    return next;
+  }
+
+ private:
+  bool overlap_;
+  std::deque<Response> coming_;  // one for each cycle, valid or not
 };
 
 struct Outcome {
@@ -56,7 +80,7 @@ void check_outputs(const Input& input, const Memory& memory, uint32_t result) {
 
 // Every run starts with a core and a memory that have never been used, so no run can depend on the
 // ones before it.
-Outcome run(const Bytes& startup, const Delays& delays, const Jobs& jobs, const Input& input) {
+Outcome run(const Bytes& startup, const Timing& timing, const Jobs& jobs, const Input& input) {
   Memory memory;
   memory.write_bytes(kVectors, startup);
   for (const auto& [address, bytes] : jobs.program) memory.write_bytes(address, bytes);
@@ -67,33 +91,30 @@ Outcome run(const Bytes& startup, const Delays& delays, const Jobs& jobs, const 
   std::unique_ptr<Core> core = make_core();
   core->set_reset(true);
   for (int i = 0; i < kResetCycles; i++) {
-    core->settle({}, {});
+    core->settle({}, {}, {});
     core->clock_edge();
   }
   core->set_reset(false);
 
   Outcome outcome;
   Response instruction, data;
-  std::deque<Response> fetched(delays.fetches), loaded(delays.data);  // answers on their way, one for each cycle
+  Port fetches(timing.fetch_delay, timing.overlap), accesses(timing.data_delay, false);
   bool running = false;  // from the first mark on
   uint64_t started = 0;
   size_t results = 0;
   for (uint64_t cycle = 0; cycle < kCycleLimit; cycle++) {
-    const Requests requests = core->settle(instruction, data);
+    const Grants grants{fetches.accepts(), accesses.accepts()};
+    const Requests requests = core->settle(instruction, data, grants);
     if (const char* alarm = core->alarm()) fail(std::string("alarm: ") + alarm);
     if (running && core->asleep()) fail("the core went to sleep");
 
-    // Both ports accept each request in the cycle in which it is made, and answer in the next cycle or
-    // that much later.
     const Request& fetch = requests.instruction;
-    fetched.push_back({fetch.valid, fetch.valid ? memory.read_word(fetch.address) : 0});
-    instruction = fetched.front();
-    fetched.pop_front();
+    const bool fetched = fetch.valid && grants.instruction;
+    instruction = fetches.pass({fetched, fetched ? memory.read_word(fetch.address) : 0});
     const Request& access = requests.data;
-    loaded.push_back({access.valid, access.valid && !access.write ? memory.read_word(access.address) : 0});
-    data = loaded.front();
-    loaded.pop_front();
-    if (access.valid && access.write) {
+    const bool accessed = access.valid && grants.data;
+    data = accesses.pass({accessed, accessed && !access.write ? memory.read_word(access.address) : 0});
+    if (accessed && access.write) {
       switch (access.address) {
         case kStart:
           started = cycle;
@@ -126,11 +147,11 @@ Outcome run(const Bytes& startup, const Delays& delays, const Jobs& jobs, const 
   fail("no end within the cycle limit");
 }
 
-void run_all(const Bytes& startup, const Delays& delays, const Jobs& jobs) {
+void run_all(const Bytes& startup, const Timing& timing, const Jobs& jobs) {
   for (const Input& input : jobs.inputs) {
     Outcome outcome;
     try {
-      outcome = run(startup, delays, jobs, input);
+      outcome = run(startup, timing, jobs, input);
     } catch (const std::exception& error) {
       fail(input.name + ": " + error.what());
     }
@@ -143,15 +164,16 @@ void run_all(const Bytes& startup, const Delays& delays, const Jobs& jobs) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 4) {
-    std::cerr << "usage: " << argv[0] << " <start-up program> <delay of fetches> <delay of data> < <jobs>\n";
+  if (argc != 5) {
+    std::cerr << "usage: " << argv[0]
+              << " <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1> < <jobs>\n";
     return 2;
   }
   try {
     std::ifstream file(argv[1], std::ios::binary);
     const Bytes startup{std::istreambuf_iterator<char>(file), {}};
     if (startup.empty()) fail("cannot read the start-up program");
-    run_all(startup, {std::stoul(argv[2]), std::stoul(argv[3])}, read_jobs(std::cin));
+    run_all(startup, {std::stoul(argv[2]), std::stoul(argv[3]), std::stoul(argv[4]) != 0}, read_jobs(std::cin));
   } catch (const std::exception& error) {
     std::cerr << error.what() << "\n";
     return 1;

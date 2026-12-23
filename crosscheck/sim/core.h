@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <memory>
 
-// What a core asks for in a clock cycle. The bench grants every request in the same cycle.
+// What a core asks for in a clock cycle. It repeats a request until the memory accepts it.
 struct Request {
   bool valid = false;
   bool write = false;
@@ -26,6 +26,12 @@ struct Requests {
   Request data;
 };
 
+// Whether the memory accepts a request in this cycle.
+struct Grants {
+  bool instruction = true;
+  bool data = true;
+};
+
 class Core {
  public:
   virtual ~Core() = default;
@@ -33,7 +39,7 @@ class Core {
   virtual void set_reset(bool active) = 0;
 
   // First part of a clock cycle: the responses arrive, the logic settles, the requests are read.
-  virtual Requests settle(const Response& instruction, const Response& data) = 0;
+  virtual Requests settle(const Response& instruction, const Response& data, const Grants& grants) = 0;
 
   // Second part of a clock cycle: the rising edge.
   virtual void clock_edge() = 0;

@@ -118,4 +118,4 @@ Of the 229 pairs of a barrier program and a start address, 16 have the machine c
 
 **The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache or fetches that overlap.
+Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache, fetches that overlap or slower data memory.

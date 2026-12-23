@@ -12,11 +12,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from ctcycles import measure  # noqa: E402
 
-SETTINGS = [(core, mode) for core in ("ibex-opentitan", "cv32e40s") for mode in ("off", "on")]
-# The settings with another memory: the name in results/, the mode, the extra cycles per fetch, and the name there.
-OTHER_MEMORY = [(f"ibex-opentitan-{memory}", mode, wait, f"ibex-opentitan.{mode}.{there}") for mode in ("off", "on")
-                for memory, wait, there in (("overlap", 1, "fetch1"), ("overlap", 2, "fetch2"), ("overlap", 3, "fetch3"),
-                                            ("slow-data", 0, "data1"))]
+MODES = ("off", "on")
+CORES = {group: ("ibex-opentitan", "cv32e40s") for group in ("barrier", "arms", "random")}
+CORES["corpus"] = (*CORES["arms"], "cv32e40s-unhardened-pc")
+# The settings with slower memory: the target in results/, the extra cycles per fetch, and the name of the other way.
+SLOWER_MEMORY = [
+    *((core, wait, f"{core}.{{}}.fetch{wait}") for core in CORES["corpus"] for wait in (1, 2, 3)),
+    *(("ibex-opentitan-overlap", wait, f"ibex-opentitan.{{}}.overlap{wait}") for wait in (1, 2, 3)),
+    ("ibex-opentitan-slow-data", 0, "ibex-opentitan.{}.data1"),
+    *(("ibex-opentitan-slow-data", wait, f"ibex-opentitan.{{}}.fetch{wait}.data1") for wait in (1, 2, 3))]
 
 
 def table(path):
@@ -28,26 +32,27 @@ def table(path):
 def first_counts(group):
     """{(program, start, input, setting): cycles}. The tables hold one count for each path."""
     out = {}
-    cells = measure.cells_of(group)
-    for core, mode in SETTINGS:
-        by_path = measure.load(group, core)
-        for cell in cells:
-            for path in cell.paths:
-                (cycles,) = by_path[cell.program.name, cell.start, path.number][mode, 0]
-                for name in path.inputs:
-                    out[cell.program.name, str(cell.start), name, f"{core}.{mode}"] = str(cycles)
+    tables = {core: measure.load(group, core) for core in CORES[group]}
+    for cell in measure.cells_of(group):
+        for path in cell.paths:
+            for core, by_path in tables.items():
+                for mode in MODES:
+                    (cycles,) = by_path[cell.program.name, cell.start, path.number][mode, 0]
+                    for name in path.inputs:
+                        out[cell.program.name, str(cell.start), name, f"{core}.{mode}"] = str(cycles)
     return out
 
 
-def first_counts_with_other_memory():
-    """The same for the corpus with another memory, for the first input of every path."""
-    tables = {target: measure.load("corpus", target) for target, *_ in OTHER_MEMORY}
+def first_counts_with_slower_memory():
+    """The same for the corpus with slower memory, for the first input of every path."""
+    tables = {target: measure.load("corpus", target) for target, *_ in SLOWER_MEMORY}
     out = {}
     for cell in measure.cells_of("corpus"):
         for path in cell.paths:
-            for target, mode, wait, setting in OTHER_MEMORY:
-                (cycles,) = tables[target][cell.program.name, cell.start, path.number][mode, wait]
-                out[cell.program.name, str(cell.start), path.inputs[0], setting] = str(cycles)
+            for target, wait, setting in SLOWER_MEMORY:
+                for mode in MODES:
+                    (cycles,) = tables[target][cell.program.name, cell.start, path.number][mode, wait]
+                    out[cell.program.name, str(cell.start), path.inputs[0], setting.format(mode)] = str(cycles)
     return out
 
 
@@ -57,11 +62,10 @@ def second_counts(name):
 
 
 def first_verdicts():
-    """The rows of the setting that both ways measure: memory that answers at once."""
+    """The rows for memory that answers at once, on the cores of the other way."""
     _, lines = table(measure.RESULTS / "differences.tsv")
-    cores = {core for core, _ in SETTINGS}
     return {(core, program, start): tuple(verdict) for core, wait, program, start, *verdict in lines
-            if core in cores and wait == "0"}
+            if core in CORES["corpus"] and wait == "0"}
 
 
 def second_verdicts():
@@ -79,7 +83,7 @@ def compare(what, first, second):
 
 def main():
     answers = [compare("counts of the corpus", first_counts("corpus"), second_counts("counts.tsv")),
-               compare("counts with another memory", first_counts_with_other_memory(),
+               compare("counts with slower memory", first_counts_with_slower_memory(),
                        second_counts("counts_memory.tsv")),
                compare("counts with a value barrier", first_counts("barrier"), second_counts("counts_barrier.tsv")),
                compare("counts of equal arms", first_counts("arms"), second_counts("counts_arms.tsv")),

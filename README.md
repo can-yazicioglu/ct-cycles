@@ -71,7 +71,7 @@ A value barrier hides the mask from the compiler. It does not help the 20 builds
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to complete them, 19,856 for fast memory and 89,352 for every speed. None is wrong. [docs/rule.md](docs/rule.md) says what they do not cover.
-- A second simulator and a second evaluation share no code with the first. All 64,704 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
+- A second simulator and a second evaluation share no code with the first. All 81,860 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 38 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
 

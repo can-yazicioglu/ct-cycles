@@ -25,17 +25,17 @@ class Cv32e40s : public Core {
     top_.p_dm__halt__addr__i.set<uint32_t>(kVectors);
     top_.p_dm__exception__addr__i.set<uint32_t>(kVectors);
     top_.p_fetch__enable__i.set<bool>(true);
-
-    // Every request is granted at once. The core checks the inverted copy of each handshake signal.
-    top_.p_instr__gnt__i.set<bool>(true);
-    top_.p_instr__gntpar__i.set<bool>(false);
-    top_.p_data__gnt__i.set<bool>(true);
-    top_.p_data__gntpar__i.set<bool>(false);
   }
 
   void set_reset(bool active) override { top_.p_rst__ni.set<bool>(!active); }
 
-  Requests settle(const Response& instruction, const Response& data) override {
+  Requests settle(const Response& instruction, const Response& data, const Grants& grants) override {
+    // The core checks the inverted copy of each handshake signal.
+    top_.p_instr__gnt__i.set<bool>(grants.instruction);
+    top_.p_instr__gntpar__i.set<bool>(!grants.instruction);
+    top_.p_data__gnt__i.set<bool>(grants.data);
+    top_.p_data__gntpar__i.set<bool>(!grants.data);
+
     top_.p_instr__rvalid__i.set<bool>(instruction.valid);
     top_.p_instr__rvalidpar__i.set<bool>(!instruction.valid);
     top_.p_instr__rdata__i.set<uint32_t>(instruction.data);

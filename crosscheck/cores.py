@@ -1,7 +1,7 @@
 """The two cores: their sources, their configuration and their timing mode."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +25,11 @@ class Core:
     mode_register: int
     mode_values: dict  # value to write per mode
     mode_mask: int  # bits of the register that must read back as written
+    simulator: str = ""  # name of the core that shares its simulator, empty if it has its own
+
+    @property
+    def folder(self):
+        return BUILD / (self.simulator or self.name)
 
 
 IBEX = Core(
@@ -82,6 +87,10 @@ CV32E40S = Core(
     mode_values={"off": 0x18, "on": 0x19},
     mode_mask=0xFFFFFFFF,
 )
+
+# Without the checks of the program counter, which add a cycle to a branch that is not taken.
+CV32E40S_UNHARDENED_PC = replace(CV32E40S, name="cv32e40s-unhardened-pc", simulator="cv32e40s",
+                                 mode_values={"off": 0x10, "on": 0x11})
 
 CORES = (IBEX, CV32E40S)
 

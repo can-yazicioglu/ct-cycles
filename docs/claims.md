@@ -34,7 +34,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
 | Two rules predict the counts of programs that were not used to complete them, 19,856 for fast memory and 89,352 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
-| A second simulator and a second evaluation share no code with the first. All 64,704 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
+| A second simulator and a second evaluation share no code with the first. All 81,860 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
 | Each of 38 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
 | The demo downloads Ibex, builds it and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares the numbers on this page with the results (about five minutes). `make verify` measures everything again (about an hour). | tools/demo.py, Makefile |
