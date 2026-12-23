@@ -137,8 +137,10 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/differences.tsv](../results/differences.tsv), [tests/test_report.py](../tests/test_report.py)
 - No code of the corpus has two such arms.
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
-- 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8.
+- 600 programs try this, with two copies of an arm, down to the registers. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), [results/arms/](../results/arms)
+- If one arm stores the value that it has just loaded and the other one an older value, only the first one has to wait, and with memory that answers at once it takes one cycle more on both cores.
+  - Evidence: [tests/test_bench.py](../tests/test_bench.py), Arms
 - CV32E40S without PC hardening gives the same numbers. With the mode off, none of these programs takes the same time on both paths if its arms lie at the same address modulo 4.
   - Evidence: [results/summary.json](../results/summary.json), equal arms, [tests/test_report.py](../tests/test_report.py)
 - Slower memory stands for 1, 2 and 3 extra cycles per fetch together.

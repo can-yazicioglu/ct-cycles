@@ -610,9 +610,12 @@ CLAIMS = [Claim(*c) for c in (
      "them equal.",
      "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
-    ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this. They have {len(assembly.SHAPES)} arms of one to "
+    ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this, with two copies of an arm, down to the "
+     f"registers. They have {len(assembly.SHAPES)} arms of one to "
      f"{max(map(len, assembly.SHAPES))} instructions, among them loads, multiplications and divisions, and place the two copies "
      "of an arm at every pair of even addresses modulo 8.", "ctcycles/assembly.py, results/arms/"),
+    ("docs/rule.md", "If one arm stores the value that it has just loaded and the other one an older value, only the first one has to "
+     "wait, and with memory that answers at once it takes one cycle more on both cores.", "tests/test_bench.py, Arms"),
     ("docs/rule.md", "CV32E40S without PC hardening gives the same numbers. With the mode off, none of these programs takes the "
      "same time on both paths if its arms lie at the same address modulo 4.", f"{NUMBERS}, equal arms, tests/test_report.py"),
     ("docs/rule.md", "Slower memory stands for {}, {} and {} extra cycles per fetch together.".format(*measure.WAITS[1:]),

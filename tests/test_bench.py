@@ -162,6 +162,26 @@ class Turns(unittest.TestCase):
             measure.measure([cell("corpus", "ct_csubq.clang15-O1")], target, (5,), 1)
 
 
+class Arms(unittest.TestCase):
+    def test_the_same_instructions_on_other_registers(self):
+        """Both arms load two words and store one of them. The one that stores the word loaded last has to wait for it, so with
+        the mode on it takes one cycle more. The programs with two equal arms use copies, down to the registers."""
+        first, second = "9441" "d841" "94c5", "9441" "d841" "98c5"  # lw a3, 0(a1); lw a4, 4(a1); sw a3, 8(a1) or sw a4, 8(a1)
+        prototype = next(p for p in programs.load_programs("assembly") if p.group == "arms")
+        for taken, later in ((second, 1), (first, 0)):
+            code = bytes.fromhex("09c5" + first + "29a0" + taken + "09a0"  # beqz a0, 1f; ...; j 2f; 1: ...; j 2f
+                                 "3285" "8280")                            # 2: mv a0, a2; ret
+            c, = measure.cells_from([prototype._replace(name="arms", size=len(code), code={
+                0: programs.Code(layout.CODE_BASE, ((layout.CODE_BASE, code),))})], assembly.functions())
+            falls_through, jumps = pairs.pair_of(c)
+            for target in ("ibex-opentitan", "cv32e40s"):
+                found = measure.measure([c], target, (0,), 1)["on", 0]
+                (fell,), (jumped,) = (found["arms", 0, path.number] for path in (falls_through, jumps))
+                costs = rule.COSTS[target, "on"]
+                self.assertEqual(jumped - fell, later, target)
+                self.assertEqual(rule.predict(jumps.steps, costs) - rule.predict(falls_through.steps, costs), later, target)
+
+
 class Address(unittest.TestCase):
     def test_four_bytes_further_a_count_can_change(self):
         """Ibex fetches lines of eight bytes, and the tables hold functions at 0 and 2 modulo 8 only."""
