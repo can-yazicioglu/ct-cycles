@@ -1,5 +1,6 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
 import unittest
+from functools import cache
 from unittest import mock
 
 from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, programs, rule
@@ -7,6 +8,7 @@ from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, prog
 TARGET = "hazard3-parameters"  # the smallest model
 
 
+@cache
 def cell(group, name, start=0):
     return next(c for c in measure.cells_of(group) if c.program.name == name and c.start == start)
 
