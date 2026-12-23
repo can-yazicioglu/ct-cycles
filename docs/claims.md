@@ -90,9 +90,9 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md), What this does not show, [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
 - `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested. OpenTitan's library guards its select against such a branch (docs/repairs.md), and for most keys it switches the mode on together with random dummy instructions, which were off here (sources).
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/sources.md](sources.md), Documents, Compilers
-- All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
+- All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried. Frank Denis saw no such branch from GCC 16.1 in two similar functions.
   - Evidence: [results/summary.json](../results/summary.json), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
-- Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` Ibex. Schneider and others found branches on secrets in algorithms from cryptographic libraries, and Liu and others in whole libraries. Frank Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
+- Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` Ibex. Schneider and others found branches on secrets in algorithms from cryptographic libraries, and Liu and others in whole libraries. Frank Denis showed how clang makes such branches for RV32, and Van Dijck and others how GCC does in 64-bit comparisons. No source was found that measures what switching such a mode on does to a branch with unequal arms.
   - Evidence: [docs/sources.md](sources.md), Related work
 - The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).
   - Evidence: [THIRD_PARTY.md](../THIRD_PARTY.md)
@@ -255,6 +255,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions
 - constant-time-mcu built the same 82 builds with two published sets of them, without the flag that is for x86 only, and all 82 keep the branch.
   - Evidence: [docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/rq3.md), S3 flags, S3 and S4 flags
+- The coding rules of NaCl from 2011 count every comparison in C as a branch
+  - Evidence: [docs/sources.md](sources.md), Compilers
 - With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - begin at the same address modulo 4 and end with a jump

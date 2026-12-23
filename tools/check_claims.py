@@ -553,15 +553,17 @@ CLAIMS = [Claim(*c) for c in (
      "which were off here (sources).", "ctcycles/cores.py, docs/sources.md, Documents, Compilers"),
     ("README.md", f"All {MAIN['codes']} codes come from {in_words(S['functions that branch on a secret']).lower()} small functions "
      f"that follow code known to break, and {OLDEST['of no other compiler']} of them from clang {next(iter(COMPILERS.values()))} "
-     "only. No library was compiled, so these numbers are no rates. GCC was not tried.",
+     "only. No library was compiled, so these numbers are no rates. GCC was not tried. Frank Denis saw no such branch from GCC 16.1 "
+     "in two similar functions.",
      f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same "
      "either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two "
      "arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without "
      "the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` "
      "Ibex. Schneider and others found branches on secrets in algorithms from cryptographic libraries, and Liu and others in "
-     "whole libraries. Frank Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to "
-     "a branch with unequal arms.", "docs/sources.md, Related work"),
+     "whole libraries. Frank Denis showed how clang makes such branches for RV32, and Van Dijck and others how GCC does in 64-bit "
+     "comparisons. No source was found that measures what switching such a mode on does to a branch with unequal arms.",
+     "docs/sources.md, Related work"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
 
@@ -725,6 +727,7 @@ CLAIMS = [Claim(*c) for c in (
      f"them, without the flag that is for x86 only, and all {S['builds that branch on a secret']} keep the branch.",
      "[docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/"
      "rq3.md), S3 flags, S3 and S4 flags"),
+    ("docs/repairs.md", "The coding rules of NaCl from 2011 count every comparison in C as a branch", "docs/sources.md, Compilers"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
      "at start address 2, and in {} with slower instruction memory.".format(

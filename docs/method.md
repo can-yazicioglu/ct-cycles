@@ -84,4 +84,4 @@ Most codes have two paths, and the difference is the count of the path on which 
 - A simulation of source code says nothing about a finished chip, and a count of cycles says nothing about power.
 - Nothing competes for the bus here, and no fault is injected.
 - A difference in cycles means that the total time depends on the secret. Whether somebody could measure it in a product, and what it would tell, is another question. No attack was tried.
-- An observer of the total time is a weak one. The usual rule for constant-time code assumes that the address of every instruction, load and store is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).
+- An observer of the total time is a weak one, although it was enough for an attack on another microcontroller ([Van Dijck and others](sources.md#compilers)). The usual rule for constant-time code assumes that the address of every instruction, load and store is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).
