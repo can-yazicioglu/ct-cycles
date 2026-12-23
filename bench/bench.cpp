@@ -1,11 +1,10 @@
 // Test bench for one core, driven through the ports of rtl/core_port_*.sv.
 //
 // It reads a job from standard input: the guest program that calls the measured function, then for
-// every cell the code of the function and for every input its arguments, buffers and expected
-// outputs.
-// Each input runs on a fresh model of the core, from reset, so nothing carries over from one
-// input to the next. The function is called more than once in a run. The later calls show what a
-// cache or a branch predictor remembers.
+// every cell the code of the function and its runs. A run is a list of calls, and each call has its
+// own arguments, buffers and expected outputs.
+// Each run starts on a fresh model of the core, from reset, so nothing carries over from one run to
+// the next. The later calls of a run show what a cache or a branch predictor remembers.
 //
 // The clock is read outside the core. A count is the number of cycles between the moments in
 // which the memory accepts two marker stores, one right before the call and one right after it.
@@ -33,7 +32,7 @@ struct Options {
   uint32_t mode = 0;       // value written to the control register that holds the timing mode
   unsigned wait = 0;       // extra cycles for every instruction fetch
   bool overlap = false;    // accept a fetch in every cycle, even while others are on their way
-  unsigned calls = 2;      // calls of the function in one run
+  unsigned data_wait = 0;  // extra cycles for every load and store
   uint32_t delay = 1;      // turns of the start-up loop, long enough for a cache to clear itself
   int seed = 0;            // 0 starts every register at zero, anything else at random values
   bool trace = false;      // print every retired instruction with its cycle
@@ -138,9 +137,9 @@ class Port {
 
 class Run {
  public:
-  Run(const Options& options, const Guest& guest, const Cell& cell, const Input& input)
-      : options_(options), guest_(guest), cell_(cell), input_(input),
-        instr_(options.wait, options.overlap), data_(0) {
+  Run(const Options& options, const Guest& guest, const Cell& cell, const std::vector<Input>& inputs)
+      : options_(options), guest_(guest), cell_(cell), inputs_(inputs),
+        instr_(options.wait, options.overlap), data_(options.data_wait) {
     // Ibex looks for this switch and would print the names of its memories if a random start value
     // happened to set it.
     const char* arguments[] = {"bench", "+show_mem_paths=0"};
@@ -227,15 +226,18 @@ class Run {
   }
 
   void prepare() {
-    if (outcome_.calls.size() == options_.calls) {
+    if (outcome_.calls.size() == inputs_.size()) {
       done_ = true;
       return;
     }
-    for (const Segment& s : input_.fill) memory_.load(s);
-    memory_.write_word(CALL_BLOCK + CALL_TARGET, cell_.entry);
-    for (int i = 0; i < 4; i++) memory_.write_word(CALL_BLOCK + CALL_ARGS + 4 * i, input_.args[i]);
     outcome_.calls.emplace_back();
+    for (const Segment& s : input().fill) memory_.load(s);
+    memory_.write_word(CALL_BLOCK + CALL_TARGET, cell_.entry);
+    for (int i = 0; i < 4; i++) memory_.write_word(CALL_BLOCK + CALL_ARGS + 4 * i, input().args[i]);
   }
+
+  // The input of the current call.
+  const Input& input() const { return inputs_[outcome_.calls.size() - 1]; }
 
   void mark() {
     marks_++;
@@ -254,21 +256,21 @@ class Run {
       for (int i = 0; i < 4; i++)
         call.trace_hash = (call.trace_hash ^ (pc >> 8 * i & 0xff)) * 0x100000001b3;
       if (options_.trace)
-        std::printf("trace %s %s %zu %llu %08x\n", cell_.name.c_str(), input_.name.c_str(),
+        std::printf("trace %s %s %zu %llu %08x\n", cell_.name.c_str(), input().name.c_str(),
                     outcome_.calls.size(), static_cast<unsigned long long>(cycle_ - started_), pc);
     }
   }
 
   void check(uint32_t result) {
-    if (input_.returns && result != input_.result) fail("wrong result");
-    for (const Segment& s : input_.want)
+    if (input().returns && result != input().result) fail("wrong result");
+    for (const Segment& s : input().want)
       if (!memory_.holds(s)) fail("wrong buffer");
   }
 
   const Options& options_;
   const Guest& guest_;
   const Cell& cell_;
-  const Input& input_;
+  const std::vector<Input>& inputs_;
 
   VerilatedContext context_;
   std::unique_ptr<Vcore_port> core_;
@@ -300,8 +302,8 @@ Segment parse_segment(std::istringstream& line) {
   return {parse_word(address), parse_bytes(bytes)};
 }
 
-void report(const Cell& cell, const Input& input, const Outcome& outcome) {
-  std::printf("%s %s %x", cell.name.c_str(), input.name.c_str(), outcome.mode);
+void report(const Cell& cell, const std::string& name, const Outcome& outcome) {
+  std::printf("%s %s %x", cell.name.c_str(), name.c_str(), outcome.mode);
   for (const Call& c : outcome.calls)
     std::printf(" %llu:%llu:%016llx", static_cast<unsigned long long>(c.cycles),
                 static_cast<unsigned long long>(c.instructions),
@@ -309,11 +311,12 @@ void report(const Cell& cell, const Input& input, const Outcome& outcome) {
   std::printf(" %s\n", outcome.problem.empty() ? "ok" : ("FAILED: " + outcome.problem).c_str());
 }
 
-// The job is a list of lines. The first word says what the line holds.
+// The job is a list of lines. The first word says what the line holds. An input is one call, and a
+// run makes the calls that were listed since the last one. It carries the name of its first input.
 int run_job(const Options& options, std::istream& job) {
   Guest guest;
   Cell cell;
-  Input input;
+  std::vector<Input> inputs;
   bool valid = true;
   std::string text;
   while (std::getline(job, text)) {
@@ -332,7 +335,7 @@ int run_job(const Options& options, std::istream& job) {
     } else if (word == "load") {
       cell.code.push_back(parse_segment(line));
     } else if (word == "input") {
-      input = Input();
+      Input& input = inputs.emplace_back();
       line >> input.name >> a >> b >> c >> d >> result;
       input.args[0] = parse_word(a);
       input.args[1] = parse_word(b);
@@ -341,13 +344,14 @@ int run_job(const Options& options, std::istream& job) {
       input.returns = result != "-";
       if (input.returns) input.result = parse_word(result);
     } else if (word == "fill") {
-      input.fill.push_back(parse_segment(line));
+      inputs.back().fill.push_back(parse_segment(line));
     } else if (word == "want") {
-      input.want.push_back(parse_segment(line));
+      inputs.back().want.push_back(parse_segment(line));
     } else if (word == "run") {
-      const Outcome outcome = Run(options, guest, cell, input).go();
+      const Outcome outcome = Run(options, guest, cell, inputs).go();
       valid &= outcome.problem.empty();
-      report(cell, input, outcome);
+      report(cell, inputs.front().name, outcome);
+      inputs.clear();
     } else if (!word.empty()) {
       throw std::runtime_error("unknown word in the job: " + word);
     }
@@ -372,7 +376,7 @@ int main(int argc, char** argv) {
     const unsigned long value = std::stoul(argv[++i], nullptr, 0);
     if (name == "--mode") options.mode = uint32_t(value);
     else if (name == "--wait") options.wait = unsigned(value);
-    else if (name == "--calls") options.calls = unsigned(value);
+    else if (name == "--data-wait") options.data_wait = unsigned(value);
     else if (name == "--delay") options.delay = uint32_t(value);
     else if (name == "--seed") options.seed = int(value);
     else {

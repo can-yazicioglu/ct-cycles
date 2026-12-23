@@ -53,7 +53,7 @@ def markdown(head, body):
 # this kind do not break.
 
 def setting(target, wait, call="any"):
-    return S["start 0 by setting"][f"{target}, {wait} wait states, call {call}"]
+    return S["start 0 by setting"][f"{target}, {wait} wait states, {call} call"]
 
 
 def off_to_on(found):
@@ -68,7 +68,8 @@ def readme_settings():
     chosen = (("Ibex, as above", "ibex-opentitan", 0, "any"),
               ("1 extra cycle per fetch", "ibex-opentitan", 1, "any"),
               ("1 extra cycle, fetches overlap", "ibex-opentitan-overlap", 1, "any"),
-              ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1, 2),
+              ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1, "last"),
+              ("1 extra cycle per load and store", "ibex-opentitan-slow-data", 0, "any"),
               ("CV32E40S with PC hardening", "cv32e40s", 0, "any"),
               ("CV32E40S without PC hardening", "cv32e40s-unhardened-pc", 0, "any"))
     return markdown(["Setting", "Time differs, off → on", "Exposed / hidden"],
@@ -87,8 +88,9 @@ def grid(columns):
 
 
 GRIDS = {
-    "Ibex without its cache": (("One at a time", "ibex-opentitan", "any"), ("Overlapping", "ibex-opentitan-overlap", "any")),
-    "Ibex with its cache": (("First call, cold", "ibex-opentitan-cache", 1), ("Second call, warm", "ibex-opentitan-cache", 2)),
+    "Ibex without its cache": (("One by one", "ibex-opentitan", "any"), ("Overlap", "ibex-opentitan-overlap", "any"),
+                               ("Slower data", "ibex-opentitan-slow-data", "any")),
+    "Ibex with its cache": (("Cold cache", "ibex-opentitan-cache", "first"), ("Warm cache", "ibex-opentitan-cache", "last")),
     "CV32E40S": (("With PC hardening", "cv32e40s", "any"), ("Without it", "cv32e40s-unhardened-pc", "any"))}
 
 
@@ -97,8 +99,8 @@ SPEEDS = ["Extra cycles per fetch", "0", "1", "2", "3"]
 
 def cores_without_a_mode():
     names = {"ibex-small": "Ibex `small`", "hazard3-parameters": "Hazard3 without a branch predictor",
-             "hazard3-default": "Hazard3 with a branch predictor, second call"}
-    found = {(r["target"], r["wait"]): r["path and cycles"] for r in rows("verdicts.tsv") if r["call"] != "1"}
+             "hazard3-default": "Hazard3 with a branch predictor, last call"}
+    found = {(r["target"], r["wait"]): r["path and cycles"] for r in rows("verdicts.tsv") if r["call"] != "first"}
     return markdown(SPEEDS, [[name] + [found[target, str(wait)] for wait in range(4)] for target, name in names.items()])
 
 
@@ -274,7 +276,7 @@ def equal_arms():
             continue
         body.append([name.removesuffix(" again"), *(
             f"{arms(target, *chosen, 'on')}/{arms(target, *chosen, 'cases')}"
-            for target in ("ibex-opentitan, call any", "cv32e40s, call any"))])
+            for target in ("ibex-opentitan, any call", "cv32e40s, any call"))])
     return markdown(["Place of the arms", "Ibex", "CV32E40S"], body)
 
 
@@ -314,9 +316,10 @@ TABLES = {
 # ---------------------------------------------------------------- claims
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
-# How many of the hidden codes stay hidden on slower memory without a cache.
-_, *SLOWER = S["hidden codes that stay hidden, by extra cycles per fetch, without and with overlap"].values()
-STILL_HIDDEN = sum(SLOWER, [])
+# How many of the hidden codes stay hidden on slower memory without a cache. Without extra cycles per fetch the first
+# two are the main setting itself.
+ALONE, OVERLAPPED, SLOW_DATA = S["hidden codes that stay hidden, by memory and extra cycles per fetch"].values()
+STILL_HIDDEN = [*ALONE[1:], *OVERLAPPED[1:], *SLOW_DATA]
 ADDRESSES = S["branching codes whose data addresses depend on the secret"]
 WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
@@ -326,8 +329,8 @@ UNSEEN = {name: [PREDICTED[f"{name} {group}"] for group in ("barrier", "repair",
           for name in ("costs", "fetch")}
 DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
-WARM = S["cells with the differences of the main setting, warm cache"]
-COLD = [setting("ibex-opentitan-cache", wait, 1)["differ off"] for wait in range(4)]
+WARM_AS_FAST = S["counts with a warm cache that are those of fast memory"]
+COLD = [setting("ibex-opentitan-cache", wait, "first")["differ off"] for wait in range(4)]
 OVERLAPPING = [setting("ibex-opentitan-overlap", wait) for wait in (1, 2, 3)]
 START = S["start address"]["ibex-opentitan, 0 wait states"]
 AT_2 = START["all codes, these at 2"]
@@ -335,7 +338,7 @@ ONE_START_ONLY = START["mode on, differ at one start only"]
 BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
-FIRST_CALL, SECOND_CALL = (f"ibex-opentitan-cache, call {call}" for call in (1, 2))
+FIRST_CALL, LAST_CALL = (f"ibex-opentitan-cache, {call} call" for call in ("first", "last"))
 SPEEDS_OF_ARMS = ("memory at once", "slower memory")
 (_, ONCE), (often, OFTEN) = sorted(S["exposed codes by executed branches on the secret"].items())
 OLDEST, *NEWER = S["main result by compiler"].values()
@@ -376,6 +379,11 @@ def with_slower_memory(name):
     """The differences of a control at start 0 with the mode on, for one, two and three extra cycles per fetch."""
     return "{}, {} and {}".format(*(one(control_difference(target, name, f"on.{wait}", starts=("0",))
                                         for target in ("ibex-opentitan", "cv32e40s")) for wait in (1, 2, 3)))
+
+
+def as_fast(wait):
+    """How many counts with a warm cache are those of fast memory, in both states of the mode, and of how many."""
+    return [sum(WARM_AS_FAST[mode][str(wait)][n] for mode in ("off", "on")) for n in range(2)]
 
 
 def second_counts():
@@ -501,10 +509,12 @@ CLAIMS = [Claim(*c) for c in (
      "of an arm at every pair of even addresses modulo 8.", "ctcycles/assembly.py, results/arms/"),
     ("docs/rule.md", "CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address "
      "modulo 4 never take the same time.", f"{NUMBERS}, equal arms"),
-    ("docs/rule.md", "With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same "
-     "words behind, both paths take the same time in {} of {} cases in the first call and in {} of {} in the second.".format(
-         *(sum(arms(call, ("alike",), speed, field) for speed in SPEEDS_OF_ARMS)
-           for call in (FIRST_CALL, SECOND_CALL) for field in ("on", "cases"))), f"{NUMBERS}, equal arms"),
+    ("docs/rule.md", "With a cold cache none of these conditions is enough. Even with the same address modulo 8 and the same "
+     "words behind, both paths take the same time in only {} of {} cases. With a warm cache the same address modulo 4 is "
+     "enough again, at every speed of the memory behind it, in {} of {} cases.".format(
+         *(sum(arms(call, places, speed, field) for speed in SPEEDS_OF_ARMS)
+           for call, places in ((FIRST_CALL, ("alike",)), (LAST_CALL, ("alike", "aligned")))
+           for field in ("on", "cases"))), f"{NUMBERS}, equal arms"),
     ("docs/rule.md", "the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the "
      "skipped instructions and of the target, at both start addresses.",
      "ctcycles/assembly.py"),
@@ -532,22 +542,25 @@ CLAIMS = [Claim(*c) for c in (
      "three, and it hides {}.".format(
          OVERLAPPING[0]["exposed"], none_of(found["exposed"] for found in OVERLAPPING[1:]),
          none_of(found["hidden"] for found in OVERLAPPING)), f"{NUMBERS}, start 0 by setting"),
+    ("docs/settings.md", "If only loads and stores take one cycle more, the mode exposes {exposed} codes and hides ".format(
+        **setting("ibex-opentitan-slow-data", 0)) + f"{none_of([setting('ibex-opentitan-slow-data', 0)['hidden']])}.",
+     f"{NUMBERS}, start 0 by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in S['start 0 by setting'].values())} of the {MAIN['codes']} "
      "codes differ with the mode on in every field.", "results/corpus/"),
-    ("docs/settings.md", f"The mode hides {MAIN['hidden']} codes in the main setting, all of them `ct_add128`. With slower "
-     f"memory and no cache it hides {none_of(STILL_HIDDEN)} of these. The "
+    ("docs/settings.md", f"The mode hides {MAIN['hidden']} codes in the main setting, all of them `ct_add128`. Without the "
+     f"cache, it hides {none_of(STILL_HIDDEN)} of these on any slower memory in the table. The "
      f"{one(setting('ibex-opentitan', wait)['hidden'] for wait in (1, 2, 3))} codes that Ibex hides with one fetch at a time "
      "are others.",
      f"{NUMBERS}, hidden codes that stay hidden"),
-    ("docs/settings.md", f"Of the {S['cells that branch on a secret']} cells below, {WARM['0']} have the same two differences "
-     f"as without a cache if the memory behind it answers at once, and all {WARM['1']} with one extra cycle. With two and three "
-     f"extra cycles it is {WARM['2']} and {WARM['3']}.", f"{NUMBERS}, warm cache"),
+    ("docs/settings.md", "With up to two extra cycles per fetch, all {} counts of the corpus with a warm cache are those of fast "
+     "memory without a cache. With three it is {}.".format(
+         one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
-    ("docs/settings.md", "The two columns with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not "
-     "measured,", "bench/layout.h, CODE_BASE"),
-    ("docs/settings.md", f"In the first call between {min(COLD)} and {max(COLD)} of the {MAIN['codes']} codes differ with the "
-     "mode off", "results/corpus/"),
+    ("docs/settings.md", "The numbers hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured,",
+     "bench/layout.h, CODE_BASE"),
+    ("docs/settings.md", f"Between {min(COLD)} and {max(COLD)} of the {MAIN['codes']} codes then differ with the mode off.",
+     "results/corpus/"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", "On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without "

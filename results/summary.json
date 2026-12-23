@@ -2,12 +2,10 @@
  "builds": 340,
  "machine codes": 98,
  "cells": 169,
- "paths": 291,
  "builds that branch on a secret": 82,
  "object files that branch on a secret": 36,
  "machine codes that branch on a secret": 31,
  "cells that branch on a secret": 46,
- "functions that branch on a secret": 9,
  "functions": 17,
  "main result": {
   "codes": 31,
@@ -100,26 +98,22 @@
    ]
   }
  },
- "exposed codes by function": {
-  "ct_cmovznz_u64": 9,
-  "ct_decompose_wrap": 1,
-  "ct_sel_and_or": 3,
-  "ct_xts_double": 1
- },
- "hidden codes that stay hidden, by extra cycles per fetch, without and with overlap": {
-  "0": [
+ "hidden codes that stay hidden, by memory and extra cycles per fetch": {
+  "ibex-opentitan": [
    3,
-   3
-  ],
-  "1": [
+   0,
    0,
    0
   ],
-  "2": [
+  "ibex-opentitan-overlap": [
+   3,
+   0,
    0,
    0
   ],
-  "3": [
+  "ibex-opentitan-slow-data": [
+   0,
+   0,
    0,
    0
   ]
@@ -129,7 +123,7 @@
   "builds": 45
  },
  "start 0 by setting": {
-  "ibex-opentitan, 0 wait states, call any": {
+  "ibex-opentitan, 0 wait states, any call": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -138,7 +132,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan, 1 wait states, call any": {
+  "ibex-opentitan, 1 wait states, any call": {
    "codes": 31,
    "differ off": 26,
    "differ on": 26,
@@ -147,7 +141,7 @@
    "both": 24,
    "none": 3
   },
-  "ibex-opentitan, 2 wait states, call any": {
+  "ibex-opentitan, 2 wait states, any call": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
@@ -156,7 +150,7 @@
    "both": 21,
    "none": 3
   },
-  "ibex-opentitan, 3 wait states, call any": {
+  "ibex-opentitan, 3 wait states, any call": {
    "codes": 31,
    "differ off": 23,
    "differ on": 26,
@@ -165,7 +159,7 @@
    "both": 21,
    "none": 3
   },
-  "ibex-opentitan-cache, 0 wait states, call 1": {
+  "ibex-opentitan-cache, 0 wait states, first call": {
    "codes": 31,
    "differ off": 31,
    "differ on": 28,
@@ -174,7 +168,7 @@
    "both": 28,
    "none": 0
   },
-  "ibex-opentitan-cache, 0 wait states, call 2": {
+  "ibex-opentitan-cache, 0 wait states, last call": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -183,7 +177,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-cache, 1 wait states, call 1": {
+  "ibex-opentitan-cache, 1 wait states, first call": {
    "codes": 31,
    "differ off": 31,
    "differ on": 26,
@@ -192,7 +186,7 @@
    "both": 26,
    "none": 0
   },
-  "ibex-opentitan-cache, 1 wait states, call 2": {
+  "ibex-opentitan-cache, 1 wait states, last call": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -201,7 +195,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-cache, 2 wait states, call 1": {
+  "ibex-opentitan-cache, 2 wait states, first call": {
    "codes": 31,
    "differ off": 28,
    "differ on": 26,
@@ -210,34 +204,34 @@
    "both": 23,
    "none": 0
   },
-  "ibex-opentitan-cache, 2 wait states, call 2": {
+  "ibex-opentitan-cache, 2 wait states, last call": {
    "codes": 31,
-   "differ off": 18,
-   "differ on": 23,
-   "exposed": 12,
-   "hidden": 7,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "hidden": 3,
+   "both": 11,
+   "none": 3
+  },
+  "ibex-opentitan-cache, 3 wait states, first call": {
+   "codes": 31,
+   "differ off": 28,
+   "differ on": 26,
+   "exposed": 3,
+   "hidden": 5,
+   "both": 23,
+   "none": 0
+  },
+  "ibex-opentitan-cache, 3 wait states, last call": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 25,
+   "exposed": 14,
+   "hidden": 5,
    "both": 11,
    "none": 1
   },
-  "ibex-opentitan-cache, 3 wait states, call 1": {
-   "codes": 31,
-   "differ off": 28,
-   "differ on": 26,
-   "exposed": 3,
-   "hidden": 5,
-   "both": 23,
-   "none": 0
-  },
-  "ibex-opentitan-cache, 3 wait states, call 2": {
-   "codes": 31,
-   "differ off": 19,
-   "differ on": 26,
-   "exposed": 12,
-   "hidden": 5,
-   "both": 14,
-   "none": 0
-  },
-  "ibex-opentitan-overlap, 0 wait states, call any": {
+  "ibex-opentitan-overlap, 0 wait states, any call": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -246,7 +240,7 @@
    "both": 11,
    "none": 3
   },
-  "ibex-opentitan-overlap, 1 wait states, call any": {
+  "ibex-opentitan-overlap, 1 wait states, any call": {
    "codes": 31,
    "differ off": 24,
    "differ on": 28,
@@ -255,7 +249,7 @@
    "both": 24,
    "none": 3
   },
-  "ibex-opentitan-overlap, 2 wait states, call any": {
+  "ibex-opentitan-overlap, 2 wait states, any call": {
    "codes": 31,
    "differ off": 28,
    "differ on": 28,
@@ -264,7 +258,7 @@
    "both": 28,
    "none": 3
   },
-  "ibex-opentitan-overlap, 3 wait states, call any": {
+  "ibex-opentitan-overlap, 3 wait states, any call": {
    "codes": 31,
    "differ off": 28,
    "differ on": 28,
@@ -273,7 +267,43 @@
    "both": 28,
    "none": 3
   },
-  "cv32e40s, 0 wait states, call any": {
+  "ibex-opentitan-slow-data, 0 wait states, any call": {
+   "codes": 31,
+   "differ off": 15,
+   "differ on": 28,
+   "exposed": 13,
+   "hidden": 0,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 1 wait states, any call": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 27,
+   "exposed": 1,
+   "hidden": 1,
+   "both": 26,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 2 wait states, any call": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 26,
+   "exposed": 2,
+   "hidden": 2,
+   "both": 24,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 3 wait states, any call": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 26,
+   "exposed": 2,
+   "hidden": 2,
+   "both": 24,
+   "none": 3
+  },
+  "cv32e40s, 0 wait states, any call": {
    "codes": 31,
    "differ off": 14,
    "differ on": 25,
@@ -282,7 +312,7 @@
    "both": 11,
    "none": 3
   },
-  "cv32e40s, 1 wait states, call any": {
+  "cv32e40s, 1 wait states, any call": {
    "codes": 31,
    "differ off": 26,
    "differ on": 23,
@@ -291,7 +321,7 @@
    "both": 21,
    "none": 3
   },
-  "cv32e40s, 2 wait states, call any": {
+  "cv32e40s, 2 wait states, any call": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -300,7 +330,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s, 3 wait states, call any": {
+  "cv32e40s, 3 wait states, any call": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -309,7 +339,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 0 wait states, call any": {
+  "cv32e40s-unhardened-pc, 0 wait states, any call": {
    "codes": 31,
    "differ off": 26,
    "differ on": 25,
@@ -318,7 +348,7 @@
    "both": 23,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 1 wait states, call any": {
+  "cv32e40s-unhardened-pc, 1 wait states, any call": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -327,7 +357,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 2 wait states, call any": {
+  "cv32e40s-unhardened-pc, 2 wait states, any call": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -336,7 +366,7 @@
    "both": 20,
    "none": 3
   },
-  "cv32e40s-unhardened-pc, 3 wait states, call any": {
+  "cv32e40s-unhardened-pc, 3 wait states, any call": {
    "codes": 31,
    "differ off": 25,
    "differ on": 23,
@@ -346,11 +376,43 @@
    "none": 3
   }
  },
- "cells with the differences of the main setting, warm cache": {
-  "0": 45,
-  "1": 46,
-  "2": 39,
-  "3": 31
+ "counts with a warm cache that are those of fast memory": {
+  "off": {
+   "0": [
+    291,
+    291
+   ],
+   "1": [
+    291,
+    291
+   ],
+   "2": [
+    291,
+    291
+   ],
+   "3": [
+    259,
+    291
+   ]
+  },
+  "on": {
+   "0": [
+    291,
+    291
+   ],
+   "1": [
+    291,
+    291
+   ],
+   "2": [
+    291,
+    291
+   ],
+   "3": [
+    291,
+    291
+   ]
+  }
  },
  "start address": {
   "ibex-opentitan, 0 wait states": {
@@ -526,7 +588,7 @@
   }
  },
  "equal arms": {
-  "ibex-opentitan, call any": {
+  "ibex-opentitan, any call": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -558,7 +620,7 @@
     "on": 360
    }
   },
-  "ibex-opentitan-cache, call 1": {
+  "ibex-opentitan-cache, first call": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 1,
@@ -590,39 +652,39 @@
     "on": 271
    }
   },
-  "ibex-opentitan-cache, call 2": {
+  "ibex-opentitan-cache, last call": {
    "aligned, memory at once": {
     "cases": 240,
-    "off": 9,
-    "on": 225
+    "off": 0,
+    "on": 240
    },
    "aligned, slower memory": {
     "cases": 720,
-    "off": 11,
-    "on": 672
+    "off": 0,
+    "on": 720
    },
    "elsewhere, memory at once": {
     "cases": 240,
-    "off": 15,
-    "on": 100
+    "off": 0,
+    "on": 104
    },
    "elsewhere, slower memory": {
     "cases": 720,
-    "off": 7,
-    "on": 327
+    "off": 0,
+    "on": 314
    },
    "alike, memory at once": {
     "cases": 120,
-    "off": 1,
-    "on": 67
+    "off": 0,
+    "on": 120
    },
    "alike, slower memory": {
     "cases": 360,
-    "off": 7,
-    "on": 315
+    "off": 0,
+    "on": 360
    }
   },
-  "cv32e40s, call any": {
+  "cv32e40s, any call": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -654,7 +716,7 @@
     "on": 360
    }
   },
-  "cv32e40s-unhardened-pc, call any": {
+  "cv32e40s-unhardened-pc, any call": {
    "aligned, memory at once": {
     "cases": 240,
     "off": 0,
@@ -716,19 +778,18 @@
  },
  "differences that are no whole number of fetches": {
   "1": [
-   13,
-   460
+   17,
+   552
   ],
   "2": [
    0,
-   460
+   552
   ],
   "3": [
    0,
-   460
+   552
   ]
  },
- "barrier programs": 130,
  "barrier cells": 229,
  "barrier cells that the corpus does not have": 213,
  "predictions": {

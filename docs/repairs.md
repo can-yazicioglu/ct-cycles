@@ -53,7 +53,7 @@ high += low >> 32;
 
 All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.
 
-**Two equal arms.** With memory that answers at once and no cache, the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump. Slower memory asks for more, and with a cache it is not enough ([rule.md](rule.md)). The compilers used here do not make such arms on purpose. Winderix and others built a compiler that does, for another processor ([sources.md](sources.md), Balanced branches). All this equals the total time and nothing else.
+**Two equal arms.** With memory that answers at once, or with a warm cache, the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump. Slower memory asks for more, and with a cold cache it is not enough ([rule.md](rule.md)). The compilers used here do not make such arms on purpose. Winderix and others built a compiler that does, for another processor ([sources](sources.md#balanced-branches)). All this equals the total time and nothing else.
 
 ## A rule for firmware
 

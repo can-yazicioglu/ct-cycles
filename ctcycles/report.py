@@ -18,7 +18,7 @@ from functools import cache
 from . import assembly, cores, isa, measure, pairs, predict
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
-OVERLAP = f"{MAIN}-overlap"
+OTHER_MEMORY = (f"{MAIN}-overlap", f"{MAIN}-slow-data")
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
 
 
@@ -32,8 +32,11 @@ def measured(group, target):
     return measure.load(group, target)
 
 
+CALLS = {0: "first", 1: "last", -1: "any"}
+
+
 def calls_of(target):
-    """The calls worth a row of their own: both if the core remembers the first one."""
+    """The calls worth a row of their own: the first and the last one if the core remembers earlier ones."""
     return (0, 1) if cores.TARGETS[target].remembers else (-1,)
 
 
@@ -86,7 +89,7 @@ def differences():
                 for cell in cells("corpus"):
                     if len(cell.paths) > 1:
                         off, on = (difference("corpus", target, cell, mode, wait, call) for mode in ("off", "on"))
-                        rows.append((target, wait, "any" if call < 0 else call + 1, cell.program.name, cell.start,
+                        rows.append((target, wait, CALLS[call], cell.program.name, cell.start,
                                      off, on, word(off, on)))
     return rows
 
@@ -106,7 +109,7 @@ def verdicts():
                         cycles = {value[call] for path in cell.paths
                                   for value in table[cell.program.name, cell.start, path.number][mode, wait]}
                         found[len(cell.paths) > 1, len(cycles) > 1] += 1
-                    rows.append((target, mode, wait, "any" if call < 0 else call + 1, found[True, True],
+                    rows.append((target, mode, wait, CALLS[call], found[True, True],
                                  found[True, False], found[False, True], found[False, False]))
     return rows
 
@@ -155,7 +158,7 @@ def repair_numbers(rows, start):
 
 def instructions():
     """For every target and mode: the instructions with more than one count, as {name: [least, most, how
-    many different ones]}. The second call at start 0, so that a cache is warm."""
+    many different ones]}. The last call at start 0, so that a cache is warm."""
     out = {}
     for target, settings in cores.TARGETS.items():
         for mode in settings.modes if measure.is_measured("operand", target) else ():
@@ -222,16 +225,12 @@ def exposed_codes_by_branches():
     return out
 
 
-def exposed_codes_by_function():
-    return dict(sorted(Counter(cell.program.function for cell, name, _ in main_words() if name == "exposed").items()))
-
-
-def hidden_codes_with_slower_memory():
-    """How many of the hidden codes still take the same time with the mode on, by extra cycles per fetch.
-    One list for one fetch at a time, and one for fetches that overlap."""
+def hidden_codes_with_other_memory():
+    """How many of the hidden codes still take the same time with the mode on, without the cache: one number for
+    each number of extra cycles per fetch."""
     hidden = [cell for cell, name, _ in main_words() if name == "hidden"]
-    return {str(wait): [sum(not differs("corpus", target, cell, "on", wait) for cell in hidden)
-                        for target in (MAIN, OVERLAP)] for wait in measure.WAITS}
+    return {target: [sum(not differs("corpus", target, cell, "on", wait) for cell in hidden) for wait in measure.WAITS]
+            for target in (MAIN, *OTHER_MEMORY)}
 
 
 def is_move(instruction):
@@ -263,11 +262,11 @@ def codes_that_choose_addresses():
 
 def differences_of_partial_fetches():
     """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch. All
-    targets without an instruction cache whose fetches do not overlap."""
+    targets without an instruction cache on which fetches do not overlap."""
     out = {}
     for wait in measure.WAITS[1:]:
         found = [difference("corpus", target, cell, mode, wait, call)
-                 for target, settings in cores.TARGETS.items() if not target.endswith(("-cache", "-overlap"))
+                 for target, settings in cores.TARGETS.items() if not (settings.cache or settings.overlap)
                  for mode in settings.modes for call in calls_of(target)
                  for cell in cells("corpus") if len(cell.paths) > 1]
         out[str(wait)] = [sum(d % (1 + wait) != 0 for d in found), len(found)]
@@ -325,13 +324,12 @@ def start_numbers(target, wait):
             "all codes, these at 2": codes_that_differ(branching(2), target, wait, -1)}
 
 
-def warm_cache_numbers(rows):
-    """In how many cells the second call with a cache has the differences of the main setting."""
-    def of(target, wait, call):
-        return {(r[3], r[4]): r[5:7] for r in rows[1:] if r[:3] == (target, wait, call)}
-    main = of(MAIN, 0, "any")
-    return {str(wait): sum(found == main[key] for key, found in of(f"{MAIN}-cache", wait, 2).items())
-            for wait in measure.WAITS}
+def counts_with_a_warm_cache():
+    """How many counts of the corpus with a warm cache are those without a cache on memory that answers at once, by
+    mode and extra cycles per fetch, and of how many."""
+    fast, cached = measured("corpus", MAIN), measured("corpus", f"{MAIN}-cache")
+    return {mode: {str(wait): [sum(cached[key][mode, wait][0][-1] == fast[key][mode, 0][0][-1] for key in fast), len(fast)]
+                   for wait in measure.WAITS} for mode in ("off", "on")}
 
 
 def barrier_with_slower_memory():
@@ -350,7 +348,7 @@ def equal_arms():
     out = {}
     for target in (t for t in WITH_MODE if measure.is_measured("arms", t)):
         for call in calls_of(target):
-            entry = out.setdefault(f"{target}, call {'any' if call < 0 else call + 1}", {})
+            entry = out.setdefault(f"{target}, {CALLS[call]} call", {})
             for cell in cells("arms"):
                 first, second, *alike = cell.program.name.split(".")[2:]
                 aligned = (int(first) - int(second)) % 4 == 0
@@ -364,7 +362,7 @@ def equal_arms():
     return out
 
 
-def summary(differences_table, repairs_table):
+def summary(repairs_table):
     plain = [cell.program for cell in cells("corpus") if cell.start == 0]
     branches = [cell.program for cell in branching(0)]
     first = {code for cell in cells("corpus") for code in cell.program.code.values()}
@@ -374,29 +372,25 @@ def summary(differences_table, repairs_table):
         "builds": sum(len(p.builds) for p in plain),
         "machine codes": len(plain),
         "cells": len(cells("corpus")),
-        "paths": sum(len(cell.paths) for cell in cells("corpus")),
         "builds that branch on a secret": sum(len(p.builds) for p in branches),
         "object files that branch on a secret": len({o for p in branches for o in p.objects}),
         "machine codes that branch on a secret": len(branches),
         "cells that branch on a secret": sum(len(cell.paths) > 1 for cell in cells("corpus")),
-        "functions that branch on a secret": len({p.function for p in branches}),
         "functions": len({p.function for p in plain}),
         "main result": codes_that_differ(branching(0), MAIN, 0, -1),
         "main result in builds and functions": builds_and_functions_by_word(),
         "main result by compiler": main_result_by_compiler(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
-        "exposed codes by function": exposed_codes_by_function(),
-        "hidden codes that stay hidden, by extra cycles per fetch, without and with overlap": hidden_codes_with_slower_memory(),
+        "hidden codes that stay hidden, by memory and extra cycles per fetch": hidden_codes_with_other_memory(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
-        "start 0 by setting": {f"{target}, {wait} wait states, call {'any' if call < 0 else call + 1}":
+        "start 0 by setting": {f"{target}, {wait} wait states, {CALLS[call]} call":
                                codes_that_differ(branching(0), target, wait, call) for target, wait, call in settings},
-        "cells with the differences of the main setting, warm cache": warm_cache_numbers(differences_table),
+        "counts with a warm cache that are those of fast memory": counts_with_a_warm_cache(),
         "start address": {f"{target}, {wait} wait states": start_numbers(target, wait)
                           for target in ("ibex-opentitan", "cv32e40s") for wait in measure.WAITS},
         "equal arms": equal_arms(),
         "codes whose branches skip": codes_that_skip_one_instruction(),
         "differences that are no whole number of fetches": differences_of_partial_fetches(),
-        "barrier programs": len({cell.program.name for cell in cells("barrier")}),
         "barrier cells": len(cells("barrier")),
         "barrier cells that the corpus does not have": len(unseen),
         "predictions": prediction_numbers(),
@@ -410,10 +404,10 @@ def summary(differences_table, repairs_table):
 
 
 def files():
-    differences_table, repairs_table = differences(), repairs()
-    tables = {"verdicts.tsv": verdicts(), "differences.tsv": differences_table, "repairs.tsv": repairs_table}
+    repairs_table = repairs()
+    tables = {"verdicts.tsv": verdicts(), "differences.tsv": differences(), "repairs.tsv": repairs_table}
     out = {name: "\n".join("\t".join(map(str, row)) for row in rows) + "\n" for name, rows in tables.items()}
-    out["summary.json"] = json.dumps(summary(differences_table, repairs_table), indent=1) + "\n"
+    out["summary.json"] = json.dumps(summary(repairs_table), indent=1) + "\n"
     return out
 
 

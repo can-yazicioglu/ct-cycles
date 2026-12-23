@@ -67,7 +67,7 @@ So switching the mode on changes the difference between two paths in one way onl
 
 With the mode on, a branch costs the same either way, and the core fetches anew behind it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
-**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. With slower memory and no cache the two sides differ again.
+**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. With slower memory for instructions or data, and no cache, the two sides differ again.
 
 **It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. For equal addresses there is a second program with the same words behind both copies. How often both paths take the same time with the mode on:
 
@@ -83,7 +83,7 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 
 This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
 
-With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in 304 of 480 cases in the first call and in 382 of 480 in the second.
+With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With a cold cache none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in only 304 of 480 cases. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases.
 
 Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
 
@@ -95,7 +95,7 @@ Hazard3 has an optional branch predictor with one entry. It makes the cost of a 
 
 ## How well they predict
 
-How many counts each rule misses, of all that it predicts. The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. One count is one path in one setting. A core that remembers the past gives two, one for each call.
+How many counts each rule misses, of all that it predicts. The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. One count is one path in one setting. A core that remembers the past gives two, one for the first call and one for the last.
 
 | Programs | Simple rule | Replay |
 | --- | --- | --- |

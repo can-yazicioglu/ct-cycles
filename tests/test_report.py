@@ -67,7 +67,7 @@ class Summary(unittest.TestCase):
         verdicts, in every setting that has a mode."""
         for r in rows("verdicts.tsv"):
             if r["target"] in report.WITH_MODE:
-                call = -1 if r["call"] == "any" else int(r["call"]) - 1
+                call = {"any": -1, "first": 0, "last": 1}[r["call"]]
                 found = sum(report.differs("corpus", r["target"], cell, r["mode"], int(r["wait"]), call)
                             for cell in report.cells("corpus"))
                 self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"], r["call"]))
@@ -96,7 +96,7 @@ class Instructions(unittest.TestCase):
 
 
 class EqualArms(unittest.TestCase):
-    """Two arms with the same instructions, read straight from the tables. No cache."""
+    """Two arms with the same instructions, read straight from the tables. No cache but in one test."""
 
     TARGETS = ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc")
 
@@ -128,6 +128,13 @@ class EqualArms(unittest.TestCase):
                         others += a[f"on.{wait}"] != b[f"on.{wait}"]
             self.assertGreater(others, 0, target)
 
+    def test_with_a_warm_cache_the_same_address_modulo_4_is_enough_at_every_speed(self):
+        for program, distance, _, a, b in self.pairs("ibex-opentitan-cache"):
+            for wait in measure.WAITS:
+                if distance % 4 == 0:
+                    warm = [path[f"on.{wait}"].split("/")[1] for path in (a, b)]
+                    self.assertEqual(*warm, (program, wait))
+
     def test_with_the_mode_off_arms_at_the_same_address_modulo_4_always_differ(self):
         for target in self.TARGETS:
             for program, distance, _, a, b in self.pairs(target):
@@ -149,10 +156,28 @@ class SameDifferences(unittest.TestCase):
             self.assertEqual(self.of("hazard3-parameters", "none", wait), self.of("ibex-opentitan", "off", wait))
 
     def test_overlapping_fetches_change_nothing_while_memory_answers_at_once(self):
-        alone, overlapping = (measure.load("corpus", target) for target in (report.MAIN, report.OVERLAP))
+        alone, overlapping = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-overlap"))
         for wait in measure.WAITS:
             same = all(alone[key][mode, wait] == overlapping[key][mode, wait] for key in alone for mode in ("off", "on"))
             self.assertEqual(same, wait == 0, wait)
+
+    def test_slower_data_memory_adds_at_most_one_cycle_to_a_load_or_store(self):
+        usual, slower = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-slow-data"))
+        for cell in measure.cells_of("corpus"):
+            for path in cell.paths:
+                accesses = sum(step.data is not None for step in path.steps)
+                key = cell.program.name, cell.start, path.number
+                for mode in ("off", "on"):
+                    ((before,),), ((after,),) = usual[key][mode, 0], slower[key][mode, 0]
+                    self.assertIn(after - before, range(1, accesses + 1) if accesses else [0], (key, mode))
+
+    def test_with_a_warm_cache_slower_memory_is_as_good_as_fast_memory(self):
+        """Up to two extra cycles per fetch, and with the mode on also with three."""
+        fast, cached = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-cache"))
+        for mode in ("off", "on"):
+            for wait in measure.WAITS:
+                same = all(cached[key][mode, wait][0][1] == fast[key][mode, 0][0][0] for key in fast)
+                self.assertEqual(same, wait < 3 or mode == "on", (mode, wait))
 
     def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
         main = self.of("ibex-opentitan", "on", 0)

@@ -4,7 +4,7 @@ Every table is tab-separated text with a head line. `make verify` measures all c
 
 ## Counts
 
-One folder for each group of programs, and in it one file for each core and configuration. Overlapping fetches were measured for the corpus only. [docs/method.md](../docs/method.md) explains the names.
+One folder for each group of programs, and in it one file for each core and configuration. Overlapping fetches and slower data memory were measured for the corpus only. [docs/method.md](../docs/method.md) explains the names.
 
 | Folder | Programs |
 | --- | --- |
@@ -14,7 +14,7 @@ One folder for each group of programs, and in it one file for each core and conf
 | `arms`, `random` | two equal arms, and random programs |
 | `control`, `operand` | controls, and one instruction on many pairs of operands |
 
-A line is one path of one program, that is one sequence of executed instructions. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. A core with a cache or a branch predictor has two counts, `10/7`, for the first and the second call. Several counts with commas between them mean that inputs with the same path took different times.
+A line is one path of one program, that is one sequence of executed instructions. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. A core with a cache or a branch predictor has two counts, `10/7`, for the first and the last call. Several counts with commas between them mean that inputs with the same path took different times.
 
 ## What follows from them
 

@@ -3,11 +3,12 @@
 
 Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
-with two equal arms and of the random programs. counts_overlap.tsv holds those of the corpus on Ibex
-while fetches overlap, for one input of every path. verdicts.tsv has a line for each program of the
-corpus whose executed instructions depend on a secret, with the difference in cycles between two
-paths in both modes and a word for what the mode does to it. With --check nothing is written, and
-the tables have to be the same as before.
+with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus on Ibex
+with two other kinds of memory, for one input of every path: fetches that overlap, and data that
+comes one cycle later. verdicts.tsv has a line for each program of the corpus whose executed
+instructions depend on a secret, with the difference in cycles between two paths in both modes and a
+word for what the mode does to it. With --check nothing is written, and the tables have to be the
+same as before.
 """
 
 import argparse
@@ -30,14 +31,17 @@ COUNTS = {"corpus": "counts.tsv", "barrier": "counts_barrier.tsv", "arms": "coun
 class Setting:
     core: Core
     mode: str
-    delay: int = 0  # how much later than in the next cycle a fetch is answered
+    fetch_delay: int = 0  # how much later than in the next cycle a fetch is answered
+    data_delay: int = 0   # the same for a load or store
 
     def __str__(self):
-        return f"{self.core.name}.{self.mode}" + (f".{self.delay}" if self.delay else "")
+        name = f"{self.core.name}.{self.mode}"
+        delays = {"fetch": self.fetch_delay, "data": self.data_delay}
+        return ".".join([name, *(f"{port}{delay}" for port, delay in delays.items() if delay)])
 
 
 SETTINGS = [Setting(core, mode) for core in CORES for mode in MODES]
-OVERLAPPING = [Setting(IBEX, mode, delay) for mode in MODES for delay in (1, 2, 3)]
+OTHER_MEMORY = [Setting(IBEX, mode, *delays) for mode in MODES for delays in ((1, 0), (2, 0), (3, 0), (0, 1))]
 
 
 def job_text(cell, mode_value):
@@ -59,7 +63,8 @@ def measure(setting, cell):
     core, where = setting.core, f"{setting}, {cell.program}, start {cell.start}"
     folder = BUILD / core.name
     wanted_mode = core.mode_values[setting.mode]
-    result = subprocess.run([folder / "simulator", folder / "start.bin", str(setting.delay)],
+    delays = str(setting.fetch_delay), str(setting.data_delay)
+    result = subprocess.run([folder / "simulator", folder / "start.bin", *delays],
                             input=job_text(cell, wanted_mode), capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(f"{where}: {result.stderr.strip()}")
@@ -143,8 +148,8 @@ def main():
         if group == "corpus":
             tables["verdicts.tsv"] = verdict_table(cells, traces, counts)
             cells, traces = zip(*map(first_inputs, cells, traces))
-            counts = measure_all(cells, OVERLAPPING, arguments.jobs)
-            tables["counts_overlap.tsv"] = count_table(cells, traces, OVERLAPPING, counts)
+            counts = measure_all(cells, OTHER_MEMORY, arguments.jobs)
+            tables["counts_memory.tsv"] = count_table(cells, traces, OTHER_MEMORY, counts)
 
     different = False
     for name, text in tables.items():

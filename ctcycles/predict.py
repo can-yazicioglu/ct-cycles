@@ -2,7 +2,7 @@
 
 Writes results/predictions.tsv. A row is one rule on one group of programs, on one target in one
 setting: how many counts it predicted, how many of them are wrong, and for which programs. A target
-that remembers the past gives two counts for each path, one for each call. rule.py speaks about
+that remembers the past gives two counts for each path, of the first and the last call. rule.py speaks about
 memory that answers at once, fetch.py about every speed. Neither knows the instruction cache.
 
 Usage: python3 -m ctcycles.predict [--check]

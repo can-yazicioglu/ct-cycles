@@ -4,6 +4,7 @@ bench	results-not-compared	The result of the function is not compared.	python3 -
 bench	buffers-not-compared	The buffers are not compared.	python3 -m unittest tests.test_bench.Alarms	caught
 bench	slower-memory	Every access to memory waits one cycle more than asked for.	python3 -m ctcycles.measure --check --groups cost --targets hazard3-parameters --waits 1	caught
 bench	fetches-queue-up	Fetches that should overlap wait for each other.	python3 -m ctcycles.measure --check --groups corpus --targets ibex-opentitan-overlap --waits 1	caught
+bench	data-not-slower	The slower data memory answers in the next cycle, too.	python3 -m ctcycles.measure --check --groups corpus --targets ibex-opentitan-slow-data --waits 0	caught
 bench	buffers-written-once	The buffers are not written again before the second call.	python3 -m ctcycles.measure --check --groups corpus --targets hazard3-parameters --waits 0	caught
 bench	byte-stores-wrong	A store writes the whole word instead of the bytes it names.	python3 -m ctcycles.measure --check --groups corpus --targets hazard3-parameters --waits 0	caught
 port	mode-not-built-in	Ibex opentitan is built without its security features.	python3 -m ctcycles.measure --check --groups cost --targets ibex-opentitan --waits 0	caught

@@ -40,19 +40,25 @@ def load_guests():
     return json.loads((programs.FOLDER / "guest.json").read_text())
 
 
+def repeat(inputs, target_name):
+    """One run for each of these inputs, in which every call has the same one."""
+    return [(case,) * cores.TARGETS[target_name].calls for case in inputs]
+
+
 def job(guest, cells):
-    """The text that the bench reads. A cell is (program, start, inputs)."""
+    """The text that the bench reads. A cell is (program, start, runs), and a run holds the input of each of its calls."""
     lines = [f"guest {guest['address']} {guest['image']} {guest['call_site']} {guest['return_site']}"]
-    for program, start, inputs in cells:
+    for program, start, runs in cells:
         code = program.code[start]
         lines.append(f"cell {program.name}@{start} {code.entry:x}")
         lines += [f"load {address:x} {data.hex()}" for address, data in code.segments]
-        for case in inputs:
-            arguments = [f"{a:x}" for a in case.arguments] + ["0"] * (4 - len(case.arguments))
-            result = "-" if case.result is None else f"{case.result:x}"
-            lines.append(f"input {case.name} {' '.join(arguments)} {result}")
-            lines += [f"fill {address:x} {data.hex()}" for address, data in case.fill]
-            lines += [f"want {address:x} {data.hex()}" for address, data in case.want]
+        for run_inputs in runs:
+            for case in run_inputs:
+                arguments = [f"{a:x}" for a in case.arguments] + ["0"] * (4 - len(case.arguments))
+                result = "-" if case.result is None else f"{case.result:x}"
+                lines.append(f"input {case.name} {' '.join(arguments)} {result}")
+                lines += [f"fill {address:x} {data.hex()}" for address, data in case.fill]
+                lines += [f"want {address:x} {data.hex()}" for address, data in case.want]
             lines.append("run")
     return "\n".join(lines) + "\n"
 
@@ -61,8 +67,8 @@ def command(target_name, mode, wait, seed=0, trace=False):
     target = cores.TARGETS[target_name]
     delay = DELAY_CACHE if target.modes[mode] & 1 and target.model == "ibex-opentitan" else DELAY
     return [str(cores.build(target.model)), "--mode", hex(target.modes[mode]), "--wait", str(wait),
-            "--delay", str(delay), "--seed", str(seed), *(["--overlap"] if target.overlap else []),
-            *(["--trace"] if trace else [])]
+            "--data-wait", str(target.data_wait), "--delay", str(delay), "--seed", str(seed),
+            *(["--overlap"] if target.overlap else []), *(["--trace"] if trace else [])]
 
 
 def run(target_name, mode, wait, cells, seed=0):
@@ -82,6 +88,6 @@ def run(target_name, mode, wait, cells, seed=0):
         program, start = cell.rsplit("@", 1)
         out.append(Outcome(program, int(start), name, tuple(
             Call(int(c), int(n), h) for c, n, h in (call.split(":") for call in calls))))
-    if done.returncode or len(out) != sum(len(inputs) for _, _, inputs in cells):
+    if done.returncode or len(out) != sum(len(runs) for _, _, runs in cells):
         raise BenchFailed(f"{target_name} {mode} wait {wait}: {done.stderr[-500:]}")
     return out

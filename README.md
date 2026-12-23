@@ -45,6 +45,7 @@ In how many of the 31 codes the time depends on the secret:
 | 1 extra cycle per fetch | 26 → 26 | 2 / 2 |
 | 1 extra cycle, fetches overlap | 24 → 28 | 4 / 0 |
 | 1 extra cycle, warm cache | 14 → 25 | 14 / 3 |
+| 1 extra cycle per load and store | 15 → 28 | 13 / 0 |
 | CV32E40S with PC hardening | 14 → 25 | 14 / 3 |
 | CV32E40S without PC hardening | 26 → 25 | 2 / 3 |
 
@@ -70,8 +71,8 @@ A value barrier hides the mask from the compiler. It does not help the 20 builds
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to complete them, 13,696 for fast memory and 68,480 for every speed. None is wrong. [docs/rule.md](docs/rule.md) says what they do not cover.
-- A second simulator and a second evaluation share no code with the first. All 57,722 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 37 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- A second simulator and a second evaluation share no code with the first. All 58,304 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
+- Each of 38 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
 
 ## Try it

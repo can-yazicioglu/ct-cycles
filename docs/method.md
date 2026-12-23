@@ -8,7 +8,7 @@ A core sits in a test bench with one memory for instructions and one for data ([
 
 - The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
 - In one setting fetches can overlap. The memory then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both memories are the same.
-- The data memory always answers in the next cycle, whatever the address is.
+- The data memory answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - Behind the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
 - Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off.
@@ -19,6 +19,7 @@ The results name the cores and their configurations like this:
 - `ibex-opentitan`: Ibex, entry `opentitan`, with the instruction cache off. The mode is bit 1 of `cpuctrl`, which the register page of Ibex calls `cpuctrlsts`.
 - `ibex-opentitan-cache`: the same with the instruction cache on.
 - `ibex-opentitan-overlap`: `ibex-opentitan` with fetches that overlap, for the corpus only.
+- `ibex-opentitan-slow-data`: `ibex-opentitan` with a data memory that takes one cycle more, for the corpus only.
 - `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
 - `cv32e40s-unhardened-pc`: the same without PC hardening.
 - `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode.
@@ -28,7 +29,7 @@ CV32E40S has its mode on after reset. Here every run sets the mode, reads the re
 
 ## One run
 
-Every input runs on a fresh model, from reset. A short program ([bench/runner.S](../bench/runner.S)) sets the mode, loads the arguments and calls the function twice, with freshly written buffers each time:
+Every input runs on a fresh model, from reset. A short program ([bench/runner.S](../bench/runner.S), stored as `programs/guest.json`) sets the mode, loads the arguments and calls the function at least twice, with freshly written buffers each time:
 
 ```
     sw    x0, MARK(s0)
@@ -36,7 +37,7 @@ Every input runs on a fresh model, from reset. A short program ([bench/runner.S]
     sw    x0, MARK(s0)
 ```
 
-The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted. The second call is the one that counts. On cores without a cache and without a branch predictor both calls have to take the same time, or the run fails.
+The clock starts when the memory accepts the first store and stops when it accepts the second one. It is outside the core, so every core is measured the same way. A count includes the call itself, and nothing is subtracted. The last call is the one that counts, and the last two have to take the same time, or the run fails. Without a cache and a branch predictor there are two calls. Hazard3 with its branch predictor gets three. Ibex with its cache gets six, and behind each of the first four come calls that take the other paths, so that the cache also holds what other secrets leave there. For these two, on which the first calls can differ, the first count is kept as well.
 
 The simulation is exact. The same input always gives the same count, so there are no averages and no statistics. A cell differs when any two secrets give different counts. The inputs of a function agree in everything that is public.
 
@@ -66,7 +67,7 @@ Most codes have two paths, and the difference is the count of the path on which 
 
 - [tests/](../tests) compare the decoder with LLVM on the code of every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once, and the corpus with overlapping fetches on Ibex. There every count and every verdict has to be equal. The two ways share the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares, but no code. Only the script that compares them reads both sets of tables. For slower memory and for the other cores the predictions of [rule.md](rule.md) take its place. The counts with the instruction cache on have only one way, and so do those of single divisions and upper halves of a product.
+- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once. On Ibex `opentitan` it also covers the corpus with overlapping fetches, and with slower data memory while fetches are answered at once. There every count and every verdict has to be equal. The two ways share the source code of the cores, the programs, the inputs and two definitions: what a count is, and which two secrets a difference compares. They share no code of their own. Only the script that compares them reads both sets of tables. For slower memory and for the other cores the predictions of [rule.md](rule.md) take its place. Counts with a warm cache can be held against those of fast memory without a cache, see [settings.md](settings.md). Some counts have only one way: those with a cold cache, single divisions and upper halves of a product, and the load at an address that is not aligned. The same holds for equal arms with a division or an upper half where the second way does not cover them.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on eight layers from the test bench to the proof, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
 - [tools/check_claims.py](../tools/check_claims.py) looks up every sentence of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. Numbers in code, in names and in versions are left out. It fills in the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.

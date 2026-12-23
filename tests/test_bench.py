@@ -1,7 +1,7 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
 import unittest
 
-from ctcycles import bench, cores, measure, programs
+from ctcycles import assembly, bench, cores, layout, measure, programs
 
 TARGET = "hazard3-parameters"  # the smallest model
 
@@ -11,7 +11,7 @@ def cell(group, name, start=0):
 
 
 def run(c, inputs, target=TARGET, mode="none", **options):
-    return bench.run(target, mode, 0, [(c.program, c.start, inputs)], **options)
+    return bench.run(target, mode, 0, [(c.program, c.start, bench.repeat(inputs, target))], **options)
 
 
 class Alarms(unittest.TestCase):
@@ -35,7 +35,7 @@ class Alarms(unittest.TestCase):
         broken = c.program._replace(code={0: programs.Code(entry, ((entry, bytes(4)),))})  # an illegal instruction
         for target, mode, reason in ((TARGET, "none", "the core raised an alert"), ("cv32e40s", "off", "FAILED: trap")):
             with self.subTest(target=target), self.assertRaisesRegex(bench.BenchFailed, reason):
-                bench.run(target, mode, 0, [(broken, 0, c.function.inputs)])
+                bench.run(target, mode, 0, [(broken, 0, bench.repeat(c.function.inputs, target))])
 
     def test_a_core_that_does_not_take_the_mode_is_noticed(self):
         """Ibex small has no timing mode, so the bit reads back as zero."""
@@ -48,17 +48,31 @@ class Alarms(unittest.TestCase):
         finally:
             del cores.TARGETS["ibex-small, asked for the mode"]
 
+    def test_two_calls_that_take_different_times_are_noticed(self):
+        """The function leaves a word below the stack pointer. The next call finds it there, and its branch to the next
+        instruction, so to the same path, goes the other way."""
+        code = bytes.fromhex("032601ff"   # lw   a2, -16(sp)
+                             "8546"       # li   a3, 1
+                             "2328d1fe"   # sw   a3, -16(sp)
+                             "09c2"       # beqz a2, 1f
+                             "8280")      # 1: ret
+        entry = layout.CODE_BASE
+        program = cell("control", "control.branch-free").program._replace(
+            name="control.leaves-a-word", size=len(code), code={0: programs.Code(entry, ((entry, code),))})
+        with self.assertRaisesRegex(measure.WrongPath, "the last two calls take 10 and 9 cycles"):
+            measure.measure(measure.cells_from([program], assembly.functions()), TARGET, (0,), 1)
+
     def test_a_path_that_the_model_does_not_know_is_noticed(self):
         c = cell("control", "control.branch-free")
         paths = tuple(p._replace(steps=p.steps[:-1]) for p in c.paths)
         with self.assertRaises(measure.WrongPath):
-            measure.counts([c._replace(paths=paths)], run(c, c.function.inputs), "last")
+            measure.counts([c._replace(paths=paths)], run(c, c.function.inputs), remembers=False)
 
     def test_two_times_for_one_path_are_noticed(self):
         """With the mode off Ibex divides by zero in fewer cycles than by one, on the same path."""
         c = cell("control", "control.divide")
         divisors = [i for i in c.function.inputs if i.arguments in ((0, 1), (1, 1))]
-        by_path = measure.counts([c], run(c, divisors, "ibex-opentitan", "off"), "last")
+        by_path = measure.counts([c], run(c, divisors, "ibex-opentitan", "off"), remembers=False)
         with self.assertRaisesRegex(measure.WrongPath, "took 7,42 cycles"):
             measure.refuse_two_times(by_path)
 
@@ -77,8 +91,8 @@ class Sample(unittest.TestCase):
                 table = measure.load(group, target)
                 for mode in settings.modes:
                     for wait in waits:
-                        outcomes = bench.run(target, mode, wait, [(c.program, 0, c.function.inputs)], seed)
-                        found = measure.counts([c], outcomes, "each" if settings.remembers else "last")
+                        outcomes = bench.run(target, mode, wait, [(c.program, 0, measure.runs_of(c, target))], seed)
+                        found = measure.counts([c], outcomes, settings.remembers)
                         for (program, start, path), values in found.items():
                             self.assertEqual(sorted(values), table[program, start, path][mode, wait],
                                              (target, mode, wait, name))

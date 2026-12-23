@@ -8,7 +8,7 @@
 # make fresh       new random programs, measured and predicted, for example with SEED=7
 # make corpus      compile the programs again
 #
-# The times are for two processors. The cores and the simulators take up to 750 MB of disk.
+# The times are for two processors. The cores and the simulators take up to 800 MB of disk.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
 #   check       clang-18 llvm-18 for four of the tests, which are skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt
@@ -21,8 +21,8 @@
 #   make formal PYTHON=.venv/bin/python
 
 PYTHON := python3
-TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache ibex-opentitan-overlap cv32e40s cv32e40s-unhardened-pc \
-           hazard3-default hazard3-parameters
+TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache ibex-opentitan-overlap ibex-opentitan-slow-data \
+           cv32e40s cv32e40s-unhardened-pc hazard3-default hazard3-parameters
 CTMCU := third_party/constant-time-mcu
 SEED := 1
 

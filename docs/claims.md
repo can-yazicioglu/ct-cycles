@@ -34,8 +34,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
 | Two rules predict the counts of programs that were not used to complete them, 13,696 for fast memory and 68,480 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
-| A second simulator and a second evaluation share no code with the first. All 57,722 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
-| Each of 37 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
+| A second simulator and a second evaluation share no code with the first. All 58,304 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
+| Each of 38 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
 | The demo downloads Ibex, builds it and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares the numbers on this page with the results (about five minutes). `make verify` measures everything again (about an hour). | tools/demo.py, Makefile |
 | This simulates published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks. | bench/bench.cpp, docs/method.md, What this does not show |
@@ -64,7 +64,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | No code of the corpus has two such arms. | tests/test_trace.py |
 | 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. | ctcycles/assembly.py, results/arms/ |
 | CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time. | results/summary.json, equal arms |
-| With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in 304 of 480 cases in the first call and in 382 of 480 in the second. | results/summary.json, equal arms |
+| With a cold cache none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in only 304 of 480 cases. With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in 1440 of 1440 cases. | results/summary.json, equal arms |
 | the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the skipped instructions and of the target, at both start addresses. | ctcycles/assembly.py |
 | From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. | results/summary.json, differences that are no whole number of fetches |
 | The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. | ctcycles/predict.py |
@@ -85,12 +85,13 @@ Every claim is in the file named above it, word for word, with its measured numb
 | code at an address that is 0 modulo 4. | docs/method.md |
 | The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) holds four numbers. The time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on. The mode exposes this in 14 codes and hides it in 3. | bench/bench.cpp, results/corpus/ |
 | On a slower memory that allows this, the mode exposes 4 codes with one extra cycle and none with two or three, and it hides none. | results/summary.json, start 0 by setting |
+| If only loads and stores take one cycle more, the mode exposes 13 codes and hides none. | results/summary.json, start 0 by setting |
 | At least 23 of the 31 codes differ with the mode on in every field. | results/corpus/ |
-| The mode hides 3 codes in the main setting, all of them `ct_add128`. With slower memory and no cache it hides none of these. The 2 codes that Ibex hides with one fetch at a time are others. | results/summary.json, hidden codes that stay hidden |
-| Of the 46 cells below, 45 have the same two differences as without a cache if the memory behind it answers at once, and all 46 with one extra cycle. With two and three extra cycles it is 39 and 31. | results/summary.json, warm cache |
+| The mode hides 3 codes in the main setting, all of them `ct_add128`. Without the cache, it hides none of these on any slower memory in the table. The 2 codes that Ibex hides with one fetch at a time are others. | results/summary.json, hidden codes that stay hidden |
+| With up to two extra cycles per fetch, all 582 counts of the corpus with a warm cache are those of fast memory without a cache. With three it is 550. | results/summary.json, warm cache |
 | Three codes show no difference in total time as long as there is no cache and no branch predictor. | tests/test_report.py |
-| The two columns with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, | bench/layout.h, CODE_BASE |
-| In the first call between 28 and 31 of the 31 codes differ with the mode off | results/corpus/ |
+| The numbers hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, | bench/layout.h, CODE_BASE |
+| Between 28 and 31 of the 31 codes then differ with the mode off. | results/corpus/ |
 | In how many of the 46 cells that branch on a secret the time depends on it: | results/verdicts.tsv |
 | On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed. | tests/test_report.py |
 | 15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. | results/summary.json, start address |

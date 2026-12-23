@@ -70,9 +70,25 @@ def cells_from(listing, functions):
     return out
 
 
-def counts(cells, outcomes, calls):
-    """Cycles by (program, start, path). A tuple of calls if the target remembers, else one number.
-    Several values mean that inputs with the same path took different times."""
+def runs_of(cell, target_name):
+    """One run for each input of a cell, as the inputs of its calls. The first call finds the core as after a reset. With a
+    cache, rounds of calls follow in which every path has its turn, so that the cache is warm and holds what the other
+    secrets have left. Then the same input comes back twice."""
+    target, inputs = cores.TARGETS[target_name], cell.function.inputs
+    if not target.cache:
+        return bench.repeat(inputs, target_name)
+    by_name = {case.name: case for case in inputs}
+    runs = []
+    for path in cell.paths:
+        others = tuple(by_name[other.inputs[0]] for other in cell.paths if other is not path)
+        for name in path.inputs:
+            runs.append((by_name[name], *others) * (target.calls - 2) + (by_name[name],) * 2)
+    return runs
+
+
+def counts(cells, outcomes, remembers):
+    """Cycles by (program, start, path): of the first and the last call if the target remembers earlier
+    calls, else one number. Several values mean that inputs with the same path took different times."""
     by_name = {(c.program.name, c.start): (c, {i: p for p in c.paths for i in p.inputs}) for c in cells}
     hashes = {}
     out = {}
@@ -82,15 +98,14 @@ def counts(cells, outcomes, calls):
         key = o.program, o.start, path.number
         if key not in hashes:
             hashes[key] = bench.path_hash(s.instruction.address for s in path.steps)
-        for call in o.calls:
+        first, *last_two = o.calls[0], *o.calls[-2:]
+        for call in (first, *last_two):
             if (call.path_hash, call.instructions) != (hashes[key], len(path.steps)):
                 raise WrongPath(f"{key} {o.input}: the core did not follow the path of the model")
-        cycles = tuple(call.cycles for call in o.calls)
-        if calls == "last":
-            if len(set(cycles)) != 1:
-                raise WrongPath(f"{key} {o.input}: two calls from the same state took {cycles}")
-            cycles = cycles[-1:]
-        out.setdefault(key, set()).add(cycles)
+        first, before, last = (call.cycles for call in (first, *last_two))
+        if before != last:
+            raise WrongPath(f"{key} {o.input}: the last two calls take {before} and {last} cycles")
+        out.setdefault(key, set()).add((first, last) if remembers else (last,))
     return out
 
 
@@ -110,10 +125,10 @@ def measure(cells, target_name, waits, workers, seed=0):
     target = cores.TARGETS[target_name]
     cores.build(target.model)
     settings = [(mode, wait) for mode in target.modes for wait in waits]
-    simple = [(c.program, c.start, c.function.inputs) for c in cells]
+    simple = [(c.program, c.start, runs_of(c, target_name)) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
         outcomes = pool.map(lambda s: bench.run(target_name, *s, simple, seed), settings)
-        return {s: counts(cells, o, "each" if target.remembers else "last") for s, o in zip(settings, outcomes)}
+        return {s: counts(cells, o, target.remembers) for s, o in zip(settings, outcomes)}
 
 
 def is_measured(group, target_name):

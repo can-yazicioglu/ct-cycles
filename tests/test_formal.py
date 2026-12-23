@@ -13,7 +13,8 @@ def counts_of(name, pairs):
         programs.Input(f"pair{n}", tuple(int(x, 16) for x in pair), (), (), None) for n, pair in enumerate(pairs)))
     runs = trace.run_all(program.code[0], function)
     inputs = tuple(r.input._replace(result=r.result, want=r.buffers) for r in runs)
-    return [o.calls[-1].cycles for o in bench.run("hazard3-parameters", "none", 0, [(program, 0, inputs)])]
+    core = "hazard3-parameters"
+    return [o.calls[-1].cycles for o in bench.run(core, "none", 0, [(program, 0, bench.repeat(inputs, core))])]
 
 
 class Answers(unittest.TestCase):

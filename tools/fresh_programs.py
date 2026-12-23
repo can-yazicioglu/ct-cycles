@@ -3,7 +3,8 @@
 
 The random programs in programs/ come from one seed. Another seed gives programs that nothing in this
 repository has seen. The rule of rule.py is tried where memory answers at once, the replay of fetch.py
-at every memory speed. Fails if the replay misses a count.
+at every memory speed. Fails if one of them misses a count, except the first on the core with a branch
+predictor, which it does not know.
 
 Needs clang-18 as well as the simulator. Usage: python3 tools/fresh_programs.py SEED [--count 20]
 """
@@ -17,6 +18,9 @@ sys.path.insert(0, str(ROOT))
 
 from ctcycles import assembly, bench, cores, measure, predict, rule  # noqa: E402
 import make_assembly  # noqa: E402
+
+
+WITH_PREDICTOR = "hazard3-default"
 
 
 def compare(cells, target, workers):
@@ -45,8 +49,8 @@ def main():
         found = compare(cells, target, os.cpu_count())
         shown = [f"{wrong} of {total:,} wrong" for total, wrong in (found["costs"], found["fetch"])]
         print(f"{target:24} {shown[0]:>18} {shown[1]:>18}", flush=True)
-        status |= found["fetch"][1] > 0
-    print("The simple rule does not know the branch predictor of hazard3-default.")
+        status |= found["fetch"][1] > 0 or found["costs"][1] > 0 and target != WITH_PREDICTOR
+    print(f"The simple rule does not know the branch predictor of {WITH_PREDICTOR}.")
     return status
 
 

@@ -1,8 +1,8 @@
 // Test bench: runs one program with a list of inputs and prints the cycles of each timed call.
 //
-// Usage: <simulator> <start-up program> <delay> < <jobs>
+// Usage: <simulator> <start-up program> <delay of fetches> <delay of data> < <jobs>
 //
-// The delay says how many cycles later than in the next one the answer to a fetch arrives.
+// The two delays say how many cycles later than in the next one an answer arrives.
 // jobs.h describes the jobs. One line comes out per input: its name, the control register as read
 // back, the cycles of each call.
 
@@ -36,6 +36,10 @@ constexpr size_t kCalls = 2;
 constexpr int kResetCycles = 8;
 constexpr uint64_t kCycleLimit = 200000;
 
+struct Delays {
+  size_t fetches, data;
+};
+
 struct Outcome {
   uint32_t mode = 0;
   std::vector<uint64_t> cycles;
@@ -52,7 +56,7 @@ void check_outputs(const Input& input, const Memory& memory, uint32_t result) {
 
 // Every run starts with a core and a memory that have never been used, so no run can depend on the
 // ones before it.
-Outcome run(const Bytes& startup, size_t delay, const Jobs& jobs, const Input& input) {
+Outcome run(const Bytes& startup, const Delays& delays, const Jobs& jobs, const Input& input) {
   Memory memory;
   memory.write_bytes(kVectors, startup);
   for (const auto& [address, bytes] : jobs.program) memory.write_bytes(address, bytes);
@@ -70,7 +74,7 @@ Outcome run(const Bytes& startup, size_t delay, const Jobs& jobs, const Input& i
 
   Outcome outcome;
   Response instruction, data;
-  std::deque<Response> on_the_way(delay);  // answers to fetches, one for each cycle
+  std::deque<Response> fetched(delays.fetches), loaded(delays.data);  // answers on their way, one for each cycle
   bool running = false;  // from the first mark on
   uint64_t started = 0;
   size_t results = 0;
@@ -79,15 +83,16 @@ Outcome run(const Bytes& startup, size_t delay, const Jobs& jobs, const Input& i
     if (const char* alarm = core->alarm()) fail(std::string("alarm: ") + alarm);
     if (running && core->asleep()) fail("the core went to sleep");
 
-    // Both ports accept each request in the cycle in which it is made. The one for data answers in
-    // the next cycle, the one for instructions after the delay.
+    // Both ports accept each request in the cycle in which it is made, and answer in the next cycle or
+    // that much later.
     const Request& fetch = requests.instruction;
-    on_the_way.push_back({fetch.valid, fetch.valid ? memory.read_word(fetch.address) : 0});
-    instruction = on_the_way.front();
-    on_the_way.pop_front();
+    fetched.push_back({fetch.valid, fetch.valid ? memory.read_word(fetch.address) : 0});
+    instruction = fetched.front();
+    fetched.pop_front();
     const Request& access = requests.data;
-    data = {access.valid, 0};
-    if (access.valid && !access.write) data.data = memory.read_word(access.address);
+    loaded.push_back({access.valid, access.valid && !access.write ? memory.read_word(access.address) : 0});
+    data = loaded.front();
+    loaded.pop_front();
     if (access.valid && access.write) {
       switch (access.address) {
         case kStart:
@@ -121,11 +126,11 @@ Outcome run(const Bytes& startup, size_t delay, const Jobs& jobs, const Input& i
   fail("no end within the cycle limit");
 }
 
-void run_all(const Bytes& startup, size_t delay, const Jobs& jobs) {
+void run_all(const Bytes& startup, const Delays& delays, const Jobs& jobs) {
   for (const Input& input : jobs.inputs) {
     Outcome outcome;
     try {
-      outcome = run(startup, delay, jobs, input);
+      outcome = run(startup, delays, jobs, input);
     } catch (const std::exception& error) {
       fail(input.name + ": " + error.what());
     }
@@ -138,15 +143,15 @@ void run_all(const Bytes& startup, size_t delay, const Jobs& jobs) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 3) {
-    std::cerr << "usage: " << argv[0] << " <start-up program> <delay> < <jobs>\n";
+  if (argc != 4) {
+    std::cerr << "usage: " << argv[0] << " <start-up program> <delay of fetches> <delay of data> < <jobs>\n";
     return 2;
   }
   try {
     std::ifstream file(argv[1], std::ios::binary);
     const Bytes startup{std::istreambuf_iterator<char>(file), {}};
     if (startup.empty()) fail("cannot read the start-up program");
-    run_all(startup, std::stoul(argv[2]), read_jobs(std::cin));
+    run_all(startup, {std::stoul(argv[2]), std::stoul(argv[3])}, read_jobs(std::cin));
   } catch (const std::exception& error) {
     std::cerr << error.what() << "\n";
     return 1;
