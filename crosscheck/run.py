@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Measures all programs on both cores, with the timing mode off and on.
 
-Writes five tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
+Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
-with two equal arms and of the random programs. verdicts.tsv has a line for each program of the
+with two equal arms and of the random programs. counts_overlap.tsv holds those of the corpus on Ibex
+while fetches overlap, for one input of every path. verdicts.tsv has a line for each program of the
 corpus whose executed instructions depend on a secret, with the difference in cycles between two
 paths in both modes and a word for what the mode does to it. With --check nothing is written, and
 the tables have to be the same as before.
@@ -14,15 +15,29 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
-from cores import BUILD, CORES, HERE, ROOT
-from paths import check_counts, compared_inputs, effect, trace_inputs
+from cores import BUILD, CORES, HERE, IBEX, ROOT, Core
+from paths import check_counts, compared_inputs, effect, first_inputs, trace_inputs
 from programs import ASSEMBLY, load_cells
 
 MODES = ("off", "on")
 COUNTS = {"corpus": "counts.tsv", "barrier": "counts_barrier.tsv", "arms": "counts_arms.tsv",
           "random": "counts_random.tsv"}
+
+
+@dataclass(frozen=True)
+class Setting:
+    core: Core
+    mode: str
+    delay: int = 0  # how much later than in the next cycle a fetch is answered
+
+    def __str__(self):
+        return f"{self.core.name}.{self.mode}" + (f".{self.delay}" if self.delay else "")
+
+
+SETTINGS = [Setting(core, mode) for core in CORES for mode in MODES]
+OVERLAPPING = [Setting(IBEX, mode, delay) for mode in MODES for delay in (1, 2, 3)]
 
 
 def job_text(cell, mode_value):
@@ -39,12 +54,12 @@ def job_text(cell, mode_value):
     return "\n".join(lines) + "\n"
 
 
-def measure(core, mode, cell):
+def measure(setting, cell):
     """Runs all inputs of one program and returns one count per input."""
-    where = f"{core.name}, mode {mode}, {cell.program}, start {cell.start}"
+    core, where = setting.core, f"{setting}, {cell.program}, start {cell.start}"
     folder = BUILD / core.name
-    wanted_mode = core.mode_values[mode]
-    result = subprocess.run([folder / "simulator", folder / "start.bin"],
+    wanted_mode = core.mode_values[setting.mode]
+    result = subprocess.run([folder / "simulator", folder / "start.bin", str(setting.delay)],
                             input=job_text(cell, wanted_mode), capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(f"{where}: {result.stderr.strip()}")
@@ -68,13 +83,13 @@ def with_results(cell, traces):
                                       for item, trace in zip(cell.inputs, traces, strict=True)))
 
 
-def measure_all(cells, jobs):
-    """Returns the counts of all programs, by core, mode and position in the list."""
-    keys = [(core, mode, index) for core in CORES for mode in MODES for index in range(len(cells))]
+def measure_all(cells, settings, jobs):
+    """Returns the counts of all programs, by setting and position in the list."""
+    keys = [(setting, index) for setting in settings for index in range(len(cells))]
 
     def measure_one(key):
-        core, mode, index = key
-        return measure(core, mode, cells[index])
+        setting, index = key
+        return measure(setting, cells[index])
 
     with ThreadPoolExecutor(jobs) as pool:
         return dict(zip(keys, pool.map(measure_one, keys)))
@@ -84,16 +99,16 @@ def table(header, rows):
     return "\n".join(["\t".join(header), *sorted("\t".join(map(str, row)) for row in rows)]) + "\n"
 
 
-def count_table(cells, traces, counts):
-    """One line per input, with one column per core and mode."""
+def count_table(cells, traces, settings, counts):
+    """One line per input, with one column per setting."""
     rows = []
     for index, cell in enumerate(cells):
-        columns = [counts[core, mode, index] for core in CORES for mode in MODES]
+        columns = [counts[setting, index] for setting in settings]
         for column in columns:
             check_counts(cell, traces[index], column)
         rows += [(cell.program, cell.start, item.name, *values)
                  for item, *values in zip(cell.inputs, *columns, strict=True)]
-    return table(("program", "start", "input", *(f"{core.name}.{mode}" for core in CORES for mode in MODES)), rows)
+    return table(("program", "start", "input", *map(str, settings)), rows)
 
 
 def verdict_table(cells, traces, counts):
@@ -105,7 +120,7 @@ def verdict_table(cells, traces, counts):
             continue
         a, b = pair
         for core in CORES:
-            values = [counts[core, mode, index] for mode in MODES]
+            values = [counts[Setting(core, mode), index] for mode in MODES]
             off, on = (value[a] - value[b] for value in values)
             rows.append((core.name, cell.program, cell.start, off, on, effect(off, on)))
     return table(("core", "program", "start", "off", "on", "word"), rows)
@@ -123,10 +138,13 @@ def main():
         traces = [trace_inputs(cell) for cell in cells]
         if group in ASSEMBLY:
             cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
-        counts = measure_all(cells, arguments.jobs)
-        tables[name] = count_table(cells, traces, counts)
+        counts = measure_all(cells, SETTINGS, arguments.jobs)
+        tables[name] = count_table(cells, traces, SETTINGS, counts)
         if group == "corpus":
             tables["verdicts.tsv"] = verdict_table(cells, traces, counts)
+            cells, traces = zip(*map(first_inputs, cells, traces))
+            counts = measure_all(cells, OVERLAPPING, arguments.jobs)
+            tables["counts_overlap.tsv"] = count_table(cells, traces, OVERLAPPING, counts)
 
     different = False
     for name, text in tables.items():

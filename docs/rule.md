@@ -81,7 +81,7 @@ With the mode on a branch costs the same either way, and the core fetches anew b
 | others, same modulo 4 | 694/720 | 716/720 |
 | others | 340/720 | 288/720 |
 
-This is Ibex `opentitan` with the cache off and CV32E40S as after reset. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
+This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
 
 With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in 304 of 480 cases in the first call and in 382 of 480 in the second.
 
@@ -89,7 +89,7 @@ Arms that do the same work in another way are not enough either. Two nops and a 
 
 ## Slower memory
 
-The memory of the test bench serves one fetch at a time. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, behind a load that overwrites the register with its own address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache. The time then counts fetched words, not instructions.
+The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, behind a load that overwrites the register with its own address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. The time then counts fetched words, not instructions.
 
 Hazard3 has an optional branch predictor with one entry. It makes the cost of a branch depend on the past, so the simple rule fails there. The replay knows the predictor and does not.
 
@@ -118,4 +118,4 @@ Of the 229 pairs of a barrier program and a start address, 16 have the machine c
 
 **The only misses** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache.
+Both rules refuse division and the upper half of a product, because their time can depend on the operands. Programs with such an instruction are not in the table. Neither rule knows the instruction cache or fetches that overlap.

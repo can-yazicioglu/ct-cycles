@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares with the rest of the repository, but no code. The exception is `compare.py`, which reads the tables of both ways.
+This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It also measures the corpus on Ibex with overlapping fetches. It shares the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares with the rest of the repository, but no code. The exception is `compare.py`, which reads the tables of both ways.
 
 | | First way | Second way |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ This builds both simulators, measures every program and compares the tables in [
 
 ## Tables
 
-`counts.tsv` holds the corpus, `counts_barrier.tsv` its variants with a value barrier, `counts_arms.tsv` the programs with two equal arms and `counts_random.tsv` the random ones. They have one line for each program, start and input, and one column for each core and mode. `start` is the entry address of the function modulo 4.
+`counts.tsv` holds the corpus, `counts_barrier.tsv` its variants with a value barrier, `counts_arms.tsv` the programs with two equal arms and `counts_random.tsv` the random ones. They have one line for each program, start and input, and one column for each core and mode. `counts_overlap.tsv` holds the corpus with overlapping fetches, for the first input of every path. There the number at the end of a column is the number of extra cycles per fetch. `start` is the entry address of the function modulo 4.
 
 `verdicts.tsv` has one line for each core and program that executes different instructions for different secrets. `off` and `on` are the differences in cycles between two paths, `word` says what the mode does to them: `none` (zero in both), `exposed` (zero only with the mode off), `hidden` (zero only with the mode on), `turned` (the sign changes), `larger`, `smaller` or `same`.
 

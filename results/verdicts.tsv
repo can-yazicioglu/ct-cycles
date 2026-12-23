@@ -27,6 +27,14 @@ ibex-opentitan-cache	on	2	1	37	9	0	123
 ibex-opentitan-cache	on	2	2	36	10	0	123
 ibex-opentitan-cache	on	3	1	37	9	0	123
 ibex-opentitan-cache	on	3	2	40	6	0	123
+ibex-opentitan-overlap	off	0	any	22	24	0	123
+ibex-opentitan-overlap	off	1	any	39	7	0	123
+ibex-opentitan-overlap	off	2	any	43	3	0	123
+ibex-opentitan-overlap	off	3	any	41	5	0	123
+ibex-opentitan-overlap	on	0	any	39	7	0	123
+ibex-opentitan-overlap	on	1	any	42	4	0	123
+ibex-opentitan-overlap	on	2	any	42	4	0	123
+ibex-opentitan-overlap	on	3	any	42	4	0	123
 cv32e40s	off	0	any	22	24	0	123
 cv32e40s	off	1	any	40	6	0	123
 cv32e40s	off	2	any	39	7	0	123

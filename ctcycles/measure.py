@@ -116,6 +116,11 @@ def measure(cells, target_name, waits, workers, seed=0):
         return {s: counts(cells, o, "each" if target.remembers else "last") for s, o in zip(settings, outcomes)}
 
 
+def is_measured(group, target_name):
+    only = cores.TARGETS[target_name].only
+    return not only or group in only
+
+
 def table(group, target_name, waits, workers, seed=0):
     cells = [c for c in cells_of(group)
              if cores.TARGETS[target_name].misaligned_loads or c.program.name != "control.misaligned-load"]
@@ -170,7 +175,7 @@ def main():
             print(f"{group}: skipped, it is measured only while memory answers at once")
             continue
         (RESULTS / group).mkdir(parents=True, exist_ok=True)
-        for target in options.targets:
+        for target in (t for t in options.targets if is_measured(group, t)):
             text = table(group, target, waits, options.workers, options.seed)
             path = RESULTS / group / f"{target}.tsv"
             if not options.check:

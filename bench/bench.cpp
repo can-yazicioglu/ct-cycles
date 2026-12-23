@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -31,6 +32,7 @@ using Bytes = std::vector<uint8_t>;
 struct Options {
   uint32_t mode = 0;       // value written to the control register that holds the timing mode
   unsigned wait = 0;       // extra cycles for every instruction fetch
+  bool overlap = false;    // accept a fetch in every cycle, even while others are on their way
   unsigned calls = 2;      // calls of the function in one run
   uint32_t delay = 1;      // turns of the start-up loop, long enough for a cache to clear itself
   int seed = 0;            // 0 starts every register at zero, anything else at random values
@@ -106,37 +108,39 @@ class Memory {
   Bytes ram_;
 };
 
-// One memory port. It serves one transfer at a time. A transfer that is accepted in one cycle is
-// answered 1 + wait cycles later, and the next one can be accepted in the cycle of the answer.
+// One memory port. A transfer that is accepted in one cycle is answered 1 + wait cycles later. The
+// next one can be accepted in the cycle of the answer, or in any cycle if transfers may overlap.
 class Port {
  public:
-  explicit Port(unsigned wait) : wait_(wait) {}
+  explicit Port(unsigned wait, bool overlap = false) : wait_(wait), overlap_(overlap) {}
 
-  bool answers() const { return open_ && left_ == 0; }
-  bool grants() const { return !open_ || left_ == 0; }
-  uint32_t address() const { return address_; }
+  bool answers() const { return !open_.empty() && open_.front().left == 0; }
+  bool grants() const { return overlap_ || open_.empty() || answers(); }
+  uint32_t address() const { return open_.front().address; }
 
   void clock(bool request, uint32_t address) {
     const bool accepted = request && grants();
-    if (open_ && left_ > 0) left_--;
-    else open_ = false;
-    if (accepted) {
-      open_ = true;
-      left_ = wait_;
-      address_ = address;
-    }
+    if (answers()) open_.pop_front();
+    for (Transfer& transfer : open_) transfer.left--;
+    if (accepted) open_.push_back({address, wait_});
   }
 
  private:
-  unsigned wait_, left_ = 0;
-  bool open_ = false;
-  uint32_t address_ = 0;
+  struct Transfer {
+    uint32_t address;
+    unsigned left;  // cycles until the one of the answer
+  };
+
+  unsigned wait_;
+  bool overlap_;
+  std::deque<Transfer> open_;
 };
 
 class Run {
  public:
   Run(const Options& options, const Guest& guest, const Cell& cell, const Input& input)
-      : options_(options), guest_(guest), cell_(cell), input_(input), instr_(options.wait), data_(0) {
+      : options_(options), guest_(guest), cell_(cell), input_(input),
+        instr_(options.wait, options.overlap), data_(0) {
     // Ibex looks for this switch and would print the names of its memories if a random start value
     // happened to set it.
     const char* arguments[] = {"bench", "+show_mem_paths=0"};
@@ -357,8 +361,8 @@ int main(int argc, char** argv) {
   Options options;
   for (int i = 1; i < argc; i++) {
     const std::string name = argv[i];
-    if (name == "--trace") {
-      options.trace = true;
+    if (name == "--trace" || name == "--overlap") {
+      (name == "--trace" ? options.trace : options.overlap) = true;
       continue;
     }
     if (i + 1 == argc) {

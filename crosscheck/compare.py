@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parent))
 from ctcycles import measure  # noqa: E402
 
 SETTINGS = [(core, mode) for core in ("ibex-opentitan", "cv32e40s") for mode in ("off", "on")]
+OVERLAPPING = "ibex-opentitan-overlap"  # the name of this setting in results/
 
 
 def table(path):
@@ -33,6 +34,14 @@ def first_counts(group):
                 for name in path.inputs:
                     out[cell.program.name, str(cell.start), name, f"{core}.{mode}"] = str(cycles)
     return out
+
+
+def first_counts_with_overlap():
+    """The same for the corpus while fetches overlap, for the first input of every path."""
+    by_path = measure.load("corpus", OVERLAPPING)
+    return {(cell.program.name, str(cell.start), path.inputs[0], f"ibex-opentitan.{mode}.{delay}"): str(cycles)
+            for cell in measure.cells_of("corpus") for path in cell.paths
+            for (mode, delay), ((cycles,),) in by_path[cell.program.name, cell.start, path.number].items() if delay}
 
 
 def second_counts(name):
@@ -63,6 +72,8 @@ def compare(what, first, second):
 
 def main():
     answers = [compare("counts of the corpus", first_counts("corpus"), second_counts("counts.tsv")),
+               compare("counts with overlapping fetches", first_counts_with_overlap(),
+                       second_counts("counts_overlap.tsv")),
                compare("counts with a value barrier", first_counts("barrier"), second_counts("counts_barrier.tsv")),
                compare("counts of equal arms", first_counts("arms"), second_counts("counts_arms.tsv")),
                compare("counts of random programs", first_counts("random"), second_counts("counts_random.tsv")),

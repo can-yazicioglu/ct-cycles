@@ -21,8 +21,8 @@
 #   make formal PYTHON=.venv/bin/python
 
 PYTHON := python3
-TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache cv32e40s cv32e40s-unhardened-pc hazard3-default \
-           hazard3-parameters
+TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache ibex-opentitan-overlap cv32e40s cv32e40s-unhardened-pc \
+           hazard3-default hazard3-parameters
 CTMCU := third_party/constant-time-mcu
 SEED := 1
 

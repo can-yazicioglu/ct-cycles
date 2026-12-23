@@ -7,6 +7,7 @@ This page describes the test bench, one run, the programs and what guards the nu
 A core sits in a test bench with one memory for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
 
 - The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
+- In one setting fetches can overlap. The memory then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both memories are the same.
 - The data memory always answers in the next cycle, whatever the address is.
 - There are no interrupts, no debugger and no second master on the bus.
 - Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off.
@@ -16,6 +17,7 @@ The results name the cores and their configurations like this:
 - `ibex-small`: Ibex, entry `small` of its `ibex_configs.yaml`. It has no mode.
 - `ibex-opentitan`: Ibex, entry `opentitan`, with the instruction cache off. The mode is bit 1 of `cpuctrl`.
 - `ibex-opentitan-cache`: the same with the instruction cache on.
+- `ibex-opentitan-overlap`: `ibex-opentitan` with fetches that overlap, for the corpus only.
 - `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
 - `cv32e40s-unhardened-pc`: the same without PC hardening.
 - `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode.
@@ -63,7 +65,7 @@ Most codes have two paths, and the difference is the count of the path on which 
 
 - [tests/](../tests) compare the decoder with LLVM on the code of every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once. There every count and every verdict has to be equal. The two ways share the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares, but no code. Only the script that compares them reads both sets of tables. For slower memory and for the other cores the predictions of [rule.md](rule.md) take its place. The counts with the instruction cache on have only one way, and so do those of single divisions and upper halves of a product.
+- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once, and the corpus with overlapping fetches on Ibex. There every count and every verdict has to be equal. The two ways share the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares, but no code. Only the script that compares them reads both sets of tables. For slower memory and for the other cores the predictions of [rule.md](rule.md) take its place. The counts with the instruction cache on have only one way, and so do those of single divisions and upper halves of a product.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on every layer, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
 - [tools/check_claims.py](../tools/check_claims.py) looks up every sentence of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. It fills in the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.

@@ -148,6 +148,12 @@ class SameDifferences(unittest.TestCase):
         for wait in measure.WAITS:
             self.assertEqual(self.of("hazard3-parameters", "none", wait), self.of("ibex-opentitan", "off", wait))
 
+    def test_overlapping_fetches_change_nothing_while_memory_answers_at_once(self):
+        alone, overlapping = (measure.load("corpus", target) for target in (report.MAIN, report.OVERLAP))
+        for wait in measure.WAITS:
+            same = all(alone[key][mode, wait] == overlapping[key][mode, wait] for key in alone for mode in ("off", "on"))
+            self.assertEqual(same, wait == 0, wait)
+
     def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
         main = self.of("ibex-opentitan", "on", 0)
         self.assertEqual(self.of("cv32e40s", "on", 0), main)

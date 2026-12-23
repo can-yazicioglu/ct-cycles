@@ -4,7 +4,7 @@ Every table is tab-separated text with a head line. `make verify` measures all c
 
 ## Counts
 
-One folder for each group of programs, and in it one file for each core and configuration. [docs/method.md](../docs/method.md) explains the names.
+One folder for each group of programs, and in it one file for each core and configuration. Overlapping fetches were measured for the corpus only. [docs/method.md](../docs/method.md) explains the names.
 
 | Folder | Programs |
 | --- | --- |

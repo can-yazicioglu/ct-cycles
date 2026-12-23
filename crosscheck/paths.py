@@ -4,6 +4,8 @@ The inputs of a function agree in everything that is public. If two of them exec
 sequences of instructions, the sequence depends on a secret.
 """
 
+from dataclasses import replace
+
 import rv32
 
 STACK = 0x00230000  # same as in start/start.S
@@ -33,6 +35,15 @@ def trace_inputs(cell):
         trace.buffers = tuple((address, machine.read(address, len(data))) for address, data in item.fill)
         traces.append(trace)
     return traces
+
+
+def first_inputs(cell, traces):
+    """The program with only the first input of every path, and the traces of these inputs."""
+    seen = {}
+    for position, trace in enumerate(traces):
+        seen.setdefault(trace.path, position)
+    chosen = list(seen.values())
+    return replace(cell, inputs=tuple(cell.inputs[i] for i in chosen)), [traces[i] for i in chosen]
 
 
 def compared_inputs(cell, traces):

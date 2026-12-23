@@ -15,7 +15,7 @@ struct Request {
   unsigned byte_enable = 0;
 };
 
-// The answer to the request of the cycle before.
+// The answer to an earlier request.
 struct Response {
   bool valid = false;
   uint32_t data = 0;

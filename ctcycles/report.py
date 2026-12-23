@@ -18,6 +18,7 @@ from functools import cache
 from . import assembly, cores, isa, measure, pairs, predict
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
+OVERLAP = f"{MAIN}-overlap"
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
 
 
@@ -157,7 +158,7 @@ def instructions():
     many different ones]}. The second call at start 0, so that a cache is warm."""
     out = {}
     for target, settings in cores.TARGETS.items():
-        for mode in settings.modes:
+        for mode in settings.modes if measure.is_measured("operand", target) else ():
             varying = {}
             for cell in cells("operand"):
                 if cell.start != 0:
@@ -226,9 +227,11 @@ def exposed_codes_by_function():
 
 
 def hidden_codes_with_slower_memory():
-    """How many of the hidden codes still take the same time with the mode on, by extra cycles per fetch."""
+    """How many of the hidden codes still take the same time with the mode on, by extra cycles per fetch.
+    One list for one fetch at a time, and one for fetches that overlap."""
     hidden = [cell for cell, name, _ in main_words() if name == "hidden"]
-    return {str(wait): sum(not differs("corpus", MAIN, cell, "on", wait) for cell in hidden) for wait in measure.WAITS}
+    return {str(wait): [sum(not differs("corpus", target, cell, "on", wait) for cell in hidden)
+                        for target in (MAIN, OVERLAP)] for wait in measure.WAITS}
 
 
 def is_move(instruction):
@@ -259,12 +262,12 @@ def codes_that_choose_addresses():
 
 
 def differences_of_partial_fetches():
-    """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch.
-    All targets without an instruction cache."""
+    """How many differences are not a multiple of the time of a fetch, by extra cycles per fetch. All
+    targets without an instruction cache whose fetches do not overlap."""
     out = {}
     for wait in measure.WAITS[1:]:
         found = [difference("corpus", target, cell, mode, wait, call)
-                 for target, settings in cores.TARGETS.items() if not target.endswith("-cache")
+                 for target, settings in cores.TARGETS.items() if not target.endswith(("-cache", "-overlap"))
                  for mode in settings.modes for call in calls_of(target)
                  for cell in cells("corpus") if len(cell.paths) > 1]
         out[str(wait)] = [sum(d % (1 + wait) != 0 for d in found), len(found)]
@@ -345,7 +348,7 @@ def equal_arms():
     a program at one memory speed. "alike" are the programs whose arms begin at the same address modulo
     8 and have the same words behind them, "aligned" the others with the same address modulo 4."""
     out = {}
-    for target in WITH_MODE:
+    for target in (t for t in WITH_MODE if measure.is_measured("arms", t)):
         for call in calls_of(target):
             entry = out.setdefault(f"{target}, call {'any' if call < 0 else call + 1}", {})
             for cell in cells("arms"):
@@ -383,7 +386,7 @@ def summary(differences_table, repairs_table):
         "main result by compiler": main_result_by_compiler(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "exposed codes by function": exposed_codes_by_function(),
-        "hidden codes that stay hidden, by extra cycles per fetch": hidden_codes_with_slower_memory(),
+        "hidden codes that stay hidden, by extra cycles per fetch, without and with overlap": hidden_codes_with_slower_memory(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states, call {'any' if call < 0 else call + 1}":
                                codes_that_differ(branching(0), target, wait, call) for target, wait, call in settings},

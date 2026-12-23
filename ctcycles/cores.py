@@ -85,6 +85,8 @@ class Target(NamedTuple):
     reads_back: int = 0  # bits that the register shows in addition
     remembers: bool = False  # the second call can differ from the first
     misaligned_loads: bool = True  # False where the core raises an exception instead
+    overlap: bool = False  # the instruction memory accepts a fetch in every cycle
+    only: tuple = ()  # the groups of programs that are measured, all of them if empty
 
 
 TARGETS = {
@@ -93,6 +95,8 @@ TARGETS = {
     # Bit 0 is the instruction cache, bit 1 the timing mode. Bit 8 says that the cache has a key.
     "ibex-opentitan": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100),
     "ibex-opentitan-cache": Target("ibex-opentitan", {"off": 0b01, "on": 0b11}, reads_back=0x100, remembers=True),
+    "ibex-opentitan-overlap": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, overlap=True,
+                                     only=("corpus",)),
     # Bit 0 is the timing mode, bit 3 PC hardening, bit 4 integrity checks. All three are on after reset.
     "cv32e40s": Target("cv32e40s", {"off": 0x18, "on": 0x19}),
     "cv32e40s-unhardened-pc": Target("cv32e40s", {"off": 0x10, "on": 0x11}),

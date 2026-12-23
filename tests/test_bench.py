@@ -71,6 +71,8 @@ class Sample(unittest.TestCase):
     def compare(self, waits, seed):
         for target, settings in cores.TARGETS.items():
             for group, name in self.PROGRAMS:
+                if not measure.is_measured(group, target):
+                    continue
                 c = cell(group, name)
                 table = measure.load(group, target)
                 for mode in settings.modes:

@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
@@ -66,29 +67,28 @@ def exposed_and_hidden(found):
 def readme_settings():
     chosen = (("Ibex, as above", "ibex-opentitan", 0, "any"),
               ("1 extra cycle per fetch", "ibex-opentitan", 1, "any"),
-              ("3 extra cycles", "ibex-opentitan", 3, "any"),
-              ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1, 2),
+              ("the same, fetches overlap", "ibex-opentitan-overlap", 1, "any"),
+              ("the same, warm cache", "ibex-opentitan-cache", 1, 2),
               ("CV32E40S with PC hardening", "cv32e40s", 0, "any"),
               ("CV32E40S without PC hardening", "cv32e40s-unhardened-pc", 0, "any"))
     return markdown(["Setting", "Time differs, off → on", "Exposed / hidden"],
                     [[name, off_to_on(setting(*key)), exposed_and_hidden(setting(*key))] for name, *key in chosen])
 
 
-def without_spaces(found):
-    """For the widest table of the pages, which does not fit a phone otherwise."""
-    return off_to_on(found).replace(NO_BREAK, "")
+def both(found):
+    """Both kinds of counts in one field, for example 14→25 (14/3). It may break in the middle only."""
+    return f"{off_to_on(found)} ({exposed_and_hidden(found)})".replace(NO_BREAK, "")
 
 
-def grid(core, cell):
-    """One row for each memory speed, one column for each setting of the core."""
-    return markdown(["Extra", *(name for name, _, _ in SETTINGS_OF[core])],
-                    [[wait, *(cell(setting(target, wait, call)) for _, target, call in SETTINGS_OF[core])]
-                     for wait in range(4)])
+def grid(columns):
+    """One row for each memory speed, one column for each setting."""
+    return markdown(["Extra", *(name for name, _, _ in columns)],
+                    [[wait, *(both(setting(target, wait, call)) for _, target, call in columns)] for wait in range(4)])
 
 
-SETTINGS_OF = {
-    "Ibex": (("No cache", "ibex-opentitan", "any"), ("Cold cache", "ibex-opentitan-cache", 1),
-             ("Warm cache", "ibex-opentitan-cache", 2)),
+GRIDS = {
+    "Ibex without its cache": (("One at a time", "ibex-opentitan", "any"), ("Overlapping", "ibex-opentitan-overlap", "any")),
+    "Ibex with its cache": (("First call, cold", "ibex-opentitan-cache", 1), ("Second call, warm", "ibex-opentitan-cache", 2)),
     "CV32E40S": (("With PC hardening", "cv32e40s", "any"), ("Without it", "cv32e40s-unhardened-pc", "any"))}
 
 
@@ -300,10 +300,7 @@ TABLES = {
     ("README.md", "branch_plus_move"): branch_plus_move, ("README.md", "readme_settings"): readme_settings,
     ("README.md", "readme_repairs"): lambda: effects({
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
-    ("docs/settings.md", "differences on Ibex"): lambda: grid("Ibex", without_spaces),
-    ("docs/settings.md", "differences on CV32E40S"): lambda: grid("CV32E40S", without_spaces),
-    ("docs/settings.md", "changes on Ibex"): lambda: grid("Ibex", exposed_and_hidden),
-    ("docs/settings.md", "changes on CV32E40S"): lambda: grid("CV32E40S", exposed_and_hidden),
+    **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
     ("docs/settings.md", "nomode"): cores_without_a_mode,
     ("docs/settings.md", "compilers"): by_compiler,
     ("docs/settings.md", "cells"): cells_table,
@@ -317,7 +314,7 @@ TABLES = {
 # ---------------------------------------------------------------- claims
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
-STAY_HIDDEN = list(S["hidden codes that stay hidden, by extra cycles per fetch"].values())
+_, *SLOWER = S["hidden codes that stay hidden, by extra cycles per fetch, without and with overlap"].values()
 ADDRESSES = S["branching codes whose data addresses depend on the secret"]
 WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
@@ -329,6 +326,7 @@ DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan
 NUMBERS = "results/summary.json"
 WARM = S["cells with the differences of the main setting, warm cache"]
 COLD = [setting("ibex-opentitan-cache", wait, 1)["differ off"] for wait in range(4)]
+OVERLAPPING = [setting("ibex-opentitan-overlap", wait) for wait in (1, 2, 3)]
 START = S["start address"]["ibex-opentitan, 0 wait states"]
 AT_2 = START["all codes, these at 2"]
 ONE_START_ONLY = START["mode on, differ at one start only"]
@@ -424,7 +422,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"One function, `{LARGEST}`, accounts for {S['exposed codes by function'][LARGEST]} of the "
      f"{MAIN['exposed']} codes.", f"{NUMBERS}, exposed codes by function"),
     ("README.md", f"The {MAIN['hidden']} hidden codes, all `ct_add128`, are another coincidence. With slower memory and no "
-     f"cache {none_of(STAY_HIDDEN[1:])} of them stays hidden.",
+     f"cache {none_of(sum(SLOWER, []))} of them stays hidden.",
      f"docs/rule.md, {NUMBERS}, hidden codes that stay hidden"),
     ("README.md", "Two sides with the same instructions would be a better reason, but none of the "
      f"{MAIN['codes']} codes has them (docs/rule.md).", "docs/rule.md, results/arms/, tests/test_trace.py"),
@@ -432,7 +430,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"But here a timing test with the mode off passes {ZEROES} of the {MAIN['codes']} codes, and "
      f" {MAIN['exposed']} of these fail once the mode is on.", f"{NUMBERS}, main result"),
     ("README.md", f"In how many of the {MAIN['codes']} codes the time depends on the secret:", f"{NUMBERS}, start 0 by setting"),
-    ("README.md", "PC hardening guards against injected faults.", "docs/method.md, The system"),
+    ("README.md", "Memory serves one fetch at a time, unless fetches overlap. PC hardening guards against injected faults.",
+     "docs/method.md, The system"),
     ("README.md", "In no setting does the mode bring the number to zero.", f"{NUMBERS}, start 0 by setting"),
     ("README.md", "Each of the four compiler versions makes codes of both kinds.", f"{NUMBERS}, main result by compiler"),
     ("README.md", "The mode does help where its manual says so. On Ibex a call that divides by a secret takes "
@@ -457,14 +456,15 @@ CLAIMS = [Claim(*c) for c in (
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong, and `make fresh SEED=7` "
      "tries new random programs (docs/rule.md).", "results/predictions.tsv, tools/fresh_programs.py"),
     ("README.md", "A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S "
-     f"with fast memory all {second_counts():,} counts are equal.", "crosscheck/compare.py"),
+     f"with fast memory, and for overlapping fetches on Ibex, all {second_counts():,} counts are equal.",
+     "crosscheck/compare.py"),
     ("README.md", f"{len(plant_faults.FAULTS)} planted faults, on every layer, are each caught by the check named for them.",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
     ("README.md", "On Ubuntu 24.04, without a compiler for RISC-V:", "Makefile, demo"),
     ("README.md", "The demo takes one to two minutes. `make check` runs the tests and compares the numbers on this page with "
      "the results (about five minutes). `make verify` measures everything again (about an hour).", "Makefile"),
-    ("README.md", "This is a simulation of published source code with an ideal memory, which serves one fetch at a time. It "
-     "says nothing about finished chips, power, contention or fault attacks.",
+    ("README.md", "This is a simulation of published source code with an ideal memory. It says nothing about finished chips, "
+     "power, contention or fault attacks.",
      "bench/bench.cpp, docs/method.md, What this does not show"),
     ("README.md", "A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time.",
      "docs/method.md, What this does not show"),
@@ -515,7 +515,7 @@ CLAIMS = [Claim(*c) for c in (
      "skipped instructions and of the target, at both start addresses.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "
-     "long as there is no cache.", f"{NUMBERS}, differences that are no whole number of fetches"),
+     "long as there is no cache and fetches do not overlap.", f"{NUMBERS}, differences that are no whole number of fetches"),
     ("docs/rule.md", "The simple rule is used for memory that answers at once, the replay for "
      f"{measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles per fetch.", "ctcycles/predict.py"),
     ("docs/rule.md", "With it, {1} of {0} counts of the corpus are wrong.".format(
@@ -526,16 +526,21 @@ CLAIMS = [Claim(*c) for c in (
 
     # ---- docs/settings.md
     ("docs/settings.md", "code at an address that is 0 modulo 4.", "docs/method.md"),
-    ("docs/settings.md", f"The instruction memory serves one fetch at a time and takes {measure.WAITS[0]} to "
-     f"{measure.WAITS[-1]} extra cycles for it. The tables show in how many of the {MAIN['codes']} machine codes the "
-     "time depends on the secret, with the mode off and on, at start address 0 modulo 4. The first column holds the extra "
-     "cycles per fetch.",
+    ("docs/settings.md", f"The instruction memory takes {measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles for a fetch, "
+     f"as the first column says. All functions begin at 0 modulo 4. A field such as {both(MAIN)} says that the time depends on "
+     f"the secret in {MAIN['differ off']} of the {MAIN['codes']} machine codes with the mode off and in {MAIN['differ on']} "
+     f"with it on, that the mode exposes this in {MAIN['exposed']} codes, and that it hides it in {MAIN['hidden']}.",
      "bench/bench.cpp, results/corpus/"),
+    ("docs/settings.md", "On a slower memory that allows this, the mode exposes {} codes with one extra cycle and {} with two or "
+     "three, and it hides {}.".format(
+         OVERLAPPING[0]["exposed"], none_of(found["exposed"] for found in OVERLAPPING[1:]),
+         none_of(found["hidden"] for found in OVERLAPPING)), f"{NUMBERS}, start 0 by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in S['start 0 by setting'].values())} of the {MAIN['codes']} "
      "codes differ with the mode on in every field.", "results/corpus/"),
     ("docs/settings.md", f"The mode hides {MAIN['hidden']} codes in the main setting, all of them `ct_add128`. With slower "
-     f"memory and no cache it hides {none_of(STAY_HIDDEN[1:])} of these. The "
-     f"{one(setting('ibex-opentitan', wait)['hidden'] for wait in (1, 2, 3))} codes that Ibex hides there are others.",
+     f"memory and no cache it hides {none_of(sum(SLOWER, []))} of these. The "
+     f"{one(setting('ibex-opentitan', wait)['hidden'] for wait in (1, 2, 3))} codes that Ibex hides with one fetch at a time "
+     "are others.",
      f"{NUMBERS}, hidden codes that stay hidden"),
     ("docs/settings.md", f"Of the {S['cells that branch on a secret']} cells below, {WARM['0']} have the same two differences "
      f"as without a cache if the memory behind it answers at once, and all {WARM['1']} with one extra cycle. With two and three "
@@ -617,6 +622,8 @@ CLAIMS = [Claim(*c) for c in (
     # ---- docs/method.md
     ("docs/method.md", "serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets "
      "one word per cycle.", "bench/bench.cpp"),
+    ("docs/method.md", "The memory then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 "
+     "both memories are the same.", "bench/bench.cpp, tests/test_report.py"),
     ("docs/method.md", "bit 1 of `cpuctrl`", "ctcycles/cores.py"), ("docs/method.md", "bit 0 of `cpuctrl`", "ctcycles/cores.py"),
     ("docs/method.md", f"{S['functions']} small functions written without a branch on a secret", "programs/corpus.json"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
@@ -742,8 +749,7 @@ TABLE_EVIDENCE = {
     ("docs/rule.md", "predictions"): "results/predictions.tsv",
     ("README.md", "branch_plus_move"): "ctcycles/rule.py, results/cost/",
     ("README.md", "readme_settings"): "results/corpus/", ("README.md", "readme_repairs"): "results/repairs.tsv",
-    **{("docs/settings.md", f"{what} on {core}"): "results/corpus/"
-       for what in ("differences", "changes") for core in SETTINGS_OF},
+    **{("docs/settings.md", name): "results/corpus/" for name in GRIDS},
     ("docs/settings.md", "nomode"): "results/verdicts.tsv",
     ("docs/settings.md", "compilers"): "results/summary.json, main result by compiler",
     ("docs/settings.md", "cells"): "results/verdicts.tsv", ("docs/repairs.md", "effects"): "results/repairs.tsv",

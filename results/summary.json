@@ -106,11 +106,23 @@
   "ct_sel_and_or": 3,
   "ct_xts_double": 1
  },
- "hidden codes that stay hidden, by extra cycles per fetch": {
-  "0": 3,
-  "1": 0,
-  "2": 0,
-  "3": 0
+ "hidden codes that stay hidden, by extra cycles per fetch, without and with overlap": {
+  "0": [
+   3,
+   3
+  ],
+  "1": [
+   0,
+   0
+  ],
+  "2": [
+   0,
+   0
+  ],
+  "3": [
+   0,
+   0
+  ]
  },
  "branching codes whose data addresses depend on the secret": {
   "codes": 22,
@@ -224,6 +236,42 @@
    "hidden": 5,
    "both": 14,
    "none": 0
+  },
+  "ibex-opentitan-overlap, 0 wait states, call any": {
+   "codes": 31,
+   "differ off": 14,
+   "differ on": 25,
+   "exposed": 14,
+   "hidden": 3,
+   "both": 11,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 1 wait states, call any": {
+   "codes": 31,
+   "differ off": 24,
+   "differ on": 28,
+   "exposed": 4,
+   "hidden": 0,
+   "both": 24,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 2 wait states, call any": {
+   "codes": 31,
+   "differ off": 28,
+   "differ on": 28,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 28,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 3 wait states, call any": {
+   "codes": 31,
+   "differ off": 28,
+   "differ on": 28,
+   "exposed": 0,
+   "hidden": 0,
+   "both": 28,
+   "none": 3
   },
   "cv32e40s, 0 wait states, call any": {
    "codes": 31,

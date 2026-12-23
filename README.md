@@ -43,12 +43,12 @@ In how many of the 31 codes the time depends on the secret:
 | --- | --- | --- |
 | Ibex, as above | 14 → 25 | 14 / 3 |
 | 1 extra cycle per fetch | 26 → 26 | 2 / 2 |
-| 3 extra cycles | 23 → 26 | 5 / 2 |
-| 1 extra cycle, warm cache | 14 → 25 | 14 / 3 |
+| the same, fetches overlap | 24 → 28 | 4 / 0 |
+| the same, warm cache | 14 → 25 | 14 / 3 |
 | CV32E40S with PC hardening | 14 → 25 | 14 / 3 |
 | CV32E40S without PC hardening | 26 → 25 | 2 / 3 |
 
-PC hardening guards against injected faults. In no setting does the mode bring the number to zero. Each of the four compiler versions makes codes of both kinds. [docs/settings.md](docs/settings.md) has more settings, and a third core without such a mode, [Hazard3](https://github.com/Wren6991/Hazard3).
+Memory serves one fetch at a time, unless fetches overlap. PC hardening guards against injected faults. In no setting does the mode bring the number to zero. Each of the four compiler versions makes codes of both kinds. [docs/settings.md](docs/settings.md) has more settings, and a third core without such a mode, [Hazard3](https://github.com/Wren6991/Hazard3).
 
 The mode does help where its manual says so. On Ibex a call that divides by a secret takes 7 or 42 cycles with the mode off and always 42 with it on ([docs/promises.md](docs/promises.md)).
 
@@ -70,8 +70,8 @@ A value barrier hides the mask from the compiler. With the mode off it costs 2 c
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
 - One rule knows only the executed instructions and a few costs. A second one also replays how a core fetches. They predict 13,616 counts for fast memory and 68,080 for every speed. None is wrong, and `make fresh SEED=7` tries new random programs ([docs/rule.md](docs/rule.md)).
-- A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory all 55,976 counts are equal.
-- 36 planted faults, on every layer, are each caught by the check named for them.
+- A second simulator and a second evaluation share no code with the first. For Ibex `opentitan` and CV32E40S with fast memory, and for overlapping fetches on Ibex, all 57,722 counts are equal.
+- 37 planted faults, on every layer, are each caught by the check named for them.
 
 ## Try it
 
@@ -89,7 +89,7 @@ The demo takes one to two minutes. `make check` runs the tests and compares the 
 
 ## Limits
 
-- This is a simulation of published source code with an ideal memory, which serves one fetch at a time. It says nothing about finished chips, power, contention or fault attacks.
+- This is a simulation of published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks.
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time.
 - `opentitan` is the name of a configuration of Ibex. No OpenTitan firmware was tested. The random dummy instructions of both cores were off.
 - In 22 of the 31 codes the secret also chooses data addresses. Here all addresses are equally fast, so this does not show.
