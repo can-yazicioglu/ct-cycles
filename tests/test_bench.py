@@ -197,7 +197,8 @@ class LongerBranch(unittest.TestCase):
 class Sample(unittest.TestCase):
     """One small program of every kind, on every target, in every mode, at every memory speed."""
     PROGRAMS = (("corpus", "ct_sel_and_or.clang15-O1"), ("corpus", "ct_add128.clang17-O1"),
-                ("barrier", "ct_sel_and_or+asm_barrier.clang15-O1"), ("control", "control.divide"))
+                ("barrier", "ct_sel_and_or+asm_barrier.clang15-O1"), ("control", "control.divide"),
+                ("arms", "arms.DH.2.6"), ("random", "random.0"))
 
     def compare(self, waits, seed):
         for target, settings in cores.TARGETS.items():

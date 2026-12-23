@@ -26,7 +26,7 @@ def cost_programs():
     """Each program is one instruction, or two that depend on each other, and a return. The empty
     program gives the cost of the call itself."""
     ret = compressed("c.jr ra")
-    use, other = compressed("c.add a3, a2"), compressed("c.add a3, a4")
+    use, other = compressed("c.add a3, a2"), compressed("c.add a3, a1")
     here = {
         "empty": [],
         "alu.2": [compressed("c.addi a2, 1")],
@@ -39,8 +39,8 @@ def cost_programs():
         "load.load": [compressed("c.lw a2, 0(a1)"), compressed("c.lw a3, 4(a1)")],
         "load.stored": [compressed("c.lw a2, 0(a1)"), compressed("c.sw a2, 4(a1)")],
         "store.load": [compressed("c.sw a2, 0(a1)"), compressed("c.lw a3, 4(a1)")],
-        "multiply": [full("mul a2, a3, a4")],
-        "multiply.used": [full("mul a2, a3, a4"), use],
+        "multiply": [full("mul a2, a3, a1")],
+        "multiply.used": [full("mul a2, a3, a1"), use],
     }
     # A jump to a register that was written just before. The return after it is not reached.
     frame = [compressed("c.addi sp, -16"), compressed("c.swsp ra, 12(sp)"), compressed("c.lwsp ra, 12(sp)")]
@@ -80,8 +80,8 @@ def sweep_programs():
 
 # What an arm is made of, by letter. A capital letter is a wide instruction.
 PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": compressed("c.lw a3, 0(a1)"),
-         "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a4"),
-         "D": full("divu a5, a2, a4"), "H": full("mulhu a5, a2, a4")}
+         "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a1"),
+         "D": full("divu a5, a2, a1"), "H": full("mulhu a5, a2, a1")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
           "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
           # These hold a core up, so that it fetches far ahead of the instruction it executes.

@@ -2,7 +2,8 @@
 import itertools
 import unittest
 
-from ctcycles import measure, pairs, trace
+from ctcycles import measure, pairs, programs, trace
+from ctcycles.isa import Machine
 
 
 def secret_steps(cell, *kinds):
@@ -96,6 +97,21 @@ class Secrets(unittest.TestCase):
         for buffer in range(2):
             values = [next(i for i in cell.function.inputs if i.name == name).fill[buffer][1] for name in ("i0", "i1")]
             self.assertEqual(values, [bytes(16), b"\xff" * 16])
+
+
+class Registers(unittest.TestCase):
+    def test_no_program_uses_a_register_that_nothing_has_set(self):
+        """Hazard3 keeps what a register held before the reset, so a result or a time could depend on it. The mark of a
+        secret, put on every register that a call does not set, finds each use. To save one and restore it is none."""
+        given = {0, 1, 2, 10, 11, 12, 13}  # zero, ra, sp and a0 to a3
+        for cell in itertools.chain(*map(measure.cells_of, programs.GROUPS)):
+            code, inputs = cell.program.code[cell.start], {case.name: case for case in cell.function.inputs}
+            for path in cell.paths:
+                case = inputs[path.inputs[0]]
+                machine = Machine(code.segments + case.fill)
+                machine.secret_registers = [n not in given for n in range(32)]
+                steps = machine.call(code.entry, case.arguments, trace.RETURN_ADDRESS)
+                self.assertFalse(any(s.secret for s in steps) or machine.secret_registers[10], cell.program.name)
 
 
 class Pairs(unittest.TestCase):
