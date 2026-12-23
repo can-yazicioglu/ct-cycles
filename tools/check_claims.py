@@ -334,7 +334,7 @@ WITH_PREDICTOR = [sum(PREDICTED[f"costs {group} with a branch predictor"][n] for
 DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
 FIELDS = S["start 0 by setting"].values()
-WITH_SLOWER_FETCHES = [found for name, found in S["start 0 by setting"].items() if ", 0 wait" not in name]
+WITH_SLOWER_FETCHES = [found for name, found in S["start 0 by setting"].items() if name.startswith("ibex") and ", 0 wait" not in name]
 WAY = S["way of the mode"]["start 0"]
 # The codes that never move have the same difference in both states, and it is zero.
 ALWAYS_UP = WAY["up"] == WAY["settings"] * (WAY["codes"] - WAY["codes that never move"]) and not any(

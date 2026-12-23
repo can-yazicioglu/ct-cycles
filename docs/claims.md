@@ -6,7 +6,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 - On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of the 31 machine codes in which clang had put one on a secret: the total time of a call depends on the secret only once the mode is on. In 3 codes it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
   - Evidence: results/summary.json, main result, ctcycles/cores.py
-- With slower instruction memory most codes differ in both states, and the mode exposes 0 to 5 and hides 0 to 5 (other settings).
+- With slower instruction memory most codes differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 (other settings).
   - Evidence: results/summary.json, start 0 by setting
 - On this core a branch costs less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path.
   - Evidence: docs/rule.md, The costs, results/summary.json, way of the mode
