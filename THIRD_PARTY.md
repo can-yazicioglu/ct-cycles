@@ -1,6 +1,6 @@
 # Third-party material
 
-This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, programs and tools below are downloaded or installed when a command needs them. They are not part of this repository and keep their own licences.
+This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, programs and tools below are downloaded or installed when a command needs them. They are not part of this repository and keep their own licences. The licences named here are those of the files that are used. The downloads hold more.
 
 **Cores and programs**
 - [Ibex](https://github.com/lowRISC/ibex), commit 85b41d5: Apache-2.0, and Solderpad Hardware Licence 0.51 for the files in `vendor/pulp_common_cells`. Used by everything that simulates.
@@ -14,6 +14,7 @@ This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, progra
 - [Verilator](https://www.veripool.org/verilator/) 5.020 of Ubuntu 24.04: LGPL-3.0 or Artistic-2.0. Used by everything that simulates, except `make crosscheck`.
 - [yowasp-yosys](https://pypi.org/project/yowasp-yosys/) 0.72.0.0.post1310 with Yosys and SymbiYosys: ISC. Used by `make formal`, `make crosscheck` and `make faults`.
 - [z3-solver](https://pypi.org/project/z3-solver/) 5.5.0.0: MIT. Used by `make formal` and `make faults`.
+- Valgrind of Ubuntu 24.04 (GPL-2.0-or-later) and the Python packages in `requirements.lock` of constant-time-mcu, which its set-up asks for. Used by `make corpus`.
 - Packages that yowasp-yosys needs, in the versions of [requirements.txt](requirements.txt): [wasmtime](https://pypi.org/project/wasmtime/) (Apache-2.0 with LLVM exception), [yowasp-runtime](https://pypi.org/project/yowasp-runtime/) (ISC), [click](https://pypi.org/project/click/) (BSD-3-Clause) and [platformdirs](https://pypi.org/project/platformdirs/) (MIT).
 
 **What this repository holds of others**

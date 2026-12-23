@@ -4,14 +4,14 @@ This page describes the test bench, one run, the programs and what guards the nu
 
 ## The system
 
-A core sits in a test bench with one memory for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
+A core sits in a test bench with one memory, which has a port for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
 
-- The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
-- In one setting fetches can overlap. The memory then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both memories are the same.
-- The data memory answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
+- The port for instructions serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
+- In one setting fetches can overlap. The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both are the same.
+- The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - Behind the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
-- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so is CHERIoT, another mode of Ibex `opentitan`.
 
 The results name the cores and their configurations like this:
 
@@ -45,7 +45,7 @@ The simulation is exact. The same input always gives the same count, so there ar
 
 ## The programs
 
-The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) at version 0.1.1: 17 small functions written without a branch on a secret, built with clang 15.0.6, 17.0.6, 18.1.3 and 23.1.7 at `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`. That makes 340 builds. The functions were written for that repository after published code, and nine of them after code that a compiler had been seen to break. Each is called on its own. Inside a loop, or inlined into another function, a compiler can choose other instructions. So the shares in these pages say nothing about how often this happens in a library. [tools/make_corpus.py](../tools/make_corpus.py) builds them again with the same compilers, compares the hash of every object file with the published one, and stores the machine code in [programs/](../programs). Its inputs and its expected outputs are used as well, and eight more inputs for `ct_add128` ([ctcycles/extra_inputs.py](../ctcycles/extra_inputs.py)).
+The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) at version 0.1.1: 17 small functions written without a branch on a secret, built with clang 15.0.6, 17.0.6, 18.1.3 and 23.1.7 at `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`. That makes 340 builds. The functions were written for that repository after published code. The nine that branch here follow code that a compiler had been seen to break ([sources](sources.md#compilers)). They use no instruction beyond RV32IMC, although Ibex `opentitan` has some for bits. Each is called on its own. Inside a loop, or inlined into another function, a compiler can choose other instructions. So the shares in these pages say nothing about how often this happens in a library. [tools/make_corpus.py](../tools/make_corpus.py) builds them again with the same compilers, compares the hash of every object file with the published one, and stores the machine code in [programs/](../programs). Its inputs and its expected outputs are used as well, and eight more inputs for `ct_add128` ([ctcycles/extra_inputs.py](../ctcycles/extra_inputs.py)).
 
 Many builds give the same machine code. The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.) A code can begin at an address that is 0 or 2 modulo 4. Code from clang 15.0.6 asks for 0. This gives 169 cells of a code and a start, 46 of them with a branch on a secret.
 
@@ -62,6 +62,8 @@ A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every 
 - Every branch on a secret was seen in both directions. The exception is `ct_table_scan` of clang 15.0.6 at `-O2` and `-O3`, where an earlier branch already fixes the outcome of 14 later ones. There all 16 values of the secret were run.
 
 The last point matters. A test with random values would call `ct_add128` clean. Its rare direction needs a sum of the lower words that has the same upper 32 bits as one of them. For random operands this happens about once in 2^32 calls.
+
+### The difference between two paths
 
 Most codes have two paths, and the difference is the count of the path on which more of these branches fall through, minus the count of the other one. Two functions have more paths. In `ct_table_scan` every index of the table has its own. In `ct_frommsg_bits` the path depends on the top bits of four message bytes, and 12 of the 16 patterns were run. Whether their time depends on the secret is decided by all inputs. Where one difference is given for them, index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of `ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the count for index 0.
 
@@ -80,4 +82,4 @@ Most codes have two paths, and the difference is the count of the path on which 
 - A simulation of source code says nothing about a finished chip, and a count of cycles says nothing about power.
 - Nothing competes for the bus here, and no fault is injected.
 - A difference in cycles means that the total time depends on the secret. Whether somebody could measure it in a product, and what it would tell, is another question. No attack was tried.
-- An observer of the total time is a weak one. The usual rule for constant-time code assumes that every executed address is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).
+- An observer of the total time is a weak one. The usual rule for constant-time code assumes that the address of every instruction, load and store is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).

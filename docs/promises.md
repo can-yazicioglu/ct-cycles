@@ -4,7 +4,7 @@ This page compares what the manuals of the three cores say about timing with wha
 
 ## The promises in short
 
-- **Ibex with `SecureIbex`** (`security.rst`): with `data_ind_timing` set, the execution time and the power consumption of all instructions shall not depend on input data. Three changes are named. A branch acts the same taken or not, and multiplication by zero or one and division by zero no longer end early.
+- **Ibex with `SecureIbex`** (`security.rst`): with `data_ind_timing` set, the execution time and the power consumption of all instructions shall not depend on input data. Three changes are named. A branch acts the same taken or not, and multiplication by zero or one and division by zero no longer end early. The manual does not mention Zkt.
 - **CV32E40S** (`xsecure.rst`): with `dataindtiming` set, the execution times of all instructions do not depend on the input data. Division, remainder and branches are named, which then have a fixed latency. Zkt holds always (`intro.rst`).
 - **Hazard3** (`introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
 
@@ -16,8 +16,8 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 - Hazard3: the alignment of instructions, and waiting for the bus.
 
 **What to know besides**
-- No manual says anything about the instructions that a branch skips.
-- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex by Deutschmann and others ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For the configurations here it is measured, not proved.
+- No manual of a core says anything about the instructions that a branch skips. The ISA manual leaves them to the software: by its rules for audits, a branch on a secret is a violation of its own ([sources](sources.md#documents)).
+- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex by Deutschmann and others. The developers of CV32E40S check it with assertions, and those of Ibex with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For Ibex `opentitan` and CV32E40S it is measured here, not proved.
 - Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them.
 - Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex does not. Its page on fetching says that an instruction across two words takes two fetches, and names the cycle behind a branch for the optional branch predictor only (`instruction_fetch.rst`).
 
@@ -37,6 +37,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 - With the mode on, each of the 50 instructions has one count on Ibex `opentitan` and on CV32E40S.
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
+- The one cycle of `div` and `rem` on Hazard3 corrects a sign, as its manual says.
 - 300 pairs are a sample. For one circuit there is a proof, see below.
 
 The branches in this test lead to the next instruction. Nothing is skipped, and both directions go on with the same code.

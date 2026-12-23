@@ -510,6 +510,10 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"The {MAIN['hidden']} hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` "
      "and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one "
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
+    ("docs/rule.md", "This holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
+     "instructions or data and no cache. At 2 modulo 4, where two of the three codes can begin, it is the other way round: "
+     "they differ with fast memory, and slower data memory alone makes them equal.",
+     "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
     ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this. They have {len(assembly.SHAPES)} arms of one to "
      f"{max(map(len, assembly.SHAPES))} instructions, among them loads, multiplications and divisions, and place the two copies "
@@ -519,7 +523,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", "With a warm cache the same address modulo 4 is enough again, at every speed of the memory behind it, in {} "
      "of {} cases.".format(*(sum(arms("ibex-opentitan-cache", ("alike", "aligned"), speed, field) for speed in SPEEDS_OF_ARMS)
                              for field in ("on", "cases"))), f"{NUMBERS}, equal arms"),
-    ("docs/rule.md", "the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the "
+    ("docs/rule.md", "The programs `sweep.*` check those, over 0 to 8 instructions, for every width of the branch, of the "
      "skipped instructions and of the target, at both start addresses.",
      "ctcycles/assembly.py"),
     ("docs/rule.md", "From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as "
@@ -598,8 +602,8 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/repairs.md", f"It takes the difference away from {HIDDEN['builds']} of these builds, all of `ct_add128`, and in "
      f"{EXPOSED['builds']} others the total time shows the branch only with the mode on.",
      f"{NUMBERS}, main result in builds and functions"),
-    ("docs/repairs.md", "With barrier and mode together the difference is gone at start address 0 as long as memory answers "
-     f"at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
+    ("docs/repairs.md", "With a barrier behind the comparison and the mode on, the difference is gone at start address 0 as long "
+     f"as memory answers at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
      f"memory and no cache in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
      f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),
     ("docs/repairs.md", "begin at the same address modulo 4 and end with a jump", "results/arms/, docs/rule.md"),
@@ -632,8 +636,8 @@ CLAIMS = [Claim(*c) for c in (
     # ---- docs/method.md
     ("docs/method.md", "serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets "
      "one word per cycle.", "bench/bench.cpp"),
-    ("docs/method.md", "The memory then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 "
-     "both memories are the same.", "bench/bench.cpp, tests/test_report.py"),
+    ("docs/method.md", "The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 "
+     "both are the same.", "bench/bench.cpp, tests/test_report.py"),
     ("docs/method.md", "bit 1 of `cpuctrl`", "ctcycles/cores.py"), ("docs/method.md", "bit 0 of `cpuctrl`", "ctcycles/cores.py"),
     ("docs/method.md", f"{S['functions']} small functions written without a branch on a secret", "programs/corpus.json"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
@@ -739,16 +743,17 @@ def check_sentences(problems):
 
 
 def list_of_claims():
+    """A list and no table, because a phone does not show the end of a wide table."""
     lines = ["# Claims and their evidence", "",
              "Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. "
              "`python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in "
              "names and in versions. The script "
              "also writes this list.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):
-        lines += [f"## {name}", "", "| Claim | Evidence |", "|---|---|"]
-        lines += [f"| {flat(without_links(c.text)).replace('**', '').replace('|', chr(92) + '|')} | {c.evidence} |"
-                  for c in CLAIMS if c.file == name]
-        lines += [f"| The table \"{table}\" | {evidence} |" for (file, table), evidence in TABLE_EVIDENCE.items() if file == name]
+        lines += [f"## {name}", ""]
+        lines += [f"- {flat(without_links(c.text)).replace('**', '')}\n  - Evidence: {c.evidence}" for c in CLAIMS if c.file == name]
+        lines += [f"- The table \"{table}\"\n  - Evidence: {evidence}"
+                  for (file, table), evidence in TABLE_EVIDENCE.items() if file == name]
         lines.append("")
     return "\n".join(lines)
 
