@@ -75,10 +75,12 @@ class Alarms(unittest.TestCase):
             measure.measure(cells_made_of("control.leaves-a-word", code), TARGET, (0,), 1)
 
     def test_a_path_that_the_model_does_not_know_is_noticed(self):
+        """One step too few, and one step that is another one."""
         c = cell("control", "control.branch-free")
-        paths = tuple(p._replace(steps=p.steps[:-1]) for p in c.paths)
-        with self.assertRaises(measure.WrongPath):
-            measure.counts([c._replace(paths=paths)], job(c, c.function.inputs), run(c, c.function.inputs))
+        for change in (lambda steps: steps[:-1], lambda steps: steps[:-1] + steps[-2:-1]):
+            paths = tuple(p._replace(steps=change(p.steps)) for p in c.paths)
+            with self.assertRaises(measure.WrongPath):
+                measure.counts([c._replace(paths=paths)], job(c, c.function.inputs), run(c, c.function.inputs))
 
     def test_two_times_for_one_path_are_noticed(self):
         """With the mode off Ibex divides by zero in fewer cycles than by one, on the same path."""

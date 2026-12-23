@@ -225,6 +225,9 @@ class SecretsAreFollowed(unittest.TestCase):
         # sw a0,0(a1)   sb x0,1(a1)   lbu a3,1(a1)   beq a3,x0,+4   lbu a3,2(a1)   beq a3,x0,+4   ret
         _, steps = self.run_words([0x00A5A023, 0x000580A3, 0x0015C683, 0x00068263, 0x0025C683, 0x00068263, 0x00008067])
         self.assertEqual([s.secret for s in steps if s.instruction.kind == "branch"], [False, True])
+        # sb a0,3(a1)   lw a3,0(a1)   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00A581A3, 0x0005A683, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps], [False, False, True, False])
 
     def test_through_the_second_operand(self):
         # beq x0,a0,+4   add a3,x0,a0   beq x0,a3,+4   ret
