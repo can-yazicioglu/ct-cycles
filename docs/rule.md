@@ -24,7 +24,7 @@ Frank Denis showed the same shape with clang 23 ([sources](sources.md#compilers)
 | Whole call, mode off | 9 | 9 |
 | Whole call, mode on | 10 | 11 |
 
-With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on, the branch costs three cycles either way, and what is left is the `mv`.
+With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on, the branch costs three cycles either way, and what is left is the `mv`. On a core where a taken branch costs two cycles more, the two do not cancel, and the difference shows in both states ([settings.md](settings.md#memory-speed-and-core)).
 
 clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what the taken branch costs extra here. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
 

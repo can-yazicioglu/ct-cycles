@@ -21,6 +21,8 @@ from . import assembly, cores, isa, measure, pairs, predict, programs
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
 ONE_TIME = [group for group in programs.GROUPS if group not in measure.OPERANDS_COUNT]
+# While memory answers at once, overlapping fetches are the same setting as one fetch at a time, so it counts once.
+SETTINGS = [(target, wait) for target in WITH_MODE for wait in measure.WAITS if (target, wait) != ("ibex-opentitan-overlap", 0)]
 
 
 @cache
@@ -289,8 +291,8 @@ def way_of_the_mode(chosen):
     the path on which the branch falls through gets slower, compared with the other path."""
     moves = {(target, wait, cell.program.name): difference("corpus", target, cell, "on", wait)
              - difference("corpus", target, cell, "off", wait)
-             for target in WITH_MODE for wait in measure.WAITS for cell in chosen}
-    return {"codes": len(chosen), "settings": len({key[:2] for key in moves}),
+             for target, wait in SETTINGS for cell in chosen}
+    return {"codes": len(chosen), "settings": len(SETTINGS),
             "up": sum(move > 0 for move in moves.values()), "nowhere": sum(move == 0 for move in moves.values()),
             "down": sum(move < 0 for move in moves.values()),
             "codes that never move": len(chosen) - len({name for (_, _, name), move in moves.items() if move})}
@@ -314,7 +316,8 @@ def way_in_random_programs():
 def faster_paths(target, wait):
     """In how many codes the path on which the branch falls through is the faster one with the mode off, and in how many
     the mode turns the difference round."""
-    pairs_of_differences = [tuple(difference("corpus", target, cell, mode, wait) for mode in ("off", "on")) for cell in branching(0)]
+    pairs_of_differences = [tuple(difference("corpus", target, cell, mode, wait) for mode in ("off", "on"))
+                            for cell in branching(0)]
     return {"falls through faster": sum(off < 0 for off, _ in pairs_of_differences),
             "turned": sum(word(*both) == "turned" for both in pairs_of_differences)}
 

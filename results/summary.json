@@ -782,16 +782,16 @@
  "way of the mode": {
   "start 0": {
    "codes": 31,
-   "settings": 20,
-   "up": 560,
-   "nowhere": 60,
+   "settings": 19,
+   "up": 532,
+   "nowhere": 57,
    "down": 0,
    "codes that never move": 3
   },
   "start 2": {
    "codes": 15,
-   "settings": 20,
-   "up": 299,
+   "settings": 19,
+   "up": 284,
    "nowhere": 1,
    "down": 0,
    "codes that never move": 0

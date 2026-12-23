@@ -2,22 +2,22 @@
 
 [![checks](https://github.com/can-yazicioglu/ct-cycles/actions/workflows/ci.yml/badge.svg)](https://github.com/can-yazicioglu/ct-cycles/actions/workflows/ci.yml)
 
-**Constant-time C, a compiler and a RISC-V core with a mode for data-independent timing. When does the mode hide a branch on a secret, and when does it expose it?**
+**Constant-time C, compiled for a RISC-V core with a mode for data-independent timing: when does the mode hide a branch on a secret, and when does it expose it?**
 
-**Answer.** On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, the mode **exposes the branch in 14 of the 31 machine codes** in which clang had put one on a secret: the total time of a call depends on the secret only once the mode is on. In 3 codes it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary. With slower instruction memory most codes differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 ([other settings](#other-settings)).
+**Answer.** clang put a branch on a secret into 31 different compiled versions of nine small functions. On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, the mode **exposes the branch in 14 of these 31**: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary. With slower instruction memory most of the 31 differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 ([other settings](#other-settings)).
 
-**Why.** On this core a branch costs less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path. If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden. None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it ([docs/promises.md](docs/promises.md)).
+**Why.** On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path. If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden. None of this is a fault of the mode, or a reason to leave it off. The manual promises the same cost for a branch, taken or not, and nothing about the code after it ([docs/promises.md](docs/promises.md)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">
   <img src="docs/figure-light.svg" width="340" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none. No line goes down.">
 </picture>
 
-Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)). No line goes down. In 3 codes both paths fall through equally often, and the line stays at zero.
+Each line is one of the 31, here called a machine code. Its height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)). No line goes down. In 3 codes both paths fall through equally often, and the line stays at zero.
 
 ## What was measured
 
-Compilers sometimes turn constant-time C back into a branch on the secret. An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), found this in 82 of 340 RV32IMC builds of 17 small functions with four versions of clang. These 82 builds are 31 different machine codes. Here they run on Ibex and [CV32E40S](https://github.com/openhwgroup/cv32e40s), two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for comparison on Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3), which have none ([results](docs/settings.md#cores-without-a-mode)).
+An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), built 17 small functions without a branch on a secret for RV32IMC, and four versions of clang put one into 82 of 340 builds. These 82 builds are 31 different machine codes. Here they run on Ibex and [CV32E40S](https://github.com/openhwgroup/cv32e40s), two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for comparison on Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3), which have none ([results](docs/settings.md#cores-without-a-mode)).
 
 The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The branch is there in both states.
 
@@ -31,11 +31,13 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
-With the mode off, the move takes as long as a taken branch costs extra, so both paths take the same time. The mode ends this. The 3 hidden codes are a coincidence ([docs/rule.md](docs/rule.md)).
+With the mode off, the move takes as long as a taken branch costs extra, so both paths take the same time. The mode ends this. 7 of the 14 exposed codes execute four branches on the secret and end 4 cycles apart.
+
+In the 3 hidden codes two different arms happen to take equally long. No code here has two arms with the same instructions, and with slower memory even such arms can differ ([docs/rule.md](docs/rule.md)).
 
 ## Other settings
 
-How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
+How many of the 31 codes, again on a word boundary, differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
 
 | N | Ibex | Ibex, overlap | CV32E40S |
 | --- | --- | --- | --- |
@@ -44,7 +46,9 @@ How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if e
 | 2 | 23→26 (5/2) | 28→28 (0/0) | 25→23 (3/5) |
 | 3 | 23→26 (5/2) | 28→28 (0/0) | 25→23 (3/5) |
 
-With the mode on, at least 23 of the 31 codes differ in each of the 20 settings of [docs/settings.md](docs/settings.md), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides. CV32E40S has PC hardening on here, a protection against injected faults that is on after reset. Without it the first field is 26→25 (2/3).
+With the mode on, at least 23 of the 31 codes differ in every setting of core and memory that was tried ([docs/settings.md](docs/settings.md)), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
+
+The price of a taken branch matters as well. CV32E40S has PC hardening on here, a protection against injected faults that is on after reset. Without it a taken branch costs two cycles more, and the first field is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed. With the mode on and fast memory, every code has the same difference on both cores.
 
 The mode does help where its manual says so. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([docs/promises.md](docs/promises.md)).
 
@@ -58,7 +62,7 @@ The 82 builds with a branch on the secret, in the setting of the figure:
 | value barrier in the source | 20 of 82 | 20→0 |
 | `ct_add128` in 32-bit halves | 0 of 20 | 0→0 |
 
-A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and their 0 is the coincidence from above. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
+A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and their 0 ends with slower memory. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs, because a test in one state does not cover the other.
 
@@ -87,9 +91,9 @@ The demo builds Ibex and measures the codes of the figure again, in one to two m
 
 ## Limits
 
-- This simulates published source code with an ideal memory. It says nothing about finished chips, power, contention or fault attacks.
+- This simulates published source code with an ideal memory, and with the instruction cache and random dummy instructions off. It says nothing about finished chips, power, contention or fault attacks.
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call.
-- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)). The instruction cache and random dummy instructions were off. The timing modes of Arm and Intel work by lists of instructions and were not looked at.
+- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)).
 - In 22 of the 31 codes the secret also chooses data addresses. All are equally fast here, so this does not show.
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
 
