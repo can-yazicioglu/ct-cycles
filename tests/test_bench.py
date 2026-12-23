@@ -139,6 +139,15 @@ class Turns(unittest.TestCase):
             outcome, = bench.run(target, "off", 1, job(c, [falls_through], target))
         self.assertEqual([call.cycles for call in outcome.calls], [15, 14] * 3)
 
+    def test_there_the_mode_can_push_the_other_way(self):
+        """In the settings with a table no difference goes down. Here one goes from -1 to -3."""
+        target, c = "cv32e40s-overlap", cell("corpus", "ct_cmovznz_u64.clang17-Oz")
+        falls_through, jumps = (path.number for path in pairs.pair_of(c))
+        with mock.patch.dict(cores.TARGETS, {target: cores.TARGETS["cv32e40s"]._replace(overlap=True)}):
+            found = measure.measure([c], target, (1,), 1)
+        times = [found[mode, 1][c.program.name, 0, path] for mode in ("off", "on") for path in (falls_through, jumps)]
+        self.assertEqual(times, [{85}, {86}, {89}, {92}])
+
     def test_a_warm_cache_in_front_of_slower_memory(self):
         """It stands for fast memory no longer, so docs/settings.md stops at two extra cycles per fetch."""
         target, c = "ibex-opentitan-warm-cache", cell("corpus", "ct_table_scan.clang15-Os")

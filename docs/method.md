@@ -11,7 +11,7 @@ A core sits in a test bench with one memory, which has a port for instructions a
 - The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
-- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so is CHERIoT, another mode of Ibex `opentitan`. The instruction cache of this core is on in one setting only.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, because a call has no single time then. On Ibex the next one comes after a random number of instructions (`security.rst`), so a path that executes more instructions gets more of them on average. CHERIoT, another mode of Ibex `opentitan`, is off as well. The instruction cache of this core is on in one setting only.
 
 The results name the cores and their configurations like this:
 
@@ -73,11 +73,11 @@ Most codes have two paths, and the difference is the count of the path on which 
 
 - [tests/](../tests) compare the decoder with LLVM on the code of every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. On Ibex `opentitan` and on CV32E40S it runs the corpus in every setting of [settings.md](settings.md). With memory that answers at once it also runs the programs with a value barrier, the equal arms and the random programs, there with PC hardening only. Every count and every verdict has to be equal. The two ways share the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, how the memory behaves, and which two secrets a difference compares.
+- [crosscheck/](../crosscheck) measures and evaluates a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. On Ibex `opentitan` and on CV32E40S it runs the corpus in all 22 settings of [settings.md](settings.md). With memory that answers at once it also runs the programs with a value barrier, the equal arms and the random programs, there with PC hardening only. Every count and every verdict has to be equal. The two ways share the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, how the memory behaves, and which two secrets a difference compares.
 - Not every count has a second way. Where the second simulator does not reach, most have the predictions of [rule.md](rule.md). Some have one way only, for example single divisions and loads at an address that is not aligned.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on eight layers from the test bench to the proof, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
-- [tools/check_claims.py](../tools/check_claims.py) looks up every sentence of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. Numbers in code, in names and in versions are left out. It fills in the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.
+- [tools/check_claims.py](../tools/check_claims.py) looks up every sentence of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. Numbers in code, in names, in versions and in units are left out. It fills in the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.
 
 ## What this does not show
 

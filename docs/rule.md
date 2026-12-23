@@ -67,7 +67,7 @@ So this is what switching the mode on does to the difference between two paths. 
 
 With the mode on, a branch costs the same either way, and the core fetches anew after it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
-**In the corpus the mode pushes one way.** With the mode off, a path gains something on every branch that falls through. The mode takes this gain away. So it slows the path on which more branches fall through, compared with the other one. For a single branch whose arms hold no other, this follows from the costs above. No two paths in the corpus go the other way, in any setting ([settings.md](settings.md#memory-speed-and-core)). It is no law. Arms can hold more branches, which get slower as well, and on slower memory it also counts what the core fetches around them. In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting.
+**In the corpus the mode pushes one way.** With the mode off, a path gains something on every branch that falls through. The mode takes this gain away. So it slows the path on which more branches fall through, compared with the other one. No two paths in the corpus go the other way, in any of the 22 settings of [settings.md](settings.md#memory-speed-and-core). It is no law. Arms can hold more branches, which get slower as well, and on slower memory it also counts what the core fetches around them. In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting. With overlapping fetches on CV32E40S, for which there is no table, this happens in the corpus as well ([settings.md](settings.md#memory-speed-and-core)).
 
 **This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
 
@@ -111,7 +111,7 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Sweep | 0 of 2,176 | 0 of 9,792 |
 | Controls | 10 of 190 | 13 of 848 |
 
-The simple rule does not know the branch predictor of Hazard3, so its column leaves that core out. With the predictor it misses 240 of 410 counts of the corpus, and 222 of 2,518 of the four groups named below.
+The simple rule does not know the branch predictor of Hazard3, so its column leaves out Hazard3 with its branch predictor. With the predictor it misses 240 of 410 counts of the corpus, and 222 of 2,518 of the four groups named below.
 
 The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
 

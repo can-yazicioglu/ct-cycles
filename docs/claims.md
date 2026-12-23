@@ -1,17 +1,19 @@
 # Claims and their evidence
 
-Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names and in versions. The script also writes this list.
+Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list.
 
 ## README.md
 
 - clang put a branch on a secret into 31 different compiled versions of nine small functions.
   - Evidence: [results/summary.json](../results/summary.json), main result, functions that branch on a secret
-- On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of these 31: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states. That makes 14 of the 31 with the mode off and 25 with it on. This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
-  - Evidence: [results/summary.json](../results/summary.json), main result, [ctcycles/cores.py](../ctcycles/cores.py)
-- On slower memory a warm instruction cache gives the same numbers, for up to two extra cycles per fetch.
-  - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache
-- Without a cache most of the 31 then differ in both states, and the mode exposes 0 to 5 and hides 0 to 2 (other settings).
+- On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of these 31: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states, and in 3 in neither.
+  - Evidence: [results/summary.json](../results/summary.json), main result
+- This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
+  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
+- With slower instruction memory most of the 31 differ in both states, and the mode exposes 0 to 5 and hides 0 to 2.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
+- A warm cache can bring the first numbers back (other settings).
+  - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache
 - On this core a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path.
   - Evidence: [docs/rule.md](rule.md), The costs, [results/summary.json](../results/summary.json), way of the mode
 - If both took the same time before, the branch is now exposed. If that path was ahead by exactly the lost advantage, the branch is now hidden.
@@ -32,7 +34,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), and the results of constant-time-mcu
 - C promises nothing about time, so this is no error of the compiler.
   - Evidence: [docs/sources.md](sources.md), Compilers
-- Here they run on Ibex and CV32E40S, two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for comparison on Ibex `small` and Hazard3, which have none (results).
+- Here they run on Ibex and CV32E40S, two cores with such a mode (`data_ind_timing`, and `dataindtiming`, which is on after reset), and for comparison on Ibex `small` and Hazard3, which have none (results).
   - Evidence: [docs/method.md](method.md), The system, [docs/promises.md](promises.md), The promises in short
 - The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` (all functions).
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, main result by function
@@ -46,25 +48,27 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), exposed codes by executed branches on the secret
 - In the 3 hidden codes two different arms happen to take equally long. No code here has two arms with the same instructions.
   - Evidence: [docs/rule.md](rule.md), When the mode hides a branch, [tests/test_trace.py](../tests/test_trace.py)
-- With the mode on and fast memory such arms take equally long if they begin at the same address modulo 4, and otherwise 136 of 240 test programs differ. Slower memory asks for more (docs/rule.md).
+- With the mode on and fast memory such arms take equally long if they begin at the same address modulo 4, and otherwise 136 of 240 test programs differ. Slower instruction memory asks for more (docs/rule.md).
   - Evidence: [results/summary.json](../results/summary.json), equal arms, [docs/rule.md](rule.md), When the mode hides a branch
-- How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping, again with the cache off and functions on a word boundary. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
+- This many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. The cache is off again, and functions begin on a word boundary. 23→26 (5/2) means 23 with the mode off, 26 with it on, 5 exposed and 2 hidden:
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
-- If the functions begin in the middle of a word, the field for N = 0 is 16→27 (12/1), and with slower memory and one fetch at a time the mode hides more codes than it exposes (docs/settings.md).
+- One change at a time:
+  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
+- Warm instruction cache on Ibex: every count up to N = 2 is the one of N = 0.
+  - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache
+- Loads and stores take one cycle more on Ibex: 15→28 (13/0) for N = 0.
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
+- Functions begin in the middle of a word: 16→27 (12/1) for N = 0. For larger N, with one fetch at a time, the mode hides more codes than it exposes.
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
-- The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
-  - Evidence: [results/summary.json](../results/summary.json), main result elsewhere, start 2 against start 0
-- In every setting that was tried, at both start addresses, no line goes down, and at least 21 of the 31 codes differ with the mode on.
-  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, way of the mode
-- The size of the advantage matters as well. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, a branch that is not taken is two cycles cheaper instead of one. There the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed.
-  - Evidence: [docs/method.md](method.md), The system, [ctcycles/rule.py](../ctcycles/rule.py), [results/summary.json](../results/summary.json), start 0 by setting, main result elsewhere
-- With the mode on and fast memory, every code has the same difference on both cores.
-  - Evidence: [tests/test_report.py](../tests/test_report.py), SameDifferences
+- CV32E40S without PC hardening, a protection against injected faults: 26→25 (2/3) for N = 0, because a branch that is not taken is two cycles cheaper there.
+  - Evidence: [docs/method.md](method.md), The system, [ctcycles/rule.py](../ctcycles/rule.py), [results/summary.json](../results/summary.json), start 0 by setting
+- In all 22 settings of docs/settings.md, at both start addresses, at least 21 of the 31 codes differ with the mode on. No line goes down in any of them, but that is no law (docs/rule.md).
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
 - The mode does help where its manual says so. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 (docs/promises.md).
   - Evidence: [results/control/ibex-opentitan.tsv](../results/control/ibex-opentitan.tsv), control.divide
 - The 82 builds with a branch on the secret, in the setting of the figure:
   - Evidence: [results/repairs.tsv](../results/repairs.tsv)
-- A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and at another address or with slower memory their time depends on the secret again. In 32-bit halves the function needs no such comparison.
+- A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and at another address or with slower instruction memory their time depends on the secret again. In 32-bit halves the function needs no such comparison.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs, because a test in one state does not cover the other.
   - Evidence: [docs/repairs.md](repairs.md), A rule for firmware
@@ -80,12 +84,12 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [Makefile](../Makefile), demo
 - The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)
-- This simulates published source code with an ideal memory and without random dummy instructions. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
+- This simulates published source code with an ideal memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system, What this does not show
 - A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call. By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
   - Evidence: [docs/method.md](method.md), What this does not show, [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
-- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch (docs/repairs.md).
-  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/sources.md](sources.md), Compilers
+- `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested. OpenTitan's library guards its select against such a branch (docs/repairs.md), and for most keys it switches the mode on together with random dummy instructions, which were off here (sources).
+  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/sources.md](sources.md), Documents, Compilers
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
   - Evidence: [results/summary.json](../results/summary.json), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` Ibex. Schneider and others found branches on secrets in algorithms from cryptographic libraries, and Liu and others in whole libraries. Frank Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
@@ -115,7 +119,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/cost/](../results/cost)
 - except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
   - Evidence: [results/cost/hazard3-parameters.tsv](../results/cost/hazard3-parameters.tsv)
-- No two paths in the corpus go the other way, in any setting (settings.md).
+- No two paths in the corpus go the other way, in any of the 22 settings of settings.md.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
 - In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode
@@ -160,7 +164,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 - functions at an address that is 0 modulo 4.
   - Evidence: [docs/method.md](method.md)
-- The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 14→25 (14/3) holds four numbers. The time depends on the secret in 14 of the 31 machine codes with the mode off and in 25 with it on. The mode exposes this in 14 codes and hides it in 3.
+- The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 23→26 (5/2) holds four numbers. The time depends on the secret in 23 of the 31 machine codes with the mode off and in 26 with it on. The mode exposes this in 5 codes and hides it in 2.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [results/corpus/](../results/corpus)
 - In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
@@ -168,15 +172,15 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting
 - On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py)
-- These are 22 settings, because without an extra cycle both columns of the first table are the same one.
-  - Evidence: [tests/test_report.py](../tests/test_report.py), SameDifferences
+- These tables, and the warm cache with up to two extra cycles, are the 22 settings of this page. Without an extra cycle both columns of the first table are the same one.
+  - Evidence: [ctcycles/report.py](../ctcycles/report.py), SETTINGS, [tests/test_report.py](../tests/test_report.py), SameDifferences
 - With fast memory each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it.
   - Evidence: [tests/test_report.py](../tests/test_report.py), SameDifferences
 - With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/summary.json](../results/summary.json), main result elsewhere, [results/differences.tsv](../results/differences.tsv)
 - Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17.
   - Evidence: [results/summary.json](../results/summary.json), faster path by setting, main result
-- With one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores,
+- With the cache off and one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores,
   - Evidence: [results/summary.json](../results/summary.json), faster path by setting
 - In 13 to 22 codes the mode then turns the difference round,
   - Evidence: [results/summary.json](../results/summary.json), faster path by setting
@@ -186,7 +190,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
 - With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there.
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere
-- On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
+- On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere
 - Three codes show no difference in total time without a branch predictor.
   - Evidence: [tests/test_report.py](../tests/test_report.py), SameDifferences
@@ -210,7 +214,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
 - In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, start 2 by setting
-- On slower memory that serves one fetch at a time, the mode hides more codes than it exposes.
+- With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes.
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
 - Two of the three codes that never differ at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
   - Evidence: [tests/test_report.py](../tests/test_report.py), OneWay
@@ -218,7 +222,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), main result by compiler
 - The corpus has 196 cells of a code and a start address. In 62 of them the path, that is the sequence of executed instructions, depends on the secret.
   - Evidence: [results/summary.json](../results/summary.json)
-- The other 134 cells have one path for every secret, and in every setting that was measured they have one time, too.
+- The other 134 cells have one path for every secret, and in every setting of this page they have one time, too.
   - Evidence: [results/verdicts.tsv](../results/verdicts.tsv), [tests/test_report.py](../tests/test_report.py)
 - The table "Ibex"
   - Evidence: [results/corpus/](../results/corpus)
@@ -251,7 +255,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions
 - constant-time-mcu built the same 82 builds with two published sets of them, without the flag that is for x86 only, and all 82 keep the branch.
   - Evidence: [docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/rq3.md), S3 flags, S3 and S4 flags
-- With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower memory.
+- With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - begin at the same address modulo 4 and end with a jump
   - Evidence: [results/arms/](../results/arms), [docs/rule.md](rule.md)
@@ -307,6 +311,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: rtl/ibex_icache.sv and rtl/ibex_pkg.sv in the source code of Ibex, one pair of lines in every cycle
 - 17 small functions written without a branch on a secret
   - Evidence: [programs/corpus.json](../programs/corpus.json)
+- On Ibex `opentitan` and on CV32E40S it runs the corpus in all 22 settings of settings.md.
+  - Evidence: [crosscheck/results/verdicts.tsv](../crosscheck/results/verdicts.tsv)
 - That makes 340 builds.
   - Evidence: [programs/corpus.json](../programs/corpus.json)
 - The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.)

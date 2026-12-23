@@ -97,7 +97,7 @@ def draw(theme):
         text(MARGIN, 43, f"{everything} machine codes that branch on a secret.", 14, c["quiet"]),
         text(MARGIN, 63, "Ibex, simulated, configuration opentitan,", 14, c["quiet"]),
         text(MARGIN, 83, "cache off, fast memory, word-aligned code", 14, c["quiet"]),
-        text(MARGIN, 103, "Plus: the path that falls through is slower", 14, c["quiet"]),
+        text(MARGIN, 103, "+ means: the path that falls through is slower", 14, c["quiet"]),
         text(LEFT, HEADS, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, HEADS, "mode on", 16, c["ink"], "middle", "600"),
     ]
