@@ -11,7 +11,7 @@
 # make corpus      compile the programs again
 #
 # The times are for two processors. The cores and the simulators take up to 800 MB of disk, the Python
-# packages about 220 MB more.
+# packages about 220 MB more, and what these keep in ~/.cache/YoWASP another 240 MB.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
 #   check       clang-18 llvm-18 for four of the tests, which are skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt

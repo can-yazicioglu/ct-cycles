@@ -6,7 +6,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 - clang put a branch on a secret into 31 different compiled versions of nine small functions.
   - Evidence: [results/summary.json](../results/summary.json), main result, functions that branch on a secret
-- On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of these 31: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. With the mode on, the time of 25 of the 31 depends on the secret. This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
+- On the open core Ibex in its `opentitan` configuration, the mode exposes the branch in 14 of these 31: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states. That makes 14 of the 31 with the mode off and 25 with it on. This is a simulation with the cache off, memory that answers at once and functions on a word boundary.
   - Evidence: [results/summary.json](../results/summary.json), main result, [ctcycles/cores.py](../ctcycles/cores.py)
 - On slower memory a warm instruction cache gives the same numbers, for up to two extra cycles per fetch.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache
@@ -36,8 +36,6 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md), The system, [docs/promises.md](promises.md), The promises in short
 - The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` (all functions).
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, main result by function
-- The branch is there in both states.
-  - Evidence: [docs/promises.md](promises.md), [tests/test_trace.py](../tests/test_trace.py)
 - clang often turns a select into a branch over one move.
   - Evidence: [docs/rule.md](rule.md), One function, step by step
 - On Ibex, in the setting of the figure, branch and move take this many cycles:
@@ -58,7 +56,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere, start 2 against start 0
 - In every setting that was tried, at both start addresses, no line goes down, and at least 21 of the 31 codes differ with the mode on.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, way of the mode
-- The size of the advantage matters as well. With fast memory a branch that is not taken is one cycle cheaper on both cores. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, it is two cycles cheaper, and the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed.
+- The size of the advantage matters as well. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, a branch that is not taken is two cycles cheaper instead of one. There the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed.
   - Evidence: [docs/method.md](method.md), The system, [ctcycles/rule.py](../ctcycles/rule.py), [results/summary.json](../results/summary.json), start 0 by setting, main result elsewhere
 - With the mode on and fast memory, every code has the same difference on both cores.
   - Evidence: [tests/test_report.py](../tests/test_report.py), SameDifferences
@@ -72,7 +70,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/repairs.md](repairs.md), A rule for firmware
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
   - Evidence: [ctcycles/bench.py](../ctcycles/bench.py), [ctcycles/measure.py](../ctcycles/measure.py), [tests/test_bench.py](../tests/test_bench.py)
-- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory, and a replay of the fetches 90,648 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 (docs/rule.md).
+- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory, and a replay of the fetches 90,648 with fast and slower memory, all of programs that were not used to set them up. None is wrong. Only the replay covers the branch predictor of Hazard3 (docs/rule.md).
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
@@ -252,7 +250,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 - It takes the difference away from 20 of these builds, all of `ct_add128`, and in 38 others the total time shows the branch only with the mode on.
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions
 - constant-time-mcu built the same 82 builds with two published sets of them, without the flag that is for x86 only, and all 82 keep the branch.
-  - Evidence: [results/protections.jsonl of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/results/protections.jsonl), flags_gm and flags_gm_ctgrep
+  - Evidence: [docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/rq3.md), S3 flags, S3 and S4 flags
 - With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower memory.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - begin at the same address modulo 4 and end with a jump

@@ -1,4 +1,5 @@
-/* ct_add128 of the corpus with the barrier in front of the comparison instead of behind it. */
+/* ct_add128 of the corpus with the barrier in front of the comparison instead of behind it. This is
+   no repair: clang keeps the branch in all 20 builds. docs/repairs.md says why. */
 #include <stdint.h>
 
 static inline uint64_t barrier(uint64_t x)

@@ -105,7 +105,7 @@ Nine of the 17 functions branch on a secret. The second column says in how many 
 | `ct_xts_double` shifts a 128-bit number left and works the lost bit back in | 5 | 1 (1/0) |
 | `ct_frommsg_bits` turns every bit of a message into zero or a constant | 2 | 2 (0/0) |
 
-The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) has the C code of all.
+The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. The C code of all is in [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/tree/v0.1.1/corpus/tierA).
 
 ## The compiler
 

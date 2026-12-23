@@ -435,9 +435,9 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "On the open core Ibex in its `opentitan` configuration, the mode **exposes the branch in "
      f"{MAIN['exposed']} of these {MAIN['codes']}**: the total time of a call "
      f"depends on the secret only once the mode is on. In {MAIN['hidden']} it is the other way round, and the mode hides the "
-     f"branch. With the mode on, the time of {MAIN['differ on']} of the {MAIN['codes']} depends on the secret. This is a "
-     "simulation with the cache off, memory that answers at once and functions on a word boundary.", f"{NUMBERS}, main result, "
-     "ctcycles/cores.py"),
+     f"branch. In {MAIN['both']} the time depends on the secret in both states. That makes {MAIN['differ off']} of the "
+     f"{MAIN['codes']} with the mode off and {MAIN['differ on']} with it on. This is a simulation with the cache off, memory that "
+     "answers at once and functions on a word boundary.", f"{NUMBERS}, main result, ctcycles/cores.py"),
     ("README.md", "On slower memory a warm instruction cache gives the same numbers, for up to two extra cycles per fetch."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache"),
     ("README.md", "Without a cache {} of the {} then differ in both states, and the mode exposes {} to {} and hides {} to {} (other "
@@ -477,7 +477,6 @@ CLAIMS = [Claim(*c) for c in (
      f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128` (all "
      "functions).",
      f"{NUMBERS}, main result in builds and functions, main result by function"),
-    ("README.md", "The branch is there in both states.", "docs/promises.md, tests/test_trace.py"),
     ("README.md", "clang often turns a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
     ("README.md", "With the mode off, the move takes as long as a taken branch costs extra, so both paths take the same time. The "
@@ -504,10 +503,10 @@ CLAIMS = [Claim(*c) for c in (
      f"{'no' if not any(S['way of the mode'][start]['down'] for start in ('start 0', 'start 2')) else 'SOME'} line goes down, and at least "
      f"{FEWEST} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting, start 2 by setting, way of the mode"),
-    ("README.md", f"The size of the advantage matters as well. With fast memory a branch that is not taken is "
-     f"{in_words(one(EXTRA[core] for core in ('ibex-opentitan', 'cv32e40s'))).lower()} cycle cheaper on both cores. On CV32E40S without PC "
-     "hardening, a protection against injected faults that is on after reset, it is "
-     f"{in_words(EXTRA[UNHARDENED]).lower()} cycles cheaper, and the field for N = 0 is {four_numbers(setting(UNHARDENED, 0))}: the {elsewhere(UNHARDENED, 0, 'exposed', 'both')} already differ with the mode off, and "
+    ("README.md", "The size of the advantage matters as well. On CV32E40S without PC hardening, a protection against injected "
+     f"faults that is on after reset, a branch that is not taken is {in_words(EXTRA[UNHARDENED]).lower()} cycles cheaper instead of "
+     f"{in_words(EXTRA['cv32e40s']).lower()}. There the field for N = 0 is {four_numbers(setting(UNHARDENED, 0))}: the "
+     f"{elsewhere(UNHARDENED, 0, 'exposed', 'both')} already differ with the mode off, and "
      f"{in_words(setting(UNHARDENED, 0)['exposed'] - elsewhere(UNHARDENED, 0, 'exposed', 'exposed')).lower()} others are exposed.",
      f"docs/method.md, The system, ctcycles/rule.py, {NUMBERS}, start 0 by setting, main result elsewhere"),
     ("README.md", "With the mode on and fast memory, every code has the same difference on both cores.",
@@ -530,8 +529,8 @@ CLAIMS = [Claim(*c) for c in (
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
     ("README.md", f"A list of costs, most of them from the manuals, predicts {sum(n for n, _ in UNSEEN['costs']):,} counts with fast "
      f"memory, and a replay of the "
-     f"fetches {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory, all of programs that were not used to complete "
-     f"them. {none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
+     f"fetches {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory, all of programs that were not used to set "
+     f"them up. {none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
      "the branch predictor of Hazard3 (docs/rule.md).", "results/predictions.tsv, docs/rule.md, How well they predict"),
     ("README.md", "A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and "
      f"three definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
@@ -719,8 +718,8 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, main result in builds and functions"),
     ("docs/repairs.md", f"constant-time-mcu built the same {S['builds that branch on a secret']} builds with two published sets of "
      f"them, without the flag that is for x86 only, and all {S['builds that branch on a secret']} keep the branch.",
-     "[results/protections.jsonl of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/results/"
-     "protections.jsonl), flags_gm and flags_gm_ctgrep"),
+     "[docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/"
+     "rq3.md), S3 flags, S3 and S4 flags"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
      "at start address 2, and in {} with slower memory.".format(

@@ -72,6 +72,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare with the committed table")
     options = parser.parse_args()
+    print("predicting every count, which takes about a minute", file=sys.stderr, flush=True)
     text = table()
     if not options.check:
         OUTPUT.write_text(text)
