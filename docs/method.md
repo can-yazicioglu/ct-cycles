@@ -7,11 +7,11 @@ This page describes the test bench, one run, the programs and what guards the nu
 A core sits in a test bench with one memory, which has a port for instructions and one for data ([bench/bench.cpp](../bench/bench.cpp)). Each core has a thin wrapper that gives it the same ports as the others ([rtl/](../rtl)). The cores are translated by Verilator from their published source code at the commits in [config/sources.json](../config/sources.json).
 
 - The port for instructions serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
-- In one setting fetches can overlap. The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both are the same.
-- The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
+- In some settings fetches can overlap. The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both are the same.
+- The port for data answers in the next cycle, whatever the address is. In some settings it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
 - After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
-- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, because a call has no single time then. On Ibex the next one comes after a random number of instructions (`security.rst`), so a path that executes more instructions gets more of them on average. CHERIoT, another mode of Ibex `opentitan`, is off as well. The instruction cache of this core is on in one setting only.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, because a call has no single time then. On Ibex the next one comes after a random number of instructions (`security.rst`), so a path that executes more instructions gets more of them on average. CHERIoT, another mode of Ibex `opentitan`, is off as well. The instruction cache of Ibex `opentitan` is on only in the settings with a warm cache.
 
 The results name the cores and their configurations like this:
 
@@ -84,4 +84,4 @@ Most codes have two paths, and the difference is the count of the path on which 
 - A simulation of source code says nothing about a finished chip, and a count of cycles says nothing about power.
 - Nothing competes for the bus here, and no fault is injected.
 - A difference in cycles means that the total time depends on the secret. Whether somebody could measure it in a product, and what it would tell, is another question. No attack was tried.
-- An observer of the total time is a weak one, although it was enough for an attack on another microcontroller ([Van Dijck and others](sources.md#compilers)). The usual rule for constant-time code assumes that the address of every instruction, load and store is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).
+- An observer of the total time is a weak one, although it was enough for an attack on a microcontroller ([Van Dijck and others](sources.md#compilers)). The usual rule for constant-time code assumes that the address of every instruction, load and store is seen. By that rule each of the 31 codes fails in both states of the mode ([What constant time means](sources.md#what-constant-time-means)).
