@@ -32,7 +32,7 @@ demo:
 	$(PYTHON) tools/demo.py
 
 cores:
-	$(PYTHON) tools/fetch.py ibex cv32e40s hazard3
+	$(PYTHON) tools/download.py ibex cv32e40s hazard3
 
 check: tests numbers
 
@@ -79,7 +79,7 @@ fresh: cores
 	$(PYTHON) tools/fresh_programs.py $(SEED)
 
 corpus:
-	$(PYTHON) tools/fetch.py constant-time-mcu
+	$(PYTHON) tools/download.py constant-time-mcu
 	$(MAKE) -C $(CTMCU) setup
 	$(PYTHON) tools/make_guest.py --check
 	$(PYTHON) tools/make_assembly.py --check

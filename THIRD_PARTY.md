@@ -1,6 +1,6 @@
 # Third-party material
 
-This repository is under the MIT licence ([LICENSE](LICENSE)). The material below is fetched or installed when a command needs it. It is not part of this repository and keeps its own licence.
+This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, programs and tools below are downloaded or installed when a command needs them. They are not part of this repository and keep their own licences.
 
 **Cores and programs**
 - [Ibex](https://github.com/lowRISC/ibex), commit 85b41d5: Apache-2.0, and Solderpad Hardware Licence 0.51 for the files in `vendor/pulp_common_cells`. Used by everything that simulates.

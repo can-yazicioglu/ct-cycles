@@ -50,7 +50,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 | In 22 of the 31 codes the secret also chooses data addresses. All addresses are equally fast here, so this does not show. | results/summary.json, docs/method.md, Paths and secrets |
 | It covers 17 functions and four versions of clang at five levels, not GCC and not the current versions of any library. | docs/method.md, The programs |
 | Schneider and others found such branches in cryptographic libraries, and four functions here follow their examples. Frank Denis showed how clang makes them for RV32, and how to avoid them. Deutschmann and others proved for the two-stage pipeline of Ibex that the mode makes a branch independent of its operands, and noted that it then allows balanced branches. Dewald and others and Pouyanrad and others have the balance condition for processors with and without an extra cost for a taken branch. | docs/sources.md, Related work |
-| The cores and compilers are fetched and keep their own licences (THIRD_PARTY.md). | THIRD_PARTY.md |
+| The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md). | THIRD_PARTY.md |
 | The table "branch_plus_move" | ctcycles/rule.py, results/cost/ |
 | The table "readme_settings" | results/corpus/ |
 | The table "readme_repairs" | results/repairs.tsv |

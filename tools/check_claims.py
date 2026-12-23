@@ -479,7 +479,7 @@ CLAIMS = [Claim(*c) for c in (
      "two-stage pipeline of Ibex that the mode makes a branch independent of its operands, and noted that it then allows "
      "balanced branches. Dewald and others and Pouyanrad and others have the balance condition for processors with and without "
      "an extra cost for a taken branch.", "docs/sources.md, Related work"),
-    ("README.md", "The cores and compilers are fetched and keep their own licences (THIRD_PARTY.md).",
+    ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
 
     # ---- docs/rule.md

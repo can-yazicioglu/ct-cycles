@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ctcycles import bench, cores, measure, pairs, report  # noqa: E402
-import fetch  # noqa: E402
+import download  # noqa: E402
 
 TARGETS = {"ibex-opentitan": "Ibex, configuration opentitan, cache off",
            "cv32e40s": "CV32E40S with PC hardening",
@@ -30,7 +30,7 @@ def main():
     if target not in TARGETS:
         raise SystemExit(__doc__)
     model = cores.TARGETS[target].model
-    fetch.fetch(cores.MODELS[model].source)
+    download.download(cores.MODELS[model].source)
     cores.build(model)
     compared = [(cell, pairs.pair_of(cell)) for cell in measure.cells_of("corpus")
                 if cell.start == 0 and len(cell.paths) > 1]

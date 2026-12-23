@@ -105,4 +105,4 @@ Schneider and others found such branches in cryptographic libraries, and four fu
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)). The cores and compilers are fetched and keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). To cite: [CITATION.cff](CITATION.cff).
+MIT ([LICENSE](LICENSE)). The cores and compilers are downloaded and keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). To cite: [CITATION.cff](CITATION.cff).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fetch the pinned sources of config/sources.json into third_party/, which git ignores.
+"""Download the pinned sources of config/sources.json into third_party/, which git ignores.
 
-Usage: python3 tools/fetch.py NAME ...
+Usage: python3 tools/download.py NAME ...
 """
 import json
 import subprocess
@@ -19,7 +19,7 @@ def git(folder, *arguments):
     return done.stdout.strip()
 
 
-def fetch(name):
+def download(name):
     source = SOURCES[name]
     folder = ROOT / "third_party" / name
     if not (folder / ".git").exists():
@@ -29,7 +29,7 @@ def fetch(name):
     # A commit names its content, so a check-out of this commit is the pinned source.
     if subprocess.run(["git", "-C", str(folder), "cat-file", "-e", source["commit"] + "^{commit}"],
                       capture_output=True).returncode:
-        print(f"{name}: fetching {source['commit'][:12]} from {source['url']}")
+        print(f"{name}: downloading {source['commit'][:12]} from {source['url']}")
         git(folder, "fetch", "--quiet", "--depth", "1", "origin", source["commit"])
     git(folder, "checkout", "--quiet", "--detach", source["commit"])
     changed = git(folder, "status", "--porcelain", "--untracked-files=no")
@@ -40,4 +40,4 @@ def fetch(name):
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:]:
-        fetch(wanted)
+        download(wanted)
