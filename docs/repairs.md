@@ -58,7 +58,7 @@ All four compilers turn this into code without a branch at all five levels. It i
 ## A rule for firmware
 
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. The audit rules of the ISA manual do so, too ([sources](sources.md#documents)). Its time depends on the compiler, the memory and the address.
-2. Put a value barrier on the mask, and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
+2. Put a value barrier on the mask or write the select in assembly ([sources](sources.md#ways-out-that-are-not-measured-here)), and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
 3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. Such an address can show in the time as well, even on a microcontroller without a data cache ([sources](sources.md#what-hardware-can-promise)). There are tools that check binaries for both. BINSEC is one that also reads 32-bit RISC-V ([sources](sources.md#compilers)). None was tried here.
 4. Keep secrets out of divisions, as the dividend and as the divisor. The ISA manual lets secrets touch only the instructions on the Zkt list, and division is not on it. Where a division cannot be avoided, the timing mode gives it one time on Ibex and on CV32E40S.
 5. These results are no reason to leave the mode off. The branch is there in both states, and whoever sees more than the total time sees it in both. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.

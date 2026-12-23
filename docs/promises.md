@@ -73,7 +73,7 @@ The other three rows are padded so that the arms make up for a taken branch that
 
 This proof has nothing to do with branches. It is about the one promise in this page that names single instructions and leaves out others. Without the fast multiplier Hazard3 multiplies and divides in one sequential circuit, `hazard3_muldiv_seq`. By the manual `mul` and `mulhu` still take a fixed time there, and `mulh` and `mulhsu` do not. A sample of operands cannot settle that.
 
-[formal/pair.sv](../formal/pair.sv) puts two copies of the circuit side by side, as Iodine, Xenon and UPEC-DIT do with whole designs ([sources](sources.md#what-hardware-can-promise)). They get the same operations in the same cycles, any sequence, with interruptions, and only the operands of `mul` and `mulhu` may differ. The claim is that both copies are ready in the same cycles.
+[formal/pair.sv](../formal/pair.sv) puts two copies of the circuit side by side, as Iodine, Xenon and UPEC-DIT do with whole designs ([sources](sources.md#what-hardware-can-promise)). The Ibex repository holds assertions on the number of cycles of its own multiplier and divider ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). They get the same operations in the same cycles, any sequence, with interruptions, and only the operands of `mul` and `mulhu` may differ. The claim is that both copies are ready in the same cycles.
 
 - **`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per cycle. A second check shows that such an operation does come to its last step, so the claim is not empty.
 - **`mulh` and `mulhsu`: refuted**, as the manual says. The solver returns two pairs of operands for each, and the simulated core takes a different time for them, too.

@@ -52,7 +52,7 @@ Many builds give the same machine code. The 340 builds hold 98 different ones, a
 
 ## Paths and secrets
 
-A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every program on every input. It knows no cycles. It checks the outputs and marks every value that was computed from a secret. A path is a sequence of executed instructions together with the direction of every branch.
+A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every program on every input. It knows no cycles. It checks the outputs and marks every value that was computed from a secret. The mark does not follow a branch: a value that only one arm changes is not marked. A path is a sequence of executed instructions together with the direction of every branch.
 
 - In every run the core has to retire exactly the instructions of the path that the model expects.
 - More than one path exists exactly where a branch depends on a secret.

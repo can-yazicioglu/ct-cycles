@@ -49,8 +49,7 @@ def markdown(head, body):
 
 # ---------------------------------------------------------------- tables
 
-# The tables have few and narrow columns, because a phone shows no more. Spaces inside a number of
-# this kind do not break.
+# The tables have few and narrow columns, because a phone shows no more.
 
 def setting(target, wait):
     return S["start 0 by setting"][f"{target}, {wait} wait states"]
@@ -67,7 +66,7 @@ def grid(columns, first="Extra"):
                     [[wait, *(four_numbers(setting(target, wait)) for _, target in columns)] for wait in range(4)])
 
 
-README_SETTINGS = (("Ibex", "ibex-opentitan"), ("Ibex, overlap", "ibex-opentitan-overlap"), ("CV32E40S", "cv32e40s"))
+README_SETTINGS = (("Ibex", "ibex-opentitan"), ("CV32E40S", "cv32e40s"), ("Ibex, overlap", "ibex-opentitan-overlap"))
 GRIDS = {
     "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap")),
     "Ibex with slower data memory": (("Slower data", "ibex-opentitan-slow-data"),),
@@ -355,8 +354,15 @@ BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
 FUNCTIONS = S["main result by function"]
+# With the mode on and fast memory: whether equal arms at the same address modulo 4 always take the same time, and how many of
+# the programs with arms at other addresses differ.
+ALIGNED_ARMS_AGREE = all(arms(target, ("alike", "aligned"), "memory at once", "on")
+                         == arms(target, ("alike", "aligned"), "memory at once", "cases") for target in S["equal arms"])
+OTHER_ARMS = one((found["cases"] - found["on"], found["cases"]) for found in (
+    S["equal arms"][target]["elsewhere, memory at once"] for target in S["equal arms"]))
 # What a taken branch costs more than one that falls through, with the mode off.
-EXTRA = {target: rule.COSTS[target, "off"].taken - rule.COSTS[target, "off"].untaken for target in ("ibex-opentitan", UNHARDENED)}
+EXTRA = {target: rule.COSTS[target, "off"].taken - rule.COSTS[target, "off"].untaken
+         for target in ("ibex-opentitan", "cv32e40s", UNHARDENED)}
 (_, ONCE), (often, OFTEN) = sorted(S["exposed codes by executed branches on the secret"].items())
 OLDEST, *NEWER = S["main result by compiler"].values()
 ORIGIN, DECISIONS = rows("origin.tsv"), "decisions in intermediate code"
@@ -448,6 +454,7 @@ CLAIMS = [Claim(*c) for c in (
      f"RV32IMC, and four versions of clang put one into {S['builds that branch on a secret']} of {S['builds']} builds. These "
      f"{S['builds that branch on a secret']} builds are {MAIN['codes']} different machine codes.",
      f"{NUMBERS}, and the results of constant-time-mcu"),
+    ("README.md", "C promises nothing about time, so this is no error of the compiler.", "docs/sources.md, Compilers"),
     ("README.md", "Here they run on Ibex and CV32E40S, two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for "
      "comparison on Ibex `small` and Hazard3, which have none (results).",
      "docs/method.md, The system, docs/promises.md, The promises in short"),
@@ -463,11 +470,14 @@ CLAIMS = [Claim(*c) for c in (
      "mode ends this.", "docs/rule.md, One function, step by step"),
     ("README.md", f"{OFTEN['codes']} of the {MAIN['exposed']} exposed codes execute {in_words(int(often)).lower()} branches on the "
      f"secret and end {one(OFTEN['differences'])} cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
-    ("README.md", f"In the {MAIN['hidden']} hidden codes two different arms happen to take equally long. No code here has two arms with "
-     "the same instructions, and with slower memory even such arms can differ (docs/rule.md).",
-     f"docs/rule.md, When the mode hides a branch, {NUMBERS}, equal arms, tests/test_trace.py"),
-    ("README.md", f"How many of the {MAIN['codes']} codes, again on a word boundary, differ in time on Ibex `opentitan` and on "
-     f"CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. {four_numbers(MAIN)} means "
+    ("README.md", f"In the {MAIN['hidden']} hidden codes two different arms happen to take equally long. No code here has two arms "
+     "with the same instructions.", "docs/rule.md, When the mode hides a branch, tests/test_trace.py"),
+    ("README.md", "With the mode on and fast memory such arms take equally long if they begin at the same address modulo 4, and "
+     "otherwise {} of {} test programs differ. Slower memory asks for more (docs/rule.md).".format(*OTHER_ARMS)
+     if ALIGNED_ARMS_AGREE else "NOT TRUE", f"{NUMBERS}, equal arms, docs/rule.md, When the mode hides a branch"),
+    ("README.md", f"How many of the {MAIN['codes']} codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch "
+     "takes N extra cycles, one at a time or overlapping, again with the cache off and functions on a word boundary. "
+     f"{four_numbers(MAIN)} means "
      f"{MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, {MAIN['exposed']} exposed and {MAIN['hidden']} hidden:",
      f"{NUMBERS}, start 0 by setting"),
     ("README.md", f"With the mode on, at least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ in every "
@@ -476,9 +486,10 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, way of the mode"),
     ("README.md", "The speed of the memory and the address of the code decide where a line begins, so the same code can change "
      "sides.", f"{NUMBERS}, main result elsewhere, start address"),
-    ("README.md", "The price of a taken branch matters as well. CV32E40S has PC hardening on here, a protection against injected faults "
-     f"that is on after reset. Without it a taken branch costs {in_words(EXTRA[UNHARDENED]).lower()} cycles more, and the first field "
-     f"is {four_numbers(setting(UNHARDENED, 0))}: the {elsewhere(UNHARDENED, 0, 'exposed', 'both')} already differ with the mode off, and "
+    ("README.md", f"The size of the advantage matters as well. With fast memory a branch that is not taken is "
+     f"{in_words(one(EXTRA[core] for core in ('ibex-opentitan', 'cv32e40s'))).lower()} cycle cheaper on both cores. On CV32E40S without PC "
+     "hardening, a protection against injected faults that is on after reset, it is "
+     f"{in_words(EXTRA[UNHARDENED]).lower()} cycles cheaper, and the field for N = 0 is {four_numbers(setting(UNHARDENED, 0))}: the {elsewhere(UNHARDENED, 0, 'exposed', 'both')} already differ with the mode off, and "
      f"{in_words(setting(UNHARDENED, 0)['exposed'] - elsewhere(UNHARDENED, 0, 'exposed', 'exposed')).lower()} others are exposed.",
      f"docs/method.md, The system, ctcycles/rule.py, {NUMBERS}, start 0 by setting, main result elsewhere"),
     ("README.md", "With the mode on and fast memory, every code has the same difference on both cores.",
@@ -499,7 +510,8 @@ CLAIMS = [Claim(*c) for c in (
      "docs/repairs.md, A rule for firmware"),
     ("README.md", "Every run gives the right output and executes exactly the instructions that a separate model expects.",
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
-    ("README.md", f"A list of costs predicts {sum(n for n, _ in UNSEEN['costs']):,} counts with fast memory, and a replay of the "
+    ("README.md", f"A list of costs, most of them from the manuals, predicts {sum(n for n, _ in UNSEEN['costs']):,} counts with fast "
+     f"memory, and a replay of the "
      f"fetches {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory, all of programs that were not used to complete "
      f"them. {none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
      "the branch predictor of Hazard3 (docs/rule.md).", "results/predictions.tsv, docs/rule.md, How well they predict"),
@@ -516,11 +528,10 @@ CLAIMS = [Claim(*c) for c in (
      "instructions off. It says nothing about finished chips, power, contention or fault attacks.",
      "bench/bench.cpp, ctcycles/cores.py, docs/method.md, The system, What this does not show"),
     ("README.md", "A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of "
-     "a call.", "docs/method.md, What this does not show"),
+     f"a call. By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} codes fail in both states.",
+     "docs/method.md, What this does not show, docs/sources.md, What constant time means, tests/test_trace.py"),
     ("README.md", "`opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its "
      "select against such a branch (docs/repairs.md).", "ctcycles/cores.py, docs/sources.md, Compilers"),
-    ("README.md", f"In {ADDRESSES['codes']} of the {MAIN['codes']} codes the secret also chooses data addresses. All "
-     "are equally fast here, so this does not show.", f"{NUMBERS}, docs/method.md, Paths and secrets"),
     ("README.md", f"All {MAIN['codes']} codes come from {in_words(S['functions that branch on a secret']).lower()} small functions "
      f"that follow code known to break, and {OLDEST['of no other compiler']} of them from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled, so these numbers are no rates. GCC was not tried.",
@@ -529,8 +540,8 @@ CLAIMS = [Claim(*c) for c in (
      "either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two "
      "arms take the same time (Dewald and others, Pouyanrad and others), and Athalye and others checked one padded branch on Ibex without "
      "the mode. Leakage contracts state what the time of a core may depend on, and Wang and others verified one for the `small` "
-     "Ibex. Schneider and others found branches on secrets in cryptographic libraries, and Liu and others in whole ones. Frank "
-     "Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to "
+     "Ibex. Schneider and others found branches on secrets in algorithms from cryptographic libraries, and Liu and others in "
+     "whole libraries. Frank Denis showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to "
      "a branch with unequal arms.", "docs/sources.md, Related work"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
@@ -602,9 +613,9 @@ CLAIMS = [Claim(*c) for c in (
      "same one.", "tests/test_report.py, SameDifferences"),
     ("docs/settings.md", f"With fast memory each of the {MAIN['codes']} codes has the same difference on Ibex `opentitan` and on "
      "CV32E40S, with PC hardening and without it.", "tests/test_report.py, SameDifferences"),
-    ("docs/settings.md", f"With fast memory the {MAIN['exposed']} exposed codes need a core on which a taken branch costs exactly "
-     f"{in_words(EXTRA['ibex-opentitan']).lower()} cycle more. On CV32E40S without PC hardening it costs "
-     f"{in_words(EXTRA[UNHARDENED]).lower()} more. There all {elsewhere(UNHARDENED, 0, 'exposed', 'both')} differ in both states, and the "
+    ("docs/settings.md", f"With fast memory the {MAIN['exposed']} exposed codes need a core on which a branch that is not taken is exactly "
+     f"{in_words(EXTRA['ibex-opentitan']).lower()} cycle cheaper than a taken one. On CV32E40S without PC hardening it is "
+     f"{in_words(EXTRA[UNHARDENED]).lower()} cycles cheaper. There all {elsewhere(UNHARDENED, 0, 'exposed', 'both')} differ in both states, and the "
      "mode exposes two others, {} and {}. The {} hidden codes are the same.".format(
          *sorted(f"`{r['program'].split('.')[0]}`" for r in rows("differences.tsv")
                  if (r["target"], r["wait"], r["start"], r["word"]) == (UNHARDENED, "0", "0", "exposed")),
@@ -631,7 +642,7 @@ CLAIMS = [Claim(*c) for c in (
         "all" if all(setting("cv32e40s", wait)["hidden"] == elsewhere("cv32e40s", wait, "exposed", "hidden") for wait in (1, 2, 3))
         else "NOT ALL", MAIN["exposed"]), f"{NUMBERS}, main result elsewhere"),
     ("docs/settings.md", "Three codes show no difference in total time** without a branch predictor.",
-     "tests/test_report.py"),
+     "tests/test_report.py, SameDifferences"),
     ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret. The second column "
      f"says in how many of their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
     ("docs/settings.md", "In a field such as {codes} ({exposed}/{hidden}) the function has {codes} codes that branch, and the mode "

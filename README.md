@@ -17,7 +17,7 @@ Each line is one of the 31, here called a machine code. Its height is the extra 
 
 ## What was measured
 
-An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), built 17 small functions without a branch on a secret for RV32IMC, and four versions of clang put one into 82 of 340 builds. These 82 builds are 31 different machine codes. Here they run on Ibex and [CV32E40S](https://github.com/openhwgroup/cv32e40s), two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for comparison on Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3), which have none ([results](docs/settings.md#cores-without-a-mode)).
+An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), built 17 small functions without a branch on a secret for RV32IMC, and four versions of clang put one into 82 of 340 builds. These 82 builds are 31 different machine codes. C promises nothing about time, so this is no error of the compiler. Here they run on Ibex and [CV32E40S](https://github.com/openhwgroup/cv32e40s), two cores with such a mode (`data_ind_timing`, `dataindtiming`), and for comparison on Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3), which have none ([results](docs/settings.md#cores-without-a-mode)).
 
 The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The branch is there in both states.
 
@@ -33,22 +33,22 @@ falls through  1+1=2  3+1=4
 
 With the mode off, the move takes as long as a taken branch costs extra, so both paths take the same time. The mode ends this. 7 of the 14 exposed codes execute four branches on the secret and end 4 cycles apart.
 
-In the 3 hidden codes two different arms happen to take equally long. No code here has two arms with the same instructions, and with slower memory even such arms can differ ([docs/rule.md](docs/rule.md)).
+In the 3 hidden codes two different arms happen to take equally long. No code here has two arms with the same instructions. With the mode on and fast memory such arms take equally long if they begin at the same address modulo 4, and otherwise 136 of 240 test programs differ. Slower memory asks for more ([docs/rule.md](docs/rule.md)).
 
 ## Other settings
 
-How many of the 31 codes, again on a word boundary, differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
+How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction fetch takes N extra cycles, one at a time or overlapping, again with the cache off and functions on a word boundary. 14→25 (14/3) means 14 with the mode off, 25 with it on, 14 exposed and 3 hidden:
 
-| N | Ibex | Ibex, overlap | CV32E40S |
+| N | Ibex | CV32E40S | Ibex, overlap |
 | --- | --- | --- | --- |
 | 0 | 14→25 (14/3) | 14→25 (14/3) | 14→25 (14/3) |
-| 1 | 26→26 (2/2) | 24→28 (4/0) | 26→23 (2/5) |
-| 2 | 23→26 (5/2) | 28→28 (0/0) | 25→23 (3/5) |
-| 3 | 23→26 (5/2) | 28→28 (0/0) | 25→23 (3/5) |
+| 1 | 26→26 (2/2) | 26→23 (2/5) | 24→28 (4/0) |
+| 2 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
+| 3 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
 
 With the mode on, at least 23 of the 31 codes differ in every setting of core and memory that was tried ([docs/settings.md](docs/settings.md)), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
 
-The price of a taken branch matters as well. CV32E40S has PC hardening on here, a protection against injected faults that is on after reset. Without it a taken branch costs two cycles more, and the first field is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed. With the mode on and fast memory, every code has the same difference on both cores.
+The size of the advantage matters as well. With fast memory a branch that is not taken is one cycle cheaper on both cores. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, it is two cycles cheaper, and the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed. With the mode on and fast memory, every code has the same difference on both cores.
 
 The mode does help where its manual says so. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([docs/promises.md](docs/promises.md)).
 
@@ -69,7 +69,7 @@ A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` k
 ## How it was checked
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
-- A list of costs predicts 19,856 counts with fast memory, and a replay of the fetches 89,352 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
+- A list of costs, most of them from the manuals, predicts 19,856 counts with fast memory, and a replay of the fetches 89,352 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 81,860 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 38 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
@@ -92,14 +92,13 @@ The demo builds Ibex and measures the codes of the figure again, in one to two m
 ## Limits
 
 - This simulates published source code with an ideal memory, and with the instruction cache and random dummy instructions off. It says nothing about finished chips, power, contention or fault attacks.
-- A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call.
+- A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of a call. By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
 - `opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its select against such a branch ([docs/repairs.md](docs/repairs.md)).
-- In 22 of the 31 codes the secret also chooses data addresses. All are equally fast here, so this does not show.
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried.
 
 ## Related work
 
-[Deutschmann and others](docs/sources.md#branches-and-the-timing-mode-of-these-cores) proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time ([Dewald and others, Pouyanrad and others](docs/sources.md#balanced-branches)), and [Athalye and others](docs/sources.md#balanced-branches) checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and [Wang and others](docs/sources.md#what-hardware-can-promise) verified one for the `small` Ibex. [Schneider and others](docs/sources.md#compilers) found branches on secrets in cryptographic libraries, and [Liu and others](docs/sources.md#compilers) in whole ones. [Frank Denis](docs/sources.md#compilers) showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
+[Deutschmann and others](docs/sources.md#branches-and-the-timing-mode-of-these-cores) proved for the `small` Ibex with its security features on that a branch costs the same either way in the mode, and noted that balanced branches then become possible. For other processors it was known when two arms take the same time ([Dewald and others, Pouyanrad and others](docs/sources.md#balanced-branches)), and [Athalye and others](docs/sources.md#balanced-branches) checked one padded branch on Ibex without the mode. Leakage contracts state what the time of a core may depend on, and [Wang and others](docs/sources.md#what-hardware-can-promise) verified one for the `small` Ibex. [Schneider and others](docs/sources.md#compilers) found branches on secrets in algorithms from cryptographic libraries, and [Liu and others](docs/sources.md#compilers) in whole libraries. [Frank Denis](docs/sources.md#compilers) showed how clang makes such branches for RV32. No source was found that measures what switching such a mode on does to a branch with unequal arms.
 
 ## Layout
 
