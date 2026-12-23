@@ -178,7 +178,7 @@ FAULTS = (
           PREDICTED, "DIFFERENT"),
     Fault("line-freed-early", "rule", "Ibex opentitan can use a line buffer again one cycle too early.",
           "ctcycles/fetch.py", swap("queue.left.get(2 * line + 1, now) + 2", "queue.left.get(2 * line + 1, now) + 1"),
-          PREDICTED, "DIFFERENT"),
+          PREDICTED, "random\tibex-opentitan\toff\t1\t[0-9]+\t[0-9]+\t4 programs"),
     Fault("request-taken-back", "rule", "A core can take back a request that the memory has not accepted.",
           "ctcycles/fetch.py",
           swap("            queue, asks = Queue(redirect[1], memory), True\n",

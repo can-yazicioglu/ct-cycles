@@ -78,9 +78,11 @@ def main():
         OUTPUT.write_text(text)
         print(text, end="")
         return 0
-    same = OUTPUT.read_text() == text
-    print(f"predictions: {'identical' if same else 'DIFFERENT'}")
-    return not same
+    committed = OUTPUT.read_text()
+    for line in sorted(set(text.splitlines()) - set(committed.splitlines())):
+        print(line)
+    print(f"predictions: {'identical' if text == committed else 'DIFFERENT'}")
+    return text != committed
 
 
 if __name__ == "__main__":

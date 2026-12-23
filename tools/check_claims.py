@@ -396,6 +396,10 @@ def elsewhere(target, wait, codes, word):
     return S["main result elsewhere"][f"{target}, {wait} wait states"][f"the {codes}"][word]
 
 
+# In how many random programs one planted fault in the replay shows. The check of this fault looks for the same number.
+LINE_FREED_EARLY = re.search(r"([0-9]+) programs", next(f.reason for f in plant_faults.FAULTS if f.name == "line-freed-early"))[1]
+
+
 def all_of(found, total):
     return f"all {total}" if found == total else f"{found} of {total}"
 
@@ -625,6 +629,9 @@ CLAIMS = [Claim(*c) for c in (
      f"{sum(n for n, _ in UNSEEN['fetch']):,} of the replay, and "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
+    ("docs/rule.md", "Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex "
+     f"`opentitan` use a line buffer again one cycle too early, it is wrong for {LINE_FREED_EARLY} of the {assembly.RANDOM_PROGRAMS}.",
+     "tools/plant_faults.py and results/faults.tsv, line-freed-early"),
     ("docs/rule.md", f"Of the {S['barrier cells']} pairs of a barrier program and a start address, "
      f"{S['barrier cells'] - S['barrier cells that the corpus does not have']} have the machine code of a plain build.", NUMBERS),
 
