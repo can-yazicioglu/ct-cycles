@@ -208,10 +208,34 @@ class SecretsAreFollowed(unittest.TestCase):
         _, steps = self.run_words([0x00A5A023, 0x0005A023, 0x0005A683, 0x00068263, 0x00008067])
         self.assertFalse(any(s.secret for s in steps))
 
-    def test_a_secret_address(self):
-        # slli a0,a0,2   add a1,a1,a0   lw a3,0(a1)   ret
-        _, steps = self.run_words([0x00251513, 0x00A585B3, 0x0005A683, 0x00008067])
-        self.assertTrue(steps[2].secret)
+    def test_a_value_read_at_a_secret_address(self):
+        # slli a0,a0,2   add a1,a1,a0   lw a3,0(a1)   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00251513, 0x00A585B3, 0x0005A683, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps], [True, True, True, True, False])
+
+    def test_a_public_value_written_at_a_secret_address(self):
+        # slli a0,a0,2   add a4,a1,a0   sw x0,0(a4)   lw a3,4(a1)   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00251513, 0x00A58733, 0x00072023, 0x0045A683, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps], [True, True, True, False, True, False])
+
+    def test_byte_by_byte(self):
+        # sb a0,0(a1)   lbu a3,1(a1)   beq a3,x0,+4   lbu a3,0(a1)   beq a3,x0,+4   lw a3,0(a1)   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00A58023, 0x0015C683, 0x00068263, 0x0005C683, 0x00068263, 0x0005A683, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps if s.instruction.kind == "branch"], [False, True, True])
+        # sw a0,0(a1)   sb x0,1(a1)   lbu a3,1(a1)   beq a3,x0,+4   lbu a3,2(a1)   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00A5A023, 0x000580A3, 0x0015C683, 0x00068263, 0x0025C683, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps if s.instruction.kind == "branch"], [False, True])
+
+    def test_through_the_second_operand(self):
+        # beq x0,a0,+4   add a3,x0,a0   beq x0,a3,+4   ret
+        _, steps = self.run_words([0x00A00263, 0x00A006B3, 0x00D00263, 0x00008067])
+        self.assertEqual([s.secret for s in steps], [True, True, True, False])
+
+    def test_not_through_a_branch(self):
+        """The bit follows the data. A branch on a secret is itself what the search is for."""
+        # addi a3,x0,1   beq a0,x0,+8   addi a3,x0,2   beq a3,x0,+4   ret
+        _, steps = self.run_words([0x00100693, 0x00050463, 0x00200693, 0x00068263, 0x00008067])
+        self.assertEqual([s.secret for s in steps], [False, True, False, False, False])
 
 
 if __name__ == "__main__":

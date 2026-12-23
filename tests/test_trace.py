@@ -28,9 +28,10 @@ class Secrets(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cells = measure.cells_of("corpus")
+        cls.repaired = measure.cells_of("barrier") + measure.cells_of("repair")
 
     def test_a_path_depends_on_the_secret_exactly_where_a_branch_does(self):
-        for cell in self.cells:
+        for cell in self.cells + self.repaired:
             self.assertEqual(len(cell.paths) > 1, bool(secret_steps(cell, "branch")), cell.program.name)
 
     def test_the_branch_of_a_loop_is_not_called_secret(self):
@@ -38,10 +39,13 @@ class Secrets(unittest.TestCase):
         branches = [s for s in cell.paths[0].steps if s.instruction.kind == "branch"]
         self.assertEqual({s.secret for s in branches}, {True, False})
 
-    def test_no_address_is_computed_from_a_secret_and_nothing_multiplies_or_divides(self):
-        """So in the corpus only branches can make the time depend on a secret."""
-        for cell in self.cells:
+    def test_no_address_is_computed_from_a_secret(self):
+        for cell in self.cells + self.repaired:
             self.assertEqual(secret_steps(cell, "load", "store"), [], cell.program.name)
+
+    def test_the_corpus_does_not_multiply_or_divide(self):
+        """So there only branches can make the time depend on a secret."""
+        for cell in self.cells:
             kinds = {s.instruction.kind for p in cell.paths for s in p.steps}
             self.assertLessEqual(kinds, {"alu", "load", "store", "branch", "jump"}, cell.program.name)
 
@@ -72,7 +76,7 @@ class Secrets(unittest.TestCase):
     def test_every_branch_on_a_secret_was_seen_in_both_directions(self):
         """Random inputs miss rare directions, see extra_inputs.py. In one program some branches can
         go only one way, because an earlier branch already decided: there, all 16 secrets were run."""
-        for cell in self.cells:
+        for cell in self.cells + self.repaired:
             seen = {}
             for step in secret_steps(cell, "branch"):
                 seen.setdefault(step.instruction.address, set()).add(step.taken)
