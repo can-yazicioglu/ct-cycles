@@ -481,8 +481,8 @@ CLAIMS = [Claim(*c) for c in (
      f"fetches {sum(n for n, _ in UNSEEN['fetch']):,} with fast and slower memory, all of programs that were not used to complete "
      f"them. {none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong. Only the replay covers "
      "the branch predictor of Hazard3 (docs/rule.md).", "results/predictions.tsv, docs/rule.md, How well they predict"),
-    ("README.md", "A second simulator and a second evaluation share only the cores, the programs, the inputs and three "
-     f"definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
+    ("README.md", "A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and "
+     f"three definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
