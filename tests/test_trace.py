@@ -148,6 +148,11 @@ class Pairs(unittest.TestCase):
             if pair:
                 self.assertGreaterEqual(falls_through(pair.falls_through), falls_through(pair.jumps), cell.program.name)
 
+    def test_two_paths_that_fall_through_equally_often_are_refused(self):
+        cell = next(c for c in measure.cells_of("corpus") if c.program.function == "ct_add128")
+        with self.assertRaisesRegex(ValueError, "do not tell which"):
+            pairs.pair_of(cell._replace(paths=cell.paths[:1] * 2))
+
 
 if __name__ == "__main__":
     unittest.main()
