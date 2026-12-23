@@ -62,7 +62,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py
 - A list of costs predicts 19,856 counts, and a replay of the fetches 89,352, of programs that were not used to complete them. None is wrong.
   - Evidence: results/predictions.tsv, docs/rule.md, How well they predict
-- A second simulator and a second evaluation share only the cores, the programs, the inputs and two definitions with the first. All 81,860 counts that were measured both ways are equal (crosscheck/).
+- A second simulator and a second evaluation share only the cores, the programs, the inputs and three definitions with the first. All 81,860 counts that were measured both ways are equal (crosscheck/).
   - Evidence: docs/method.md, What guards the numbers, crosscheck/compare.py
 - Each of 38 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: results/faults.tsv, python3 tools/plant_faults.py --table

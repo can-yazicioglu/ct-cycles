@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compare both ways line by line: every count of every input, and every verdict.
 
-results/ holds what the first way found, crosscheck/results/ what the second one found. The two share
-no code, only the programs, the inputs and the definition of a count. This script needs neither
-simulator. It fails if a line is missing on one side.
+results/ holds what the first way found, crosscheck/results/ what the second one found. README.md in
+this folder says what the two share. This script needs neither simulator. It fails if a line is missing
+on one side.
 """
 import sys
 from pathlib import Path

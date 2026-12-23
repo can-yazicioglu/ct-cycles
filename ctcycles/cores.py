@@ -120,6 +120,8 @@ def build(name):
     """Build the simulator of one model unless it is up to date. Returns the path of the program."""
     folder = BUILD / name
     model = MODELS[name]
+    if not (THIRD_PARTY / model.source).exists():
+        raise SystemExit(f"The source code of {model.source} is missing. Run: make cores")
     folder.mkdir(parents=True, exist_ok=True)
     configuration = ""
     if model.configuration:
