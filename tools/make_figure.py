@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = "ibex-opentitan"
 
 # The figure is narrow on purpose, so that its text stays readable on a phone.
-WIDTH, HEIGHT = 396, 664
+WIDTH, HEIGHT = 396, 684
 MARGIN = 2
 LEFT, RIGHT = 106, 268            # where the lines begin and end
-TOP, UNIT = 134, 27               # the height of +12, and of one cycle
+TOP, UNIT = 154, 27               # the height of +12, and of one cycle
 LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the next one
 HIGHEST = 12
 
@@ -86,10 +86,11 @@ def draw(theme):
         # The colour of the page behind it, for a reader who opens the picture on its own.
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{c["page"]}"/>',
         text(MARGIN, 20, "Cycles by which the two paths differ", 17, c["ink"], weight="600"),
-        text(MARGIN, 44, f"{everything} machine codes on Ibex, configuration opentitan,", 15, c["quiet"]),
-        text(MARGIN, 64, "cache off, fast memory, code on a word boundary", 15, c["quiet"]),
-        text(LEFT, 108, "mode off", 16, c["ink"], "middle", "600"),
-        text(RIGHT, 108, "mode on", 16, c["ink"], "middle", "600"),
+        text(MARGIN, 44, f"{everything} machine codes that branch on a secret. Ibex,", 15, c["quiet"]),
+        text(MARGIN, 64, "configuration opentitan, cache off, fast memory,", 15, c["quiet"]),
+        text(MARGIN, 84, "code on a word boundary", 15, c["quiet"]),
+        text(LEFT, 128, "mode off", 16, c["ink"], "middle", "600"),
+        text(RIGHT, 128, "mode on", 16, c["ink"], "middle", "600"),
     ]
     # Zero is marked outside only, because the codes that never differ are flat lines at this height.
     parts += [f'<line x1="{x}" x2="{x + 6}" y1="{height_of(0)}" y2="{height_of(0)}" stroke="{c["ink"]}" stroke-width="1"/>'

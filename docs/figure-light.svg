@@ -1,65 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 664" width="396" height="664" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 684" width="396" height="684" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">
 <title>With the mode on, 14 of 31 machine codes get a difference that was not there, and 3 lose theirs</title>
-<rect width="396" height="664" fill="#ffffff"/>
+<rect width="396" height="684" fill="#ffffff"/>
 <text x="2" y="20" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Cycles by which the two paths differ</text>
-<text x="2" y="44" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">31 machine codes on Ibex, configuration opentitan,</text>
-<text x="2" y="64" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">cache off, fast memory, code on a word boundary</text>
-<text x="106" y="108" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode off</text>
-<text x="268" y="108" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode on</text>
-<line x1="98" x2="104" y1="458" y2="458" stroke="#191919" stroke-width="1"/>
-<line x1="270" x2="276" y1="458" y2="458" stroke="#191919" stroke-width="1"/>
-<line x1="106" y1="455.50" x2="268" y2="455.50" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="458.00" x2="268" y2="458.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="460.50" x2="268" y2="460.50" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="350.00" x2="268" y2="323.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="431.00" x2="268" y2="377.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="237.00" x2="268" y2="129.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="239.50" x2="268" y2="131.50" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="242.00" x2="268" y2="134.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="244.50" x2="268" y2="136.50" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="247.00" x2="268" y2="139.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="539.00" x2="268" y2="350.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="429.75" x2="268" y2="321.75" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="432.25" x2="268" y2="324.25" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="431.00" x2="268" y2="404.00" stroke="#949494" stroke-width="1.25"/>
-<line x1="106" y1="450.50" x2="268" y2="423.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="453.00" x2="268" y2="426.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="455.50" x2="268" y2="428.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="458.00" x2="268" y2="431.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="460.50" x2="268" y2="433.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="463.00" x2="268" y2="436.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="465.50" x2="268" y2="438.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="450.50" x2="268" y2="342.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="453.00" x2="268" y2="345.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="455.50" x2="268" y2="347.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="458.00" x2="268" y2="350.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="460.50" x2="268" y2="352.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="463.00" x2="268" y2="355.00" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="465.50" x2="268" y2="357.50" stroke="#e25a12" stroke-width="1.25"/>
-<line x1="106" y1="482.50" x2="268" y2="455.50" stroke="#257de0" stroke-width="1.25"/>
-<line x1="106" y1="485.00" x2="268" y2="458.00" stroke="#257de0" stroke-width="1.25"/>
-<line x1="106" y1="487.50" x2="268" y2="460.50" stroke="#257de0" stroke-width="1.25"/>
-<text x="94" y="247" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+8: 5 codes</text>
-<text x="94" y="355" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+4: 1 code</text>
-<text x="94" y="436" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+1: 4 codes</text>
-<text x="94" y="456" font-size="14" fill="#191919" text-anchor="end" font-weight="600">same time</text>
-<text x="94" y="473" font-size="14" fill="#191919" text-anchor="end" font-weight="400">17 codes</text>
-<text x="94" y="490" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">−1: 3 codes</text>
-<text x="94" y="544" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">−3: 1 code</text>
-<text x="280" y="139" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+12: 5 codes</text>
-<text x="280" y="328" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+5: 3 codes</text>
-<text x="280" y="355" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+4: 8 codes</text>
-<text x="280" y="382" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+3: 1 code</text>
-<text x="280" y="409" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+2: 1 code</text>
-<text x="280" y="436" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+1: 7 codes</text>
-<text x="280" y="456" font-size="14" fill="#191919" text-anchor="start" font-weight="600">same time</text>
-<text x="280" y="473" font-size="14" fill="#191919" text-anchor="start" font-weight="400">6 codes</text>
-<line x1="2" x2="26" y1="574" y2="574" stroke="#e25a12" stroke-width="5"/>
-<text x="36" y="579" font-size="14" fill="#191919" text-anchor="start" font-weight="600">14 codes: no difference until the mode is on</text>
-<line x1="2" x2="26" y1="598" y2="598" stroke="#257de0" stroke-width="5"/>
-<text x="36" y="603" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: the mode removes the difference</text>
-<line x1="2" x2="26" y1="622" y2="622" stroke="#949494" stroke-width="5"/>
-<text x="36" y="627" font-size="14" fill="#191919" text-anchor="start" font-weight="400">11 codes: a difference in both states</text>
-<line x1="2" x2="26" y1="646" y2="646" stroke="#949494" stroke-width="5"/>
-<text x="36" y="651" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: no difference in either (flat lines)</text>
+<text x="2" y="44" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">31 machine codes that branch on a secret. Ibex,</text>
+<text x="2" y="64" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">configuration opentitan, cache off, fast memory,</text>
+<text x="2" y="84" font-size="15" fill="#5f5f5f" text-anchor="start" font-weight="400">code on a word boundary</text>
+<text x="106" y="128" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode off</text>
+<text x="268" y="128" font-size="16" fill="#191919" text-anchor="middle" font-weight="600">mode on</text>
+<line x1="98" x2="104" y1="478" y2="478" stroke="#191919" stroke-width="1"/>
+<line x1="270" x2="276" y1="478" y2="478" stroke="#191919" stroke-width="1"/>
+<line x1="106" y1="475.50" x2="268" y2="475.50" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="478.00" x2="268" y2="478.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="480.50" x2="268" y2="480.50" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="370.00" x2="268" y2="343.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="451.00" x2="268" y2="397.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="257.00" x2="268" y2="149.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="259.50" x2="268" y2="151.50" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="262.00" x2="268" y2="154.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="264.50" x2="268" y2="156.50" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="267.00" x2="268" y2="159.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="559.00" x2="268" y2="370.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="449.75" x2="268" y2="341.75" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="452.25" x2="268" y2="344.25" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="451.00" x2="268" y2="424.00" stroke="#949494" stroke-width="1.25"/>
+<line x1="106" y1="470.50" x2="268" y2="443.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="473.00" x2="268" y2="446.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="475.50" x2="268" y2="448.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="478.00" x2="268" y2="451.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="480.50" x2="268" y2="453.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="483.00" x2="268" y2="456.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="485.50" x2="268" y2="458.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="470.50" x2="268" y2="362.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="473.00" x2="268" y2="365.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="475.50" x2="268" y2="367.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="478.00" x2="268" y2="370.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="480.50" x2="268" y2="372.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="483.00" x2="268" y2="375.00" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="485.50" x2="268" y2="377.50" stroke="#e25a12" stroke-width="1.25"/>
+<line x1="106" y1="502.50" x2="268" y2="475.50" stroke="#257de0" stroke-width="1.25"/>
+<line x1="106" y1="505.00" x2="268" y2="478.00" stroke="#257de0" stroke-width="1.25"/>
+<line x1="106" y1="507.50" x2="268" y2="480.50" stroke="#257de0" stroke-width="1.25"/>
+<text x="94" y="267" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+8: 5 codes</text>
+<text x="94" y="375" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+4: 1 code</text>
+<text x="94" y="456" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">+1: 4 codes</text>
+<text x="94" y="476" font-size="14" fill="#191919" text-anchor="end" font-weight="600">same time</text>
+<text x="94" y="493" font-size="14" fill="#191919" text-anchor="end" font-weight="400">17 codes</text>
+<text x="94" y="510" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">−1: 3 codes</text>
+<text x="94" y="564" font-size="14" fill="#5f5f5f" text-anchor="end" font-weight="400">−3: 1 code</text>
+<text x="280" y="159" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+12: 5 codes</text>
+<text x="280" y="348" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+5: 3 codes</text>
+<text x="280" y="375" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+4: 8 codes</text>
+<text x="280" y="402" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+3: 1 code</text>
+<text x="280" y="429" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+2: 1 code</text>
+<text x="280" y="456" font-size="14" fill="#5f5f5f" text-anchor="start" font-weight="400">+1: 7 codes</text>
+<text x="280" y="476" font-size="14" fill="#191919" text-anchor="start" font-weight="600">same time</text>
+<text x="280" y="493" font-size="14" fill="#191919" text-anchor="start" font-weight="400">6 codes</text>
+<line x1="2" x2="26" y1="594" y2="594" stroke="#e25a12" stroke-width="5"/>
+<text x="36" y="599" font-size="14" fill="#191919" text-anchor="start" font-weight="600">14 codes: no difference until the mode is on</text>
+<line x1="2" x2="26" y1="618" y2="618" stroke="#257de0" stroke-width="5"/>
+<text x="36" y="623" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: the mode removes the difference</text>
+<line x1="2" x2="26" y1="642" y2="642" stroke="#949494" stroke-width="5"/>
+<text x="36" y="647" font-size="14" fill="#191919" text-anchor="start" font-weight="400">11 codes: a difference in both states</text>
+<line x1="2" x2="26" y1="666" y2="666" stroke="#949494" stroke-width="5"/>
+<text x="36" y="671" font-size="14" fill="#191919" text-anchor="start" font-weight="400">3 codes: no difference in either (flat lines)</text>
 </svg>
