@@ -1,6 +1,8 @@
 program	start	path	none.0	none.1	none.2	none.3
 ct_add128+barrier_before.clang15-O1	0	0	34	46	69	92
 ct_add128+barrier_before.clang15-O1	0	1	35	48	72	96
+ct_add128+barrier_before.clang15-O1	2	0	35	50	72	96
+ct_add128+barrier_before.clang15-O1	2	1	35	50	75	100
 ct_add128+barrier_before.clang17-O1	0	0	34	46	69	92
 ct_add128+barrier_before.clang17-O1	0	1	35	48	72	96
 ct_add128+barrier_before.clang17-O1	2	0	35	48	69	92
@@ -10,6 +12,7 @@ ct_add128+barrier_before.clang23-O1	0	1	35	48	72	96
 ct_add128+barrier_before.clang23-O1	2	0	35	48	69	92
 ct_add128+barrier_before.clang23-O1	2	1	35	48	72	96
 ct_add128+halves.clang15-O1	0	0	31	42	63	84
+ct_add128+halves.clang15-O1	2	0	31	44	66	88
 ct_add128+halves.clang17-O1	0	0	31	42	63	84
 ct_add128+halves.clang17-O1	2	0	31	42	63	84
 ct_add128+halves.clang23-O1	0	0	31	44	66	88
@@ -17,6 +20,7 @@ ct_add128+halves.clang23-O1	2	0	31	44	66	88
 ct_add128+halves.clang23-Os	0	0	31	46	69	92
 ct_add128+halves.clang23-Os	2	0	32	46	69	92
 ct_add128+logic.clang15-O1	0	0	34	48	72	96
+ct_add128+logic.clang15-O1	2	0	35	50	75	100
 ct_add128+logic.clang17-O1	0	0	34	48	72	96
 ct_add128+logic.clang17-O1	2	0	35	48	72	96
 ct_add128+logic.clang23-O1	0	0	34	48	72	96

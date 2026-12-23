@@ -46,7 +46,9 @@ How many of the 31 codes differ in time on Ibex `opentitan` and on CV32E40S if e
 | 2 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
 | 3 | 23→26 (5/2) | 25→23 (3/5) | 28→28 (0/0) |
 
-With the mode on, at least 21 of the 31 codes differ in every setting that was tried, at both start addresses ([docs/settings.md](docs/settings.md)), and in none of them does a line go down. The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
+If the functions begin in the middle of a word, the field for N = 0 is 16→27 (12/1), and with slower memory and one fetch at a time the mode hides more codes than it exposes ([docs/settings.md](docs/settings.md#the-start-address)). The speed of the memory and the address of the code decide where a line begins, so the same code can change sides.
+
+In every setting that was tried, at both start addresses, no line goes down, and at least 21 of the 31 codes differ with the mode on.
 
 The size of the advantage matters as well. With fast memory a branch that is not taken is one cycle cheaper on both cores. On CV32E40S without PC hardening, a protection against injected faults that is on after reset, it is two cycles cheaper, and the field for N = 0 is 26→25 (2/3): the 14 already differ with the mode off, and two others are exposed. With the mode on and fast memory, every code has the same difference on both cores.
 
@@ -62,15 +64,15 @@ The 82 builds with a branch on the secret, in the setting of the figure:
 | value barrier in the source | 20 of 82 | 20→0 |
 | `ct_add128` in 32-bit halves | 0 of 20 | 0→0 |
 
-A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and their 0 ends with slower memory. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
+A value barrier hides the mask from the compiler. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and at another address or with slower memory their time depends on the secret again. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs, because a test in one state does not cover the other.
 
 ## How it was checked
 
 - Every run gives the right output and executes exactly the instructions that a separate model expects.
-- A list of costs, most of them from the manuals, predicts 19,856 counts with fast memory, and a replay of the fetches 89,352 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
-- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 83,606 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
+- A list of costs, most of them from the manuals, predicts 20,144 counts with fast memory, and a replay of the fetches 90,648 with fast and slower memory, all of programs that were not used to complete them. None is wrong. Only the replay covers the branch predictor of Hazard3 ([docs/rule.md](docs/rule.md)).
+- A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 38 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for every sentence on this page.
 

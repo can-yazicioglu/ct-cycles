@@ -16,7 +16,7 @@ from collections import Counter
 from functools import cache
 from itertools import permutations
 
-from . import assembly, cores, isa, measure, pairs, predict
+from . import assembly, cores, isa, measure, pairs, predict, programs
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
@@ -49,10 +49,8 @@ def differs(group, target, cell, mode, wait):
 
 
 def branching(start):
-    """The codes of the corpus that branch on a secret, at one start address, or at 0 where a code
-    cannot begin there."""
-    by_start = {(cell.program.name, cell.start): cell for cell in cells("corpus") if len(cell.paths) > 1}
-    return [by_start.get((name, start), cell) for (name, at), cell in by_start.items() if at == 0]
+    """The codes of the corpus that branch on a secret, at one start address."""
+    return [cell for cell in cells("corpus") if len(cell.paths) > 1 and cell.start == start]
 
 
 # ---------------------------------------------------------------- one word for a pair of differences
@@ -353,18 +351,17 @@ def prediction_numbers():
     return out
 
 
-def start_numbers(target, wait):
-    """How much the start address matters to the codes that can begin at 0 and at 2 modulo 4."""
-    movable = {cell.program.name: cell for cell in cells("corpus") if cell.start == 2 and len(cell.paths) > 1}
-    both = [(cell, movable[cell.program.name]) for cell in branching(0) if cell.program.name in movable]
+def other_start(target, wait):
+    """What changes for the codes that branch on a secret if they begin at 2 modulo 4 instead of 0."""
+    both = list(zip(branching(0), branching(2)))
+    assert all(a.program.name == b.program.name for a, b in both)
 
     def off_and_on(cell):
         return [difference("corpus", target, cell, mode, wait) for mode in ("off", "on")]
 
-    return {"codes": len(both), "other differences": sum(off_and_on(a) != off_and_on(b) for a, b in both),
+    return {"other differences": sum(off_and_on(a) != off_and_on(b) for a, b in both),
             "mode on, differ at one start only": [a.program.name for a, b in both if
-                differs("corpus", target, a, "on", wait) != differs("corpus", target, b, "on", wait)],
-            "all codes, these at 2": codes_that_differ(branching(2), target, wait)}
+                differs("corpus", target, a, "on", wait) != differs("corpus", target, b, "on", wait)]}
 
 
 def barrier_with_slower_memory():
@@ -418,14 +415,14 @@ def summary(repairs_table):
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "main result elsewhere": main_result_elsewhere(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
-        "start 0 by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(0), target, wait)
-                               for target, wait in MEASURED},
+        **{f"start {start} by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(start), target, wait)
+                                         for target, wait in MEASURED} for start in programs.STARTS},
         "way of the mode": {"start 0": way_of_the_mode(branching(0)),
-                            "start 2": way_of_the_mode([c for c in cells("corpus") if len(c.paths) > 1 and c.start == 2]),
+                            "start 2": way_of_the_mode(branching(2)),
                             "random programs": way_in_random_programs()},
         "faster path by setting": {f"{target}, {wait} wait states": faster_paths(target, wait) for target, wait in MEASURED},
         "counts with a warm cache": warm_cache(),
-        "start address": {f"{target}, {wait} wait states": start_numbers(target, wait) for target, wait in SETTINGS},
+        "start 2 against start 0": {f"{target}, {wait} wait states": other_start(target, wait) for target, wait in SETTINGS},
         "equal arms": equal_arms(),
         "codes whose branches skip": codes_that_skip_one_instruction(),
         "differences that are no whole number of fetches": differences_of_partial_fetches(),

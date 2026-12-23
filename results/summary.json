@@ -1,11 +1,11 @@
 {
  "builds": 340,
  "machine codes": 98,
- "cells": 169,
+ "cells": 196,
  "builds that branch on a secret": 82,
  "object files that branch on a secret": 36,
  "machine codes that branch on a secret": 31,
- "cells that branch on a secret": 46,
+ "cells that branch on a secret": 62,
  "functions that branch on a secret": 9,
  "functions": 17,
  "main result": {
@@ -866,6 +866,215 @@
    "none": 3
   }
  },
+ "start 2 by setting": {
+  "ibex-opentitan, 0 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan, 1 wait states": {
+   "codes": 31,
+   "differ off": 29,
+   "differ on": 21,
+   "exposed": 1,
+   "hidden": 9,
+   "both": 20,
+   "none": 1
+  },
+  "ibex-opentitan, 2 wait states": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 21,
+   "exposed": 1,
+   "hidden": 7,
+   "both": 20,
+   "none": 3
+  },
+  "ibex-opentitan, 3 wait states": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 21,
+   "exposed": 1,
+   "hidden": 7,
+   "both": 20,
+   "none": 3
+  },
+  "ibex-opentitan-warm-cache, 0 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-warm-cache, 1 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-warm-cache, 2 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 0 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 1 wait states": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 27,
+   "exposed": 2,
+   "hidden": 1,
+   "both": 25,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 2 wait states": {
+   "codes": 31,
+   "differ off": 28,
+   "differ on": 27,
+   "exposed": 0,
+   "hidden": 1,
+   "both": 27,
+   "none": 3
+  },
+  "ibex-opentitan-overlap, 3 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 27,
+   "exposed": 3,
+   "hidden": 1,
+   "both": 24,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 0 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 24,
+   "exposed": 12,
+   "hidden": 4,
+   "both": 12,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 1 wait states": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 23,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 20,
+   "none": 1
+  },
+  "ibex-opentitan-slow-data, 2 wait states": {
+   "codes": 31,
+   "differ off": 22,
+   "differ on": 21,
+   "exposed": 6,
+   "hidden": 7,
+   "both": 15,
+   "none": 3
+  },
+  "ibex-opentitan-slow-data, 3 wait states": {
+   "codes": 31,
+   "differ off": 27,
+   "differ on": 21,
+   "exposed": 1,
+   "hidden": 7,
+   "both": 20,
+   "none": 3
+  },
+  "cv32e40s, 0 wait states": {
+   "codes": 31,
+   "differ off": 16,
+   "differ on": 27,
+   "exposed": 12,
+   "hidden": 1,
+   "both": 15,
+   "none": 3
+  },
+  "cv32e40s, 1 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  },
+  "cv32e40s, 2 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  },
+  "cv32e40s, 3 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  },
+  "cv32e40s-unhardened-pc, 0 wait states": {
+   "codes": 31,
+   "differ off": 26,
+   "differ on": 27,
+   "exposed": 2,
+   "hidden": 1,
+   "both": 25,
+   "none": 3
+  },
+  "cv32e40s-unhardened-pc, 1 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  },
+  "cv32e40s-unhardened-pc, 2 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  },
+  "cv32e40s-unhardened-pc, 3 wait states": {
+   "codes": 31,
+   "differ off": 25,
+   "differ on": 21,
+   "exposed": 3,
+   "hidden": 7,
+   "both": 18,
+   "none": 3
+  }
+ },
  "way of the mode": {
   "start 0": {
    "codes": 31,
@@ -876,12 +1085,12 @@
    "codes that never move": 3
   },
   "start 2": {
-   "codes": 15,
+   "codes": 31,
    "settings": 22,
-   "up": 329,
-   "nowhere": 1,
+   "up": 619,
+   "nowhere": 63,
    "down": 0,
-   "codes that never move": 0
+   "codes that never move": 1
   },
   "random programs": {
    "pairs of paths": 746,
@@ -984,454 +1193,277 @@
   }
  },
  "counts with a warm cache": {
-  "counts": 582,
+  "counts": 820,
   "as in the main setting": {
-   "0": 582,
-   "1": 582,
-   "2": 582
+   "0": 820,
+   "1": 820,
+   "2": 820
   }
  },
- "start address": {
+ "start 2 against start 0": {
   "ibex-opentitan, 0 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 15,
-    "differ on": 26,
-    "exposed": 13,
-    "hidden": 2,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan, 1 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 24,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 23,
-    "exposed": 2,
-    "hidden": 5,
-    "both": 21,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan, 2 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 22,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 25,
-    "differ on": 23,
-    "exposed": 3,
-    "hidden": 5,
-    "both": 20,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan, 3 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 22,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 25,
-    "differ on": 23,
-    "exposed": 3,
-    "hidden": 5,
-    "both": 20,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-warm-cache, 0 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 15,
-    "differ on": 26,
-    "exposed": 13,
-    "hidden": 2,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-warm-cache, 1 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 15,
-    "differ on": 26,
-    "exposed": 13,
-    "hidden": 2,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-warm-cache, 2 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 15,
-    "differ on": 26,
-    "exposed": 13,
-    "hidden": 2,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-overlap, 1 wait states": {
-   "codes": 15,
-   "other differences": 7,
+   "other differences": 14,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 27,
-    "exposed": 2,
-    "hidden": 1,
-    "both": 25,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-overlap, 2 wait states": {
-   "codes": 15,
-   "other differences": 7,
+   "other differences": 14,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 28,
-    "differ on": 27,
-    "exposed": 0,
-    "hidden": 1,
-    "both": 27,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-overlap, 3 wait states": {
-   "codes": 15,
-   "other differences": 7,
+   "other differences": 15,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 27,
-    "exposed": 2,
-    "hidden": 1,
-    "both": 25,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-slow-data, 0 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 16,
-    "differ on": 25,
-    "exposed": 12,
-    "hidden": 3,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-slow-data, 1 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 23,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 25,
-    "differ on": 25,
-    "exposed": 3,
-    "hidden": 3,
-    "both": 22,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-slow-data, 2 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 22,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 22,
-    "differ on": 23,
-    "exposed": 6,
-    "hidden": 5,
-    "both": 17,
-    "none": 3
-   }
+   ]
   },
   "ibex-opentitan-slow-data, 3 wait states": {
-   "codes": 15,
-   "other differences": 11,
+   "other differences": 22,
    "mode on, differ at one start only": [
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
     "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 23,
-    "exposed": 2,
-    "hidden": 5,
-    "both": 21,
-    "none": 3
-   }
+   ]
   },
   "cv32e40s, 0 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 15,
-    "differ on": 26,
-    "exposed": 13,
-    "hidden": 2,
-    "both": 13,
-    "none": 3
-   }
+   ]
   },
   "cv32e40s, 1 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 28,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 27,
-    "differ on": 21,
-    "exposed": 1,
-    "hidden": 7,
-    "both": 20,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   },
   "cv32e40s, 2 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 27,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 21,
-    "exposed": 2,
-    "hidden": 7,
-    "both": 19,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   },
   "cv32e40s, 3 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 27,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 21,
-    "exposed": 2,
-    "hidden": 7,
-    "both": 19,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   },
   "cv32e40s-unhardened-pc, 0 wait states": {
-   "codes": 15,
-   "other differences": 5,
+   "other differences": 12,
    "mode on, differ at one start only": [
     "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang15-O1",
     "ct_add128.clang17-O1",
     "ct_add128.clang23-O1"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 26,
-    "exposed": 2,
-    "hidden": 2,
-    "both": 24,
-    "none": 3
-   }
+   ]
   },
   "cv32e40s-unhardened-pc, 1 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 27,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 21,
-    "exposed": 2,
-    "hidden": 7,
-    "both": 19,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   },
   "cv32e40s-unhardened-pc, 2 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 27,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 21,
-    "exposed": 2,
-    "hidden": 7,
-    "both": 19,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   },
   "cv32e40s-unhardened-pc, 3 wait states": {
-   "codes": 15,
-   "other differences": 15,
+   "other differences": 27,
    "mode on, differ at one start only": [
+    "ct_sel_and_or.clang15-O1",
     "ct_sel_and_or.clang18-O1",
     "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang15-Os",
+    "ct_cmovznz_u64.clang15-Oz",
     "ct_cmovznz_u64.clang17-O3",
     "ct_cmovznz_u64.clang17-Os",
     "ct_cmovznz_u64.clang17-Oz",
     "ct_cmovznz_u64.clang18-Os",
     "ct_cmovznz_u64.clang23-O3",
-    "ct_cmovznz_u64.clang23-Oz"
-   ],
-   "all codes, these at 2": {
-    "codes": 31,
-    "differ off": 26,
-    "differ on": 21,
-    "exposed": 2,
-    "hidden": 7,
-    "both": 19,
-    "none": 3
-   }
+    "ct_cmovznz_u64.clang23-Oz",
+    "ct_decompose_wrap.clang15-O1"
+   ]
   }
  },
  "equal arms": {
@@ -1561,20 +1593,20 @@
  },
  "differences that are no whole number of fetches": {
   "1": [
-   17,
-   506
+   19,
+   682
   ],
   "2": [
    0,
-   506
+   682
   ],
   "3": [
    0,
-   506
+   682
   ]
  },
- "barrier cells": 229,
- "barrier cells that the corpus does not have": 213,
+ "barrier cells": 260,
+ "barrier cells that the corpus does not have": 242,
  "predictions": {
   "costs cost": [
    368,
@@ -1649,39 +1681,39 @@
    13
   ],
   "costs corpus": [
-   2328,
+   3280,
    0
   ],
   "costs corpus with a branch predictor": [
-   291,
-   158
+   410,
+   240
   ],
   "fetch corpus": [
-   10476,
+   14760,
    0
   ],
   "costs barrier": [
-   1840,
+   2096,
    0
   ],
   "costs barrier with a branch predictor": [
-   230,
-   94
+   262,
+   108
   ],
   "fetch barrier": [
-   8280,
+   9432,
    0
   ],
   "costs repair": [
-   192,
+   224,
    0
   ],
   "costs repair with a branch predictor": [
-   24,
+   28,
    0
   ],
   "fetch repair": [
-   864,
+   1008,
    0
   ]
  },
@@ -1801,10 +1833,10 @@
  },
  "repairs, start 2": {
   "plain": {
-   "builds": 40,
-   "still branch": 40,
-   "differ off": 22,
-   "differ on": 39,
+   "builds": 82,
+   "still branch": 82,
+   "differ off": 44,
+   "differ on": 78,
    "cycles": [
     0,
     0.0,
@@ -1817,98 +1849,98 @@
    ]
   },
   "asm_barrier": {
-   "builds": 40,
-   "still branch": 15,
-   "differ off": 15,
-   "differ on": 15,
+   "builds": 82,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 20,
    "cycles": [
-    1,
+    0,
     2.0,
-    36
+    71
    ],
    "bytes": [
-    2,
-    5.0,
+    -354,
+    4.0,
     150
    ]
   },
   "asm_volatile_barrier": {
-   "builds": 40,
-   "still branch": 15,
-   "differ off": 15,
-   "differ on": 15,
+   "builds": 82,
+   "still branch": 20,
+   "differ off": 20,
+   "differ on": 20,
    "cycles": [
-    1,
+    0,
     2.0,
-    36
+    87
    ],
    "bytes": [
-    2,
-    5.0,
+    -354,
+    4.0,
     150
    ]
   },
   "volatile_barrier": {
-   "builds": 40,
-   "still branch": 15,
+   "builds": 82,
+   "still branch": 20,
    "differ off": 0,
-   "differ on": 15,
+   "differ on": 20,
    "cycles": [
-    5,
+    1,
     5.0,
-    40
+    104
    ],
    "bytes": [
-    12,
-    17.0,
-    172
+    6,
+    18.0,
+    292
    ]
   },
   "barrier_before": {
-   "builds": 15,
-   "still branch": 15,
+   "builds": 20,
+   "still branch": 20,
    "differ off": 0,
-   "differ on": 15,
+   "differ on": 20,
    "cycles": [
     0,
-    0,
+    0.0,
     0
    ],
    "bytes": [
     0,
-    0,
+    0.0,
     0
    ]
   },
   "logic": {
-   "builds": 15,
+   "builds": 20,
    "still branch": 0,
    "differ off": 0,
    "differ on": 0,
    "cycles": [
     -1,
-    0,
+    0.0,
     0
    ],
    "bytes": [
     4,
-    4,
+    4.0,
     12
    ]
   },
   "halves": {
-   "builds": 15,
+   "builds": 20,
    "still branch": 0,
    "differ off": 0,
    "differ on": 0,
    "cycles": [
     -4,
-    -4,
+    -4.0,
     -3
    ],
    "bytes": [
     -8,
-    -8,
+    -8.0,
     0
    ]
   }

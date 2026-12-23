@@ -125,6 +125,18 @@ class Turns(unittest.TestCase):
             measure.measure([cell("corpus", "ct_sel_and_or.clang18-O1")], target, (5,), 1)
 
 
+class Address(unittest.TestCase):
+    def test_four_bytes_further_a_count_can_change(self):
+        """Ibex fetches lines of eight bytes, and the tables hold functions at 0 and 2 modulo 8 only."""
+        target, name = "ibex-opentitan-slow-data", "ct_cmovznz_u64.clang17-O3"
+        c = cell("corpus", name)
+        (entry, code), = c.program.code[0].segments
+        moved = programs.Code(entry + 4, ((entry + 4, code),))
+        further, = measure.cells_from([c.program._replace(code={4: moved})], {c.function.name: c.function})
+        here, there = (measure.measure([x], target, (1,), 1)["off", 1] for x in (c, further))
+        self.assertEqual((here[name, 0, 0], there[name, 4, 0]), ({44}, {45}))
+
+
 class LongerBranch(unittest.TestCase):
     def test_a_wait_that_disappears(self):
         """On CV32E40S without PC hardening `ret` waits for its register if a load wrote it right before the branch. With the

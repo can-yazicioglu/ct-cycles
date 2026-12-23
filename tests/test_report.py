@@ -138,14 +138,21 @@ class OneWay(unittest.TestCase):
     """In the corpus the mode slows the path on which more of the branches fall through, compared with the other one."""
 
     def test_no_difference_goes_down(self):
-        still = Counter()
+        """In every setting the mode raises it, except in three codes, where it stays at zero. Two of these are different at
+        2 modulo 4 with one extra cycle per fetch. There the mode raises it to zero."""
+        still, others = Counter(), {}
         for row in rows("differences.tsv"):
             off, on = int(row["off"]), int(row["on"])
             self.assertGreaterEqual(on, off, row)
             still[row["program"], row["start"]] += on == off == 0
-        self.assertEqual({key for key, settings in still.items() if settings},
-                         {(f"ct_table_scan.clang15-{level}", "0") for level in ("O1", "Os", "Oz")})
-        self.assertEqual({settings for settings in still.values() if settings}, {len(report.MEASURED)})
+            if row["program"] in ("ct_table_scan.clang15-Os", "ct_table_scan.clang15-Oz") and on != off:
+                others[row["program"], row["start"], row["target"], row["wait"]] = (off, on)
+        name, every = "ct_table_scan.clang15-{}".format, len(report.MEASURED)
+        self.assertEqual({key: settings for key, settings in still.items() if settings}, {
+            **{(name(level), "0"): every for level in ("O1", "Os", "Oz")}, (name("O1"), "2"): every,
+            (name("Os"), "2"): every - 2, (name("Oz"), "2"): every - 2})
+        self.assertEqual(others, {(name(level), "2", target, "1"): (-2, 0) for level in ("Os", "Oz")
+                                  for target in ("ibex-opentitan", "ibex-opentitan-slow-data")})
 
     def test_a_line_stays_at_zero_exactly_where_both_paths_fall_through_equally_often(self):
         level = {row["program"] for row in rows("differences.tsv")
@@ -214,6 +221,7 @@ class SameDifferences(unittest.TestCase):
         self.assertEqual(self.of("cv32e40s-unhardened-pc", "on", 0), main)
 
     def test_three_codes_never_differ_in_total_without_a_predictor(self):
+        """At 0 modulo 4. At 2 only one of them does not."""
         quiet = set(self.of("ibex-small", "none", 0))
         for target, settings in cores.TARGETS.items():
             if target == "hazard3-default":
@@ -222,7 +230,8 @@ class SameDifferences(unittest.TestCase):
                 for cell in report.cells("corpus"):
                     if report.differs("corpus", target, cell, mode, wait):
                         quiet.discard((cell.program.name, cell.start))
-        self.assertEqual(quiet, {(f"ct_table_scan.clang15-{level}", 0) for level in ("O1", "Os", "Oz")})
+        self.assertEqual(quiet, {(f"ct_table_scan.clang15-{level}", start)
+                                 for level, start in (("O1", 0), ("Os", 0), ("Oz", 0), ("O1", 2))})
 
 
 if __name__ == "__main__":

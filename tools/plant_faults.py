@@ -127,8 +127,7 @@ FAULTS = (
     # ---- the programs
     Fault("wrong-level", "programs", "The builds for -O1 are compiled with the flags of -O2.",
           "tools/make_corpus.py",
-          swap("_, record = cell.build_cell(spec, folder)",
-               '_, record = cell.build_cell({**spec, "level": spec["level"].replace("-O1", "-O2")}, folder)'),
+          swap('spec | {"extra": extra}', 'spec | {"extra": extra, "level": spec["level"].replace("-O1", "-O2")}'),
           f"{CORPUS_PYTHON} tools/make_corpus.py --check", "differs from the published one"),
     Fault("one-bit-flipped", "programs", "One bit of a machine code is flipped, which turns an AND into an OR.",
           "programs/corpus.json",
@@ -191,7 +190,7 @@ FAULTS = (
           tested("test_report.Words"), "FAIL: test_each_word"),
     Fault("both-starts-counted", "report", "The main result counts every code twice, once for each start.",
           "ctcycles/report.py",
-          swap("for (name, at), cell in by_start.items() if at == 0]", "for (name, at), cell in by_start.items()]"),
+          swap("if len(cell.paths) > 1 and cell.start == start]", "if len(cell.paths) > 1]"),
           REPORTED + CLAIMED, "README.md: not found: .* different machine codes"),
     Fault("two-secrets-only", "report", "Only the smallest and the largest secret are compared.", "ctcycles/report.py",
           swap("return len(set(counts(group, target, cell, mode, wait))) > 1",

@@ -43,11 +43,11 @@ def recorded_hashes():
     return out
 
 
-def link(objects, function, start, folder):
-    """Link one object file so that its code begins at the start offset."""
+def link(objects, function, start, folder, sections):
+    """Link one object file so that the code in these sections begins at the start offset."""
     script = Path(folder) / f"start{start}.ld"
     script.write_text(f"""SECTIONS {{
-  .text {layout.CODE_BASE + start:#x} : {{ {objects[0]}(.text .text.*) }}
+  .text {layout.CODE_BASE + start:#x} : {{ {objects[0]}({sections}) }}
   .helper {layout.HELPER_BASE:#x} : {{ *(.text .text.*) }}
   .data {layout.DATA_BASE:#x} : {{ *(.rodata .rodata.* .srodata .srodata.*)
                                    *(.data .data.* .sdata .sdata.*) *(.bss .bss.* .sbss .sbss.* COMMON) }}
@@ -69,38 +69,47 @@ def needs_helpers(path):
     return bool(llvm("nm", "-u", path).strip())
 
 
-def possible_starts(path):
-    """The start offsets that a linker may choose. An object file can ask for whole words, as those
-    of clang 15.0.6 do."""
-    alignment = next(int(row.split()[-1]) for row in llvm("readelf", "-S", path).splitlines()
-                     if " .text " in row)
-    return [start for start in programs.STARTS if start % alignment == 0]
+def text_alignment(path):
+    """What the section .text of an object file asks of its address."""
+    return next(int(row.split()[-1]) for row in llvm("readelf", "-S", path).splitlines() if " .text " in row)
 
 
-def compile_one(spec, folder):
+def compile_one(spec, folder, extra=()):
     """One object file: a cell of constant-time-mcu, or a file of repairs/ with the same flags."""
     if spec["variant"] in REPAIRS:
         path = Path(folder) / "repair.o"
         record = build.compile_c(spec["compiler"], profiles.PROFILES[PROFILE], spec["level"],
-                                 REPAIRS[spec["variant"]], path)
+                                 REPAIRS[spec["variant"]], path, extra)
         return record["object_sha256"], [str(path)]
-    _, record = cell.build_cell(spec, folder)
+    _, record = cell.build_cell(spec | {"extra": extra}, folder)
     return record["object_sha256"], record["_objects"]
 
 
+def linked(objects, function, start, folder, sections=".text"):
+    """The code of a function with its size, linked for this start offset."""
+    if needs_helpers(objects[0]):
+        objects = objects + [str(build.build_runtime(profiles.PROFILES[PROFILE], folder))]
+    elf = link(objects, function, start, folder, sections)
+    symbol = elf.symbols()[function]
+    return programs.Code(symbol.address, tuple((a, bytes(d)) for a, d in elf.loaded())), symbol.size
+
+
 def build_one(spec):
-    with tempfile.TemporaryDirectory() as folder:
+    """The code of one build at both start offsets."""
+    with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as other:
         object_hash, objects = compile_one(spec, folder)
-        if needs_helpers(objects[0]):
-            objects = objects + [str(build.build_runtime(profiles.PROFILES[PROFILE], folder))]
-        code, sizes = {}, {}
-        for start in possible_starts(objects[0]):
-            elf = link(objects, spec["function"], start, folder)
-            symbol = elf.symbols()[spec["function"]]
-            code[start] = programs.Code(symbol.address, tuple((a, bytes(d)) for a, d in elf.loaded()))
-            sizes[start] = symbol.size
-        assert len(set(sizes.values())) == 1
-        return spec, object_hash, code, sizes[0]
+        found = [linked(objects, spec["function"], 0, folder)]
+        sections = ".text"
+        if text_alignment(objects[0]) > 2:
+            # The section .text of clang 15.0.6 asks for whole words, although the functions in it do not. In a section
+            # of its own a function can begin at 2, and there it has to be the same code.
+            _, objects = compile_one(spec, other, ("-ffunction-sections",))
+            folder, sections = other, ".text.*"
+            assert linked(objects, spec["function"], 0, folder, sections) == found[0]
+        found.append(linked(objects, spec["function"], 2, folder, sections))
+        code, sizes = zip(*found)
+        assert len(set(sizes)) == 1 and tuple(c.entry % 4 for c in code) == programs.STARTS
+        return spec, object_hash, dict(zip(programs.STARTS, code)), sizes[0]
 
 
 def group_of(variant):

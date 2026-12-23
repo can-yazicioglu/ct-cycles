@@ -69,7 +69,7 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 
 **In the corpus the mode pushes one way.** With the mode off, a path gains something on every branch that falls through. The mode takes this gain away. So it slows the path on which more branches fall through, compared with the other one. For a single branch whose arms hold no other, this follows from the costs above. No two paths in the corpus go the other way, in any setting ([settings.md](settings.md#memory-speed-and-core)). It is no law. Arms can hold more branches, which get slower as well, and on slower memory it also counts what the core fetches around them. In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting.
 
-**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4, where two of the three codes can begin, it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
+**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
 
 **It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. lowRISC tests the mode of Ibex on such a branch ([`dit_test`](sources.md#branches-and-the-timing-mode-of-these-cores)). No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. For equal addresses there is a second program with the same words after both copies. How often both paths take the same time with the mode on:
 
@@ -101,9 +101,9 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 
 | Programs | Simple rule | Replay |
 | --- | --- | --- |
-| Corpus | 0 of 2,328 | 0 of 10,476 |
-| Corpus with value barriers | 0 of 1,840 | 0 of 8,280 |
-| Other ways to write `ct_add128` | 0 of 192 | 0 of 864 |
+| Corpus | 0 of 3,280 | 0 of 14,760 |
+| Corpus with value barriers | 0 of 2,096 | 0 of 9,432 |
+| Other ways to write `ct_add128` | 0 of 224 | 0 of 1,008 |
 | Two equal arms | 0 of 8,320 | 0 of 37,440 |
 | Random programs | 0 of 9,504 | 0 of 42,768 |
 | Single instructions | 0 of 368 | 0 of 1,656 |
@@ -111,13 +111,13 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Sweep | 0 of 2,176 | 0 of 9,792 |
 | Controls | 10 of 190 | 13 of 848 |
 
-The simple rule does not know the branch predictor of Hazard3, so its column leaves that core out. With the predictor it misses 158 of 291 counts of the corpus, and 208 of 2,482 of the four groups named below.
+The simple rule does not know the branch predictor of Hazard3, so its column leaves that core out. With the predictor it misses 240 of 410 counts of the corpus, and 222 of 2,518 of the four groups named below.
 
-The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 19,856 counts of the simple rule and 89,352 of the replay, and none is wrong.
+The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
 
 The random programs are the hardest test, because nobody chose them. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. A small fault in the replay shows in a few of the programs only, which is why there are so many. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 
-Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
+Of the 260 pairs of a barrier program and a start address, 18 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
 **The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 

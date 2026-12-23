@@ -24,7 +24,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 26→26 (2/2) |
 | 3 | 26→26 (2/2) |
 
-**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 582 counts of the corpus is the one of the main setting, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
+**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five some codes take turns between two times.
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 
@@ -50,21 +50,44 @@ Slower data memory was measured on Ibex only. If fetches overlap, the time of a 
 
 ## Cores without a mode
 
-A cell is one code at one start address. In how many of the 46 cells that branch on a secret the time depends on it:
+A cell is one code at one start address. In how many of the 62 cells that branch on a secret the time depends on it:
 
 | Extra cycles per fetch | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
-| Ibex `small` | 41 | 42 | 37 | 37 |
-| Hazard3 without a branch predictor | 22 | 41 | 38 | 38 |
-| Hazard3 with a branch predictor | 25 | 41 | 38 | 38 |
+| Ibex `small` | 52 | 53 | 47 | 47 |
+| Hazard3 without a branch predictor | 30 | 55 | 50 | 50 |
+| Hazard3 with a branch predictor | 34 | 55 | 50 | 50 |
 
 On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed. With it, the count is that of the third call with the same secret. On Ibex `small` a taken branch costs two cycles more.
 
 ## The start address
 
-15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. With the mode on, 3 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)). J. Y. Xu built a tool that checks a function on Ibex for every address at once ([sources](sources.md#what-hardware-can-promise)).
+A function with compressed instructions can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)). J. Y. Xu built a tool that checks a function on Ibex for every address at once ([sources](sources.md#what-hardware-can-promise)).
 
-If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2. With one to three extra cycles per fetch, served one by one, it then exposes 1 to 3 and hides 5 to 7, on Ibex `opentitan` and on CV32E40S with PC hardening. At least 21 of the 31 then differ with the mode on.
+Ibex fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
+
+The tables from above again, for functions that begin at 2. Ibex `opentitan`:
+
+| Extra | One by one | Overlap | Slower data |
+| --- | --- | --- | --- |
+| 0 | 16→27 (12/1) | 16→27 (12/1) | 16→24 (12/4) |
+| 1 | 29→21 (1/9) | 26→27 (2/1) | 27→23 (3/7) |
+| 2 | 27→21 (1/7) | 28→27 (0/1) | 22→21 (6/7) |
+| 3 | 27→21 (1/7) | 25→27 (3/1) | 27→21 (1/7) |
+
+CV32E40S:
+
+| Extra | With PC hardening | Without it |
+| --- | --- | --- |
+| 0 | 16→27 (12/1) | 26→27 (2/1) |
+| 1 | 25→21 (3/7) | 25→21 (3/7) |
+| 2 | 25→21 (3/7) | 25→21 (3/7) |
+| 3 | 25→21 (3/7) | 25→21 (3/7) |
+
+- With a warm cache the field is 16→27 (12/1) for up to two extra cycles per fetch, as with fast memory.
+- In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
+- On slower memory that serves one fetch at a time, the mode hides more codes than it exposes.
+- Two of the three codes that never differ at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
 
 ## The functions
 
@@ -99,17 +122,17 @@ The oldest version makes 16 of the 31 codes, and no other version makes any of t
 
 ## Path and time
 
-The corpus has 169 cells of a code and a start address. In 46 of them the path, that is the sequence of executed instructions, depends on the secret. The table shows in how many of these the time depends on it as well. Memory answers at once.
+The corpus has 196 cells of a code and a start address. In 62 of them the path, that is the sequence of executed instructions, depends on the secret. The table shows in how many of these the time depends on it as well. Memory answers at once.
 
 | Core | Path and time | Only the path |
 | --- | --- | --- |
-| Ibex `small` | 41 | 5 |
-| Ibex `opentitan`, mode off | 22 | 24 |
-| Ibex `opentitan`, mode on | 39 | 7 |
-| CV32E40S, mode off | 22 | 24 |
-| CV32E40S, mode on | 39 | 7 |
-| CV32E40S without PC hardening, mode off | 41 | 5 |
-| CV32E40S without PC hardening, mode on | 39 | 7 |
-| Hazard3 without a branch predictor | 22 | 24 |
+| Ibex `small` | 52 | 10 |
+| Ibex `opentitan`, mode off | 30 | 32 |
+| Ibex `opentitan`, mode on | 52 | 10 |
+| CV32E40S, mode off | 30 | 32 |
+| CV32E40S, mode on | 52 | 10 |
+| CV32E40S without PC hardening, mode off | 52 | 10 |
+| CV32E40S without PC hardening, mode on | 52 | 10 |
+| Hazard3 without a branch predictor | 30 | 32 |
 
-The other 123 cells have one path for every secret, and in every setting that was measured they have one time, too. In this corpus the time never depends on a secret unless the path does.
+The other 134 cells have one path for every secret, and in every setting that was measured they have one time, too. In this corpus the time never depends on a secret unless the path does.
