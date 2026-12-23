@@ -19,7 +19,8 @@ CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends f
 Ubuntu 24.04 with the packages `clang`, `llvm` and `python3-venv`, and the Python packages of [requirements.txt](../requirements.txt):
 
 ```
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 make crosscheck PYTHON=.venv/bin/python
 ```
 

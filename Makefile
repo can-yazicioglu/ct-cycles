@@ -1,7 +1,9 @@
 # make demo        the main result, measured in one to two minutes
 # make check       the tests, and every published number against the tables in results/ (6 minutes)
+# make numbers     only the second half of that, without a simulator or a download (1 minute)
 # make verify      measure everything again and compare it with the tables (half an hour)
-# make all         the same, but write the tables, the figure and the list of claims
+# make sample      like verify, but one core with fast memory, for example with TARGETS=ibex-small
+# make all         like verify, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (10 minutes)
 # make faults      plant every fault and see it caught (20 minutes)
 # make formal      the proof (1 to 3 minutes)
