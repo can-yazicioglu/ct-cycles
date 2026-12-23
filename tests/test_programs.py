@@ -24,15 +24,27 @@ class Stored(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("clang-18"), "clang-18 is not installed")
 class WiderThanARegister(unittest.TestCase):
-    def test_a_shift_by_a_secret_amount_becomes_a_branch(self):
-        """The rule for firmware in docs/repairs.md. At -Oz clang calls a function of its runtime library instead."""
-        for shift in ("x >> n", "x << n"):
+    """The rule for firmware in docs/repairs.md. The corpus has the comparison."""
+    LEVELS = "-O1", "-O2", "-O3", "-Os", "-Oz"
+
+    def branches_and_calls(self, source, level):
+        assembly = subprocess.run(["clang-18", "--target=riscv32-unknown-elf", "-march=rv32imc", "-mabi=ilp32", level, "-S",
+                                   "-x", "c", "-", "-o", "-"], input=source, check=True, capture_output=True, text=True).stdout
+        return re.findall(r"^\t(b\w+)\t", assembly, re.M) + re.findall(r"^\tcall\t(\w+)", assembly, re.M)
+
+    def test_a_shift_by_a_secret_amount(self):
+        """At -Oz clang calls a function of a run-time library instead."""
+        for shift, function in ("x >> n", "__lshrdi3"), ("x << n", "__ashldi3"):
             source = f"unsigned long long shifted(unsigned long long x, unsigned n) {{ return {shift}; }}"
-            for level in ("-O1", "-O2", "-O3", "-Os"):
-                assembly = subprocess.run(["clang-18", "--target=riscv32-unknown-elf", "-march=rv32imc", "-mabi=ilp32", level,
-                                           "-S", "-x", "c", "-", "-o", "-"], input=source, check=True, capture_output=True,
-                                          text=True).stdout
-                self.assertEqual(re.findall(r"^\t(b\w+)\t", assembly, re.M), ["bltz"], (shift, level))
+            for level in self.LEVELS:
+                self.assertEqual(self.branches_and_calls(source, level), [function] if level == "-Oz" else ["bltz"], (shift, level))
+
+    def test_an_addition_or_subtraction_of_numbers_wider_than_two_registers(self):
+        for bits, operator, branches in ((128, "+", 1), (128, "-", 1), (96, "+", 1), (96, "-", 1), (64, "+", 0), (64, "-", 0)):
+            wide = f"unsigned _BitInt({bits})"
+            for level in self.LEVELS:
+                found = self.branches_and_calls(f"{wide} result({wide} a, {wide} b) {{ return a {operator} b; }}", level)
+                self.assertEqual(len(found), branches, (bits, operator, level, found))
 
 
 if __name__ == "__main__":

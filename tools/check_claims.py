@@ -593,7 +593,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"The {MAIN['hidden']} hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` "
      "and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one "
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
-    ("docs/rule.md", "This holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
+    ("docs/rule.md", "With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes "
+     "it: 0→2 cycles.", "tests/test_bench.py, WrittenInAnotherWay"),
+    ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
      "instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes "
      "them equal.",
      "results/differences.tsv, tests/test_report.py"),
@@ -736,6 +738,8 @@ CLAIMS = [Claim(*c) for c in (
      "[docs/results/rq3.md of constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/docs/results/"
      "rq3.md), S3 flags, S3 and S4 flags"),
     ("docs/repairs.md", "The coding rules of NaCl from 2011 count every comparison in C as a branch", "docs/sources.md, Compilers"),
+    ("docs/repairs.md", "clang 18.1.3 does the same with an addition or subtraction of 96 or 128 bits in one type (`_BitInt`), and with "
+     "a 64-bit shift by a variable amount.", "tests/test_programs.py, WiderThanARegister"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
      "at start address 2, and in {} with slower instruction memory.".format(

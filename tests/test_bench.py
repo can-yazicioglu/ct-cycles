@@ -1,4 +1,5 @@
 """The bench has to notice when something is wrong, and a sample has to give the committed counts."""
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -195,6 +196,32 @@ class LongerBranch(unittest.TestCase):
                 self.assertEqual(count[path], {rule.predict(path.steps, rule.COSTS[target, mode])})
             differences.append(min(count[falls]) - min(count[jumps]))
         self.assertEqual(differences, [-2, -1])
+
+
+@unittest.skipUnless(shutil.which("clang-18") and shutil.which("llvm-objcopy-18"), "clang-18 or llvm-18 is not installed")
+class WrittenInAnotherWay(unittest.TestCase):
+    def test_the_hidden_branch_depends_on_one_load(self):
+        """The two pointers of ct_add128 may overlap, so clang loads y[0] again after it has stored x[0]. If they may not, it
+        does without this load, and the mode exposes the branch that it hides otherwise."""
+        c = cell("corpus", "ct_add128.clang17-O1")  # clang 18 makes the same code at every level
+        (entry, stored), = c.program.code[0].segments
+        for word, same_code, expected in (("", True, [-1, 0]), ("restrict", False, [0, 2])):
+            source = f"""typedef unsigned long long u64;
+                         void add(u64 *{word} x, const u64 *{word} y)
+                         {{ x[0] += y[0]; u64 carry = x[0] < y[0]; x[1] += y[1] + carry; }}"""
+            for level in ("-O1", "-O2", "-O3", "-Os", "-Oz"):
+                with tempfile.TemporaryDirectory() as folder:
+                    subprocess.run(["clang-18", "--target=riscv32-unknown-elf", "-march=rv32imc", "-mabi=ilp32", "-mno-relax",
+                                    level, "-c", "-x", "c", "-", "-o", f"{folder}/add.o"], input=source, check=True, text=True)
+                    subprocess.run(["llvm-objcopy-18", "-O", "binary", "-j", ".text", f"{folder}/add.o", f"{folder}/add.bin"], check=True)
+                    code = Path(f"{folder}/add.bin").read_bytes()
+                self.assertEqual(code == stored, same_code, level)
+                program = c.program._replace(size=len(code), code={0: programs.Code(entry, ((entry, code),))})
+                other, = measure.cells_from([program], {c.function.name: c.function})
+                found = measure.measure([other], "ibex-opentitan", (0,), 1)
+                falls_through, jumps = (path.number for path in pairs.pair_of(other))
+                self.assertEqual([min(found[mode, 0][program.name, 0, falls_through]) - min(found[mode, 0][program.name, 0, jumps])
+                                  for mode in ("off", "on")], expected, (word, level))
 
 
 class Sample(unittest.TestCase):
