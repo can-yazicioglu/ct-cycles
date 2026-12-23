@@ -56,13 +56,9 @@ def signed(cycles):
 
 
 def codes(found, side, value):
-    """How many codes begin or end at this height. The coloured ones are counted for themselves."""
-    counts = Counter()
-    for key, n in found.items():
-        if key[side] == value:
-            counts[key[2] if key[2] in STORY else "rest"] += n
-    ordered = [counts[word] for word in (*STORY, "rest") if counts[word]]
-    return " + ".join(map(str, ordered)) + (" code" if ordered == [1] else " codes")
+    """How many codes begin or end at this height."""
+    count = sum(n for key, n in found.items() if key[side] == value)
+    return f"{count} code" + "s" * (count != 1)
 
 
 def labels(found, side, x, anchor, c):
