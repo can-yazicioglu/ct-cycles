@@ -15,7 +15,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 | 3 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 
-**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults that makes a branch that falls through one cycle slower.
+**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 
 | Extra | With PC hardening | Without it |
 | --- | --- | --- |
