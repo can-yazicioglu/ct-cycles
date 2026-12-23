@@ -15,13 +15,14 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = "ibex-opentitan"
 
 # The figure is narrow on purpose, so that its text stays readable on a phone.
-WIDTH, HEIGHT = 340, 684
+WIDTH, HEIGHT = 340, 704
 MARGIN = 2
 LEFT, RIGHT = 98, 226             # where the lines begin and end
-LEGEND = 113                      # above the lines, so that a small window shows what the colours mean
-HEADS, TOP, UNIT = 228, 254, 27   # the names of the two states, the height of +12, and of one cycle
+LEGEND = 133                      # above the lines, so that a small window shows what the colours mean
+HEADS, TOP, UNIT = 248, 274, 27   # the names of the two states, the height of +12, and of one cycle
 LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the next one
 HIGHEST = 12
+DASHES = ' stroke-dasharray="6 3"'  # for the codes that take the same time in both states
 
 COLOURS = {
     "light": {"page": "#ffffff", "ink": "#191919", "quiet": "#5f5f5f", "rest": "#949494", "exposed": "#e25a12",
@@ -96,6 +97,7 @@ def draw(theme):
         text(MARGIN, 43, f"{everything} machine codes that branch on a secret.", 14, c["quiet"]),
         text(MARGIN, 63, "Ibex, simulated, configuration opentitan,", 14, c["quiet"]),
         text(MARGIN, 83, "cache off, fast memory, word-aligned code", 14, c["quiet"]),
+        text(MARGIN, 103, "Plus: the path that falls through is slower", 14, c["quiet"]),
         text(LEFT, HEADS, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, HEADS, "mode on", 16, c["ink"], "middle", "600"),
     ]
@@ -109,16 +111,16 @@ def draw(theme):
             y1, y2 = (height_of(key[side]) + (n - (found[key] - 1) / 2) * STEP + below_a_bundle(found, key, side)
                       for side in (0, 1))
             parts.append(f'<line x1="{LEFT}" y1="{y1:.2f}" x2="{RIGHT}" y2="{y2:.2f}" stroke="{colour}" '
-                         f'stroke-width="{LINE}"/>')
+                         f'stroke-width="{LINE}"{DASHES if key[:2] == (0, 0) else ""}/>')
     parts += labels(found, 0, LEFT - 12, "end", c) + labels(found, 1, RIGHT + 12, "start", c)
-    for n, (count, name, colour, sentence) in enumerate((
-            (total["exposed"], "exposed", "exposed", "same time only with mode off"),
-            (total["hidden"], "hidden", "hidden", "same time only with mode on"),
-            (everything - sum(total.values()) - flat, "codes", "rest", "a difference in both states"),
-            (flat, "codes", "rest", "same time in both states"))):
+    for n, (count, name, colour, dashes, sentence) in enumerate((
+            (total["exposed"], "exposed", "exposed", "", "same time only with mode off"),
+            (total["hidden"], "hidden", "hidden", "", "same time only with mode on"),
+            (everything - sum(total.values()) - flat, "codes", "rest", "", "a difference in both states"),
+            (flat, "codes", "rest", DASHES, "same time in both states"))):
         y = LEGEND + 24 * n
         parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 18}" y1="{y - 5}" y2="{y - 5}" stroke="{c[colour]}" '
-                     'stroke-width="5"/>')
+                     f'stroke-width="5"{dashes}/>')
         parts.append(text(MARGIN + 26, y, f'<tspan font-weight="600">{count} {name}:</tspan> {sentence}', 14, c["ink"]))
     return "\n".join(parts) + "\n</svg>\n"
 
