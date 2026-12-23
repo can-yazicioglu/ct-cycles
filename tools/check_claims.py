@@ -604,7 +604,7 @@ CLAIMS = [Claim(*c) for c in (
      "and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one "
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
     ("docs/rule.md", "With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes "
-     "it: 0→2 cycles.", "tests/test_bench.py, WrittenInAnotherWay"),
+     "it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.", "tests/test_bench.py, WrittenInAnotherWay"),
     ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
      "instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes "
      "them equal.",

@@ -131,7 +131,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), way of the mode
 - The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value.
   - Evidence: [programs/corpus.json](../programs/corpus.json), [ctcycles/rule.py](../ctcycles/rule.py)
-- With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes it: 0→2 cycles.
+- With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay
 - The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
   - Evidence: [results/differences.tsv](../results/differences.tsv), [tests/test_report.py](../tests/test_report.py)
