@@ -90,8 +90,8 @@ def grid(columns):
 GRIDS = {
     "Ibex without its cache": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap"),
                                ("Slower data", "ibex-opentitan-slow-data")),
-    "a warm cache, and CV32E40S": (("Ibex, warm cache", "ibex-opentitan-cache"), ("CV32E40S with PC hardening", "cv32e40s"),
-                                   ("CV32E40S without", "cv32e40s-unhardened-pc"))}
+    "a warm cache, and CV32E40S": (("Ibex, warm", "ibex-opentitan-cache"), ("With", "cv32e40s"),
+                                   ("Without", "cv32e40s-unhardened-pc"))}
 
 
 SPEEDS = ["Extra cycles per fetch", "0", "1", "2", "3"]
@@ -113,9 +113,22 @@ def by_compiler():
                      for name, found in S["main result by compiler"].items()])
 
 
+WHAT_IT_DOES = {
+    "ct_cmovznz_u64": "copies one of two numbers of four 64-bit words",
+    "ct_add128": "adds two 128-bit numbers",
+    "ct_sel_and_or": "selects one of two words with a mask",
+    "ct_table_scan": "reads one word of a table by reading all of them",
+    "ct_csubq": "subtracts a constant if the result is not negative",
+    "ct_decompose_wrap": "turns one value into zero and leaves the others",
+    "ct_ghash_halve": "shifts a 128-bit number right and works the lost bit back in",
+    "ct_xts_double": "shifts one left and does the same",
+    "ct_frommsg_bits": "turns every bit of a message into zero or a constant"}
+
+
 def by_function():
-    return markdown(["Function", "Builds that branch", "Codes", "Exposed / hidden"],
-                    [[f"`{name}`", found["builds"], found["codes"], exposed_and_hidden(found)]
+    return markdown(["Function", "Of 20", "Codes"],
+                    [[f"`{name}` {WHAT_IT_DOES[name]}", found["builds"],
+                      f"{found['codes']} ({found['exposed']}/{found['hidden']})"]
                      for name, found in S["main result by function"].items()])
 
 
@@ -566,8 +579,10 @@ CLAIMS = [Claim(*c) for c in (
          one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
-    ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret in at least one of "
-     f"their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
+    ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret. The second column "
+     f"says in how many of their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
+    ("docs/settings.md", "In a field such as {codes} ({exposed}/{hidden}) the function has {codes} codes that branch, and the mode "
+     "exposes {exposed} of them and hides none.".format_map(FUNCTIONS["ct_cmovznz_u64"]), f"{NUMBERS}, main result by function"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", "On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without "

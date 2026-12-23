@@ -156,8 +156,10 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/summary.json, warm cache
 - Three codes show no difference in total time as long as there is no cache and no branch predictor.
   - Evidence: tests/test_report.py
-- Nine of the 17 functions branch on a secret in at least one of their 20 builds.
+- Nine of the 17 functions branch on a secret. The second column says in how many of their 20 builds.
   - Evidence: programs/corpus.json
+- In a field such as 15 (9/0) the function has 15 codes that branch, and the mode exposes 9 of them and hides none.
+  - Evidence: results/summary.json, main result by function
 - In how many of the 46 cells that branch on a secret the time depends on it:
   - Evidence: results/verdicts.tsv
 - On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed.

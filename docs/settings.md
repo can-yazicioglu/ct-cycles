@@ -15,9 +15,9 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 | 3 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 
-**Ibex `opentitan` with a warm cache, and CV32E40S**, which has no cache. The memory serves one fetch at a time. The cache is warm because the function was called before, with this secret and with others in turn.
+**Ibex `opentitan` with a warm cache, and CV32E40S** with and without PC hardening. CV32E40S has no cache. The memory serves one fetch at a time. The cache is warm because the function was called before, with this secret and with others in turn.
 
-| Extra | Ibex, warm cache | CV32E40S with PC hardening | CV32E40S without |
+| Extra | Ibex, warm | With | Without |
 | --- | --- | --- | --- |
 | 0 | 14→25 (14/3) | 14→25 (14/3) | 26→25 (2/3) |
 | 1 | 14→25 (14/3) | 26→23 (2/5) | 25→23 (3/5) |
@@ -52,28 +52,19 @@ If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
 
 ## The functions
 
-Nine of the 17 functions branch on a secret in at least one of their 20 builds. The main setting again, for each of them:
+Nine of the 17 functions branch on a secret. The second column says in how many of their 20 builds. This is the main setting again. In a field such as 15 (9/0) the function has 15 codes that branch, and the mode exposes 9 of them and hides none.
 
-| Function | Builds that branch | Codes | Exposed / hidden |
-| --- | --- | --- | --- |
-| `ct_cmovznz_u64` | 20 | 15 | 9 / 0 |
-| `ct_add128` | 20 | 3 | 0 / 3 |
-| `ct_sel_and_or` | 15 | 3 | 3 / 0 |
-| `ct_table_scan` | 5 | 4 | 0 / 0 |
-| `ct_csubq` | 5 | 1 | 0 / 0 |
-| `ct_decompose_wrap` | 5 | 1 | 1 / 0 |
-| `ct_ghash_halve` | 5 | 1 | 0 / 0 |
-| `ct_xts_double` | 5 | 1 | 1 / 0 |
-| `ct_frommsg_bits` | 2 | 2 | 0 / 0 |
-
-- `ct_cmovznz_u64` copies one of two numbers of four 64-bit words.
-- `ct_add128` adds two 128-bit numbers.
-- `ct_sel_and_or` selects one of two words with a mask.
-- `ct_table_scan` reads one word of a table by reading all of them.
-- `ct_csubq` subtracts a constant if the result is not negative.
-- `ct_decompose_wrap` turns one value into zero and leaves the others.
-- `ct_ghash_halve` and `ct_xts_double` shift a 128-bit number by one bit and work the lost bit back in.
-- `ct_frommsg_bits` turns every bit of a message into zero or a constant.
+| Function | Of 20 | Codes |
+| --- | --- | --- |
+| `ct_cmovznz_u64` copies one of two numbers of four 64-bit words | 20 | 15 (9/0) |
+| `ct_add128` adds two 128-bit numbers | 20 | 3 (0/3) |
+| `ct_sel_and_or` selects one of two words with a mask | 15 | 3 (3/0) |
+| `ct_table_scan` reads one word of a table by reading all of them | 5 | 4 (0/0) |
+| `ct_csubq` subtracts a constant if the result is not negative | 5 | 1 (0/0) |
+| `ct_decompose_wrap` turns one value into zero and leaves the others | 5 | 1 (1/0) |
+| `ct_ghash_halve` shifts a 128-bit number right and works the lost bit back in | 5 | 1 (0/0) |
+| `ct_xts_double` shifts one left and does the same | 5 | 1 (1/0) |
+| `ct_frommsg_bits` turns every bit of a message into zero or a constant | 2 | 2 (0/0) |
 
 The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) has the C code of all.
 
