@@ -56,7 +56,9 @@ A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and
 
 So this is what switching the mode on does to the difference between two paths. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch to its path, and one more cycle if the instruction after it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus. One case differs, and no program here has it: on CV32E40S without PC hardening, a jump to a register that was loaded right before a branch that falls through no longer has to wait with the mode on, so this branch adds one cycle less.
 
-**In one line.** Leave that case aside, take two paths that execute equally many branches, and call the first one the path on which more of them fall through. The first takes `w - k*m` cycles longer than the other with the mode off, and `w + c` with it on:
+### The rule in one line
+
+Leave that last case aside. Take two paths that execute equally many branches, and call the first one the path on which more of them fall through. It takes `w - k*m` cycles longer than the other with the mode off, and `w + c` with it on:
 - `m` is how many more branches fall through on the first path.
 - `k` is what a taken branch costs extra with the mode off, 1 on both cores and 2 on CV32E40S without PC hardening.
 - `w` is what the rest of the first path takes longer.
@@ -64,7 +66,8 @@ So this is what switching the mode on does to the difference between two paths. 
 
 So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code if `w + c` is zero and `w` is not `k*m`. This gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4.
 
-**Where the costs are documented**
+### Where the costs are documented
+
 - **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs after a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that, with the mode on, every branch takes two cycles in the decode stage.
 - **CV32E40S**, in `docs/user_manual/source`. The page `pipeline.rst` gives all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
 - **Hazard3**, in `doc/sections`. The page `instruction_timings.adoc` gives all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
@@ -75,7 +78,7 @@ So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code
 
 With the mode on, a branch costs the same either way, and the core fetches anew after it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
-**In the corpus the mode pushes one way.** With the mode off, a path gains something on every branch that falls through. The mode takes this gain away. So it slows the path on which more branches fall through, compared with the other one. With memory that answers at once this follows from `w - k*m` and `w + c` above, because `m` is never negative, and `c` is not in this corpus. No two paths in the corpus go the other way, in any of the 22 settings of [settings.md](settings.md#memory-speed-and-core). It is no law. Arms can hold more branches, which get slower as well, and on slower memory it also counts what the core fetches around them. In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting. With overlapping fetches on CV32E40S, for which there is no table, this happens in the corpus as well ([settings.md](settings.md#memory-speed-and-core)).
+**In the corpus the mode pushes one way.** With the mode off, a path gains something on every branch that falls through. The mode takes this gain away. So it slows the path on which more branches fall through, compared with the other one. With memory that answers at once this follows from `w - k*m` and `w + c` above, because `m` is never negative, and neither is `c` in this corpus. No two paths in the corpus go the other way, in any of the 22 settings of [settings.md](settings.md#memory-speed-and-core). It is no law. Arms can hold more branches, which get slower as well, and on slower memory it also counts what the core fetches around them. In the random programs below, the mode moves up to 4 of 746 pairs of paths the other way in one setting. With overlapping fetches on CV32E40S, for which there is no table, this happens in the corpus as well ([settings.md](settings.md#memory-speed-and-core)).
 
 **This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. This holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
 
@@ -93,13 +96,13 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 
 This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a memory that serves one fetch at a time. CV32E40S without PC hardening gives the same numbers. With the mode off, none of these programs takes the same time on both paths if its arms lie at the same address modulo 4. Slower memory stands for 1, 2 and 3 extra cycles per fetch together.
 
-With slower memory that serves one fetch at a time it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words after an arm matter as well.
+With slower memory that serves one fetch at a time it also counts what a core fetches ahead. Ibex `opentitan` fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words after an arm matter as well.
 
 Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
 
 ## Slower memory
 
-The memory of the test bench serves one fetch at a time, except in the one setting where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, after a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap and no cache is on. The time then counts fetched words, not instructions.
+The memory of the test bench serves one fetch at a time, except in the settings where fetches overlap. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, after a load into the register that held its address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as fetches do not overlap and no cache is on. The time then counts fetched words, not instructions.
 
 Hazard3 has an optional branch predictor with one entry. It makes the cost of a branch depend on the past, so the simple rule fails there. The replay knows the predictor and does not fail there.
 

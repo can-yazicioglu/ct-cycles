@@ -673,9 +673,11 @@ CLAIMS = [Claim(*c) for c in (
         *ends_of(found["turned"] for found in SLOWER)), f"{NUMBERS}, faster path by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting"),
-    ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}.".format(
-        *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in SETTINGS) for sign in (1, 0, -1))),
-     f"{NUMBERS}, start 0 by setting"),
+    ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} are the "
+     "warm cache, which repeats the main result.".format(
+        *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in SETTINGS) for sign in (1, 0, -1)),
+        in_words(sum(setting("ibex-opentitan-warm-cache", wait) == setting("ibex-opentitan", 0) for wait in (0, 1, 2))),
+        sum(v["exposed"] > v["hidden"] for v in SETTINGS)), f"{NUMBERS}, start 0 by setting, counts with a warm cache"),
     ("docs/settings.md", "With one extra cycle per fetch, served one by one, Ibex hides {} codes. {} are among the {} of the main "
      "setting. With two or three extra cycles it exposes the {} that it hides there.".format(
          setting("ibex-opentitan", 1)["hidden"], "Both" if elsewhere("ibex-opentitan", 1, "exposed", "hidden") == 2 else "NOT ALL",
@@ -698,7 +700,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
      f"{NUMBERS}, start 2 against start 0"),
-    ("docs/settings.md", "Ibex fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The "
+    ("docs/settings.md", "J. Y. Xu built a tool that checks a program on Ibex for every base address that is a multiple of 256, all "
+     "at once.", "docs/sources.md, What hardware can promise"),
+    ("docs/settings.md", "Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The "
      "functions here begin at 0 or 2 modulo 8.", "tests/test_bench.py, Address, ctcycles/layout.py"),
     ("docs/settings.md", "The tables from above again, for functions that begin at 2.", f"{NUMBERS}, start 2 by setting"),
     ("docs/settings.md", "With a warm cache the field is {} for up to two extra cycles per fetch, as with fast memory.".format(
@@ -711,7 +715,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", "With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it "
      "exposes."
      if MORE_HIDDEN_AT_2 else "NOT TRUE", f"{NUMBERS}, start 2 by setting"),
-    ("docs/settings.md", "Two of the three codes that never differ at 0 do so here with one extra cycle per fetch, one by one: "
+    ("docs/settings.md", "Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: "
      "`ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.", "tests/test_report.py, OneWay"),
     ("docs/settings.md", "The oldest version makes {} of the {} codes, and no other version makes any of these. It branches in "
      "{} of the {} functions. The newer ones do so in {} or {}:".format(

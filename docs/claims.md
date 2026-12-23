@@ -192,8 +192,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), faster path by setting
 - At least 23 of the 31 codes differ with the mode on.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
-- The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7.
-  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
+- The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Three of the 9 are the warm cache, which repeats the main result.
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, counts with a warm cache
 - With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there.
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere
 - On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
@@ -212,7 +212,9 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md)
 - 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses.
   - Evidence: [results/summary.json](../results/summary.json), start 2 against start 0
-- Ibex fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
+- J. Y. Xu built a tool that checks a program on Ibex for every base address that is a multiple of 256, all at once.
+  - Evidence: [docs/sources.md](sources.md), What hardware can promise
+- Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), Address, [ctcycles/layout.py](../ctcycles/layout.py)
 - The tables from above again, for functions that begin at 2.
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
@@ -222,7 +224,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, start 2 by setting
 - With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes.
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
-- Two of the three codes that never differ at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
+- Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
   - Evidence: [tests/test_report.py](../tests/test_report.py), OneWay
 - The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3:
   - Evidence: [results/summary.json](../results/summary.json), main result by compiler

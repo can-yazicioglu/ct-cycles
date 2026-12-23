@@ -1,12 +1,12 @@
 # How stable are the answers?
 
-"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting.
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. Memory without extra cycles is an ideal. OpenTitan's chip, for example, keeps its code in slower memory ([sources](sources.md#documents)).
 
 ## Memory speed and core
 
 The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 23→26 (5/2) holds four numbers. The time depends on the secret in 23 of the 31 machine codes with the mode off and in 26 with it on. The mode exposes this in 5 codes and hides it in 2.
 
-**Ibex `opentitan`.** The memory serves the fetches one by one, or it accepts one in every cycle and answers each of them that much later, so that they overlap.
+**Ibex `opentitan`.** The memory serves the fetches one by one and is busy until it has answered. Or it works as a pipeline: it accepts one in every cycle and answers each of them that much later, so that they overlap.
 
 | Extra | One by one | Overlap |
 | --- | --- | --- |
@@ -40,9 +40,9 @@ These tables, and the warm cache with up to two extra cycles, are the 22 setting
 - **In every setting the mode pushes the same way.** The difference is the time of the path on which more of the branches fall through, minus that of the other path ([exact definition](method.md#the-difference-between-two-paths)). In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
 - **With the mode on, the difference belongs to the code.** With fast memory each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it. What is left is the work on the two sides.
 - **With the mode off, it also belongs to the core.** With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same.
-- **Where the two paths start decides what one sees.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With the cache off and one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
+- **What one sees depends on the difference with the mode off.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With the cache off and one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
 - **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on.
-- **Exposing is not the rule.** The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7.
+- **Exposing is not the rule.** The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Three of the 9 are the warm cache, which repeats the main result.
 - **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
 - **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `O1`, `Os` and `Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
 
@@ -62,9 +62,9 @@ On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the 
 
 ## The start address
 
-A function with compressed instructions can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)). J. Y. Xu built a tool that checks a function on Ibex for every address at once ([sources](sources.md#what-hardware-can-promise)).
+A function with compressed instructions can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)). J. Y. Xu built a tool that checks a program on Ibex for every base address that is a multiple of 256, all at once. The place in a word stays the same there ([sources](sources.md#what-hardware-can-promise)).
 
-Ibex fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
+Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
 
 The tables from above again, for functions that begin at 2. Ibex `opentitan`:
 
@@ -87,7 +87,7 @@ CV32E40S:
 - With a warm cache the field is 16→27 (12/1) for up to two extra cycles per fetch, as with fast memory.
 - In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
 - With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes.
-- Two of the three codes that never differ at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
+- Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
 
 ## The functions
 
