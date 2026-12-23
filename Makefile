@@ -1,6 +1,6 @@
 # make demo        the main result, measured in one to two minutes
 # make check       the tests, and every published number against the tables in results/ (6 minutes)
-# make verify      measure everything again and compare it with the tables (an hour)
+# make verify      measure everything again and compare it with the tables (half an hour)
 # make all         the same, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (15 minutes)
 # make faults      plant every fault and see it caught (15 minutes)

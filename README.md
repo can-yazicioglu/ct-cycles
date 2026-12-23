@@ -83,7 +83,7 @@ cd ct-cycles
 make demo
 ```
 
-The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
+The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
 
 ## Limits
 
