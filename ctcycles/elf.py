@@ -7,7 +7,6 @@ class Symbol(NamedTuple):
     name: str
     address: int
     size: int
-    is_function: bool
 
 
 class Elf:
@@ -51,8 +50,8 @@ class Elf:
                 continue
             names = self._sections[link][4]
             for at in range(offset, offset + size, 16):
-                name, value, length, info, _, section = struct.unpack_from("<IIIBBH", self.data, at)
+                name, value, length, _, _, section = struct.unpack_from("<IIIBBH", self.data, at)
                 text = self._text(names + name)
                 if text and section:
-                    out[text] = Symbol(text, value, length, info & 15 == 2)
+                    out[text] = Symbol(text, value, length)
         return out

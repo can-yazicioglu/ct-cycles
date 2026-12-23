@@ -1,6 +1,5 @@
 """The programs under test and their inputs, stored as data so that measuring needs no compiler."""
 import json
-from pathlib import Path
 from typing import NamedTuple
 
 from . import layout

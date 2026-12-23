@@ -63,12 +63,12 @@ def job(guest, cells):
     return "\n".join(lines) + "\n"
 
 
-def command(target_name, mode, wait, seed=0, trace=False):
+def command(target_name, mode, wait, seed=0):
     target = cores.TARGETS[target_name]
     delay = DELAY_CACHE if target.modes[mode] & 1 and target.model == "ibex-opentitan" else DELAY
     return [str(cores.build(target.model)), "--mode", hex(target.modes[mode]), "--wait", str(wait),
             "--data-wait", str(target.data_wait), "--delay", str(delay), "--seed", str(seed),
-            *(["--overlap"] if target.overlap else []), *(["--trace"] if trace else [])]
+            *(["--overlap"] if target.overlap else [])]
 
 
 def run(target_name, mode, wait, cells, seed=0):

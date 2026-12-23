@@ -225,7 +225,6 @@ class Trace:
     result: int
     path: bytes  # address of every executed instruction, in order, with the lowest bit set for a taken branch
     branches_not_taken: int
-    branches_taken: int
     buffers: tuple = ()  # (address, bytes) of the filled buffers at the end
 
 
@@ -264,7 +263,7 @@ class Machine:
         registers[2] = stack
         registers[10:10 + len(arguments)] = arguments
         path = array("I")
-        not_taken = taken = 0
+        not_taken = 0
         pc = entry
         while pc != RETURN_ADDRESS:
             if len(path) == limit:
@@ -280,7 +279,6 @@ class Machine:
                 value = ARITHMETIC[name](a, b)
             elif name in BRANCHES:
                 if BRANCHES[name](a, b):
-                    taken += 1
                     path[-1] |= 1
                     next_pc = pc + immediate
                 else:
@@ -308,4 +306,4 @@ class Machine:
             if value is not None and instruction.rd:
                 registers[instruction.rd] = value & WORD
             pc = next_pc & WORD
-        return Trace(registers[10], path.tobytes(), not_taken, taken)
+        return Trace(registers[10], path.tobytes(), not_taken)

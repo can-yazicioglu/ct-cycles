@@ -44,13 +44,3 @@ def run(code, function, case):
 
 def run_all(code, function):
     return [run(code, function, case) for case in function.inputs]
-
-
-def branch_directions(runs):
-    """For every conditional branch that was executed: the set of directions it went."""
-    out = {}
-    for r in runs:
-        for s in r.steps:
-            if s.instruction.kind == "branch":
-                out.setdefault(s.instruction.address, set()).add(s.taken)
-    return out

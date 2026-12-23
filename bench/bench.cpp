@@ -35,7 +35,6 @@ struct Options {
   unsigned data_wait = 0;  // extra cycles for every load and store
   uint32_t delay = 1;      // turns of the start-up loop, long enough for a cache to clear itself
   int seed = 0;            // 0 starts every register at zero, anything else at random values
-  bool trace = false;      // print every retired instruction with its cycle
 };
 
 struct Segment {
@@ -255,9 +254,6 @@ class Run {
       call.instructions++;
       for (int i = 0; i < 4; i++)
         call.trace_hash = (call.trace_hash ^ (pc >> 8 * i & 0xff)) * 0x100000001b3;
-      if (options_.trace)
-        std::printf("trace %s %s %zu %llu %08x\n", cell_.name.c_str(), input().name.c_str(),
-                    outcome_.calls.size(), static_cast<unsigned long long>(cycle_ - started_), pc);
     }
   }
 
@@ -365,8 +361,8 @@ int main(int argc, char** argv) {
   Options options;
   for (int i = 1; i < argc; i++) {
     const std::string name = argv[i];
-    if (name == "--trace" || name == "--overlap") {
-      (name == "--trace" ? options.trace : options.overlap) = true;
+    if (name == "--overlap") {
+      options.overlap = true;
       continue;
     }
     if (i + 1 == argc) {

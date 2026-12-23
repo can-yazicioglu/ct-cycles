@@ -241,9 +241,8 @@ SHORT = {"c.addi": "a0, 13", "c.srli": "a0, 7", "c.srai": "a0, 7", "c.andi": "a0
 WITHOUT_OPERAND = {"lui": "a0, 74565", "auipc": "a0, 74565", "c.lui": "a0, 21", "c.nop": ""}
 CONDITIONS = ("beq", "bne", "blt", "bge", "bltu", "bgeu")
 
-# Instructions of the RISC-V extension Zkt that RV32IMC has, and those that only a mode can fix.
+# Instructions of the RISC-V extension Zkt that RV32IMC has.
 ZKT = (*(n for n in REGISTER if n not in ("div", "divu", "rem", "remu")), *IMMEDIATE, *SHORT, *WITHOUT_OPERAND)
-DIVISION = ("div", "divu", "rem", "remu")
 
 
 def operand_programs():
