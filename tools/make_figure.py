@@ -86,9 +86,9 @@ def draw(theme):
         # The colour of the page behind it, for a reader who opens the picture on its own.
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{c["page"]}"/>',
         text(MARGIN, 20, "Cycles by which the two paths differ", 17, c["ink"], weight="600"),
-        text(MARGIN, 44, f"{everything} machine codes that branch on a secret. Ibex,", 15, c["quiet"]),
-        text(MARGIN, 64, "configuration opentitan, cache off, fast memory,", 15, c["quiet"]),
-        text(MARGIN, 84, "code on a word boundary", 15, c["quiet"]),
+        text(MARGIN, 44, f"{everything} machine codes that branch on a secret.", 15, c["quiet"]),
+        text(MARGIN, 64, "Ibex, simulated, configuration opentitan, cache off,", 15, c["quiet"]),
+        text(MARGIN, 84, "fast memory, code on a word boundary", 15, c["quiet"]),
         text(LEFT, 128, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, 128, "mode on", 16, c["ink"], "middle", "600"),
     ]

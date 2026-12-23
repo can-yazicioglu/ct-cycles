@@ -47,12 +47,13 @@ def main():
         words[report.word(off, on)] += 1
         shown[cell.program.name] = [f"{a} and {b}, {gap(a - b)}" for a, b in found.values()]
     print(f"\n{TARGETS[target]}, memory that answers at once, code on a word boundary.")
-    print("Cycles of the two paths that a secret selects, first the one on which the branch falls through:\n")
+    print(f"Cycles of the two paths that a secret selects, first the one on which the branch falls through.\n"
+          f"{len(SHOWN)} of the {len(shown)} codes as examples:\n")
     print(f"{'':30}{'mode off':24}mode on")
     for name in SHOWN:
         off, on = shown[name]
         print(f"{name:30}{off:24}{on}")
-    print("\nA code has the name of the first build that gives it. Other builds can give the same code.")
+    print("\nAll of them are in results/differences.tsv. A code has the name of the first build that gives it.")
     total = sum(words.values())
     result = {"codes": total, "exposed": words["exposed"], "hidden": words["hidden"],
               "differ off": total - words["none"] - words["exposed"], "differ on": total - words["none"] - words["hidden"]}

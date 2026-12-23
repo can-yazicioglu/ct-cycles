@@ -18,7 +18,6 @@ from functools import cache
 from . import assembly, cores, isa, measure, pairs, predict
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
-OTHER_MEMORY = (f"{MAIN}-overlap", f"{MAIN}-slow-data")
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
 
 
@@ -213,14 +212,6 @@ def exposed_codes_by_branches():
     return out
 
 
-def hidden_codes_with_other_memory():
-    """How many of the hidden codes still take the same time with the mode on, without the cache: one number for
-    each number of extra cycles per fetch."""
-    hidden = [cell for cell, name, _ in main_words() if name == "hidden"]
-    return {target: [sum(not differs("corpus", target, cell, "on", wait) for cell in hidden) for wait in measure.WAITS]
-            for target in (MAIN, *OTHER_MEMORY)}
-
-
 def is_move(instruction):
     """mv is an addition of zero, c.mv one with the register that always holds zero."""
     return (instruction.name == "add" and instruction.rs1 == 0) or (
@@ -282,6 +273,13 @@ def main_result_by_compiler():
                          "of no other compiler": sum(makers[cell.program.name] == {compiler} for cell in chosen),
                          "functions": len({cell.program.function for cell in chosen})}
     return out
+
+
+def main_result_elsewhere():
+    """What the codes that the mode exposes in the main setting do in every setting, and the same for those that it hides."""
+    chosen = {word: [cell for cell, name, _ in main_words() if name == word] for word in ("exposed", "hidden")}
+    return {f"{target}, {wait} wait states": {f"the {word}": codes_that_differ(chosen[word], target, wait) for word in chosen}
+            for target in WITH_MODE for wait in measure.WAITS}
 
 
 def main_result_by_function():
@@ -378,7 +376,7 @@ def summary(repairs_table):
         "main result by compiler": main_result_by_compiler(),
         "main result by function": main_result_by_function(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
-        "hidden codes that stay hidden, by memory and extra cycles per fetch": hidden_codes_with_other_memory(),
+        "main result elsewhere": main_result_elsewhere(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(0), target, wait)
                                for target in WITH_MODE for wait in measure.WAITS},

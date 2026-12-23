@@ -191,25 +191,487 @@
    ]
   }
  },
- "hidden codes that stay hidden, by memory and extra cycles per fetch": {
-  "ibex-opentitan": [
-   3,
-   0,
-   0,
-   0
-  ],
-  "ibex-opentitan-overlap": [
-   3,
-   0,
-   0,
-   0
-  ],
-  "ibex-opentitan-slow-data": [
-   0,
-   0,
-   0,
-   0
-  ]
+ "main result elsewhere": {
+  "ibex-opentitan, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 12,
+    "exposed": 2,
+    "hidden": 2,
+    "both": 10,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 12,
+    "exposed": 2,
+    "hidden": 2,
+    "both": 10,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 0,
+    "differ on": 3,
+    "exposed": 3,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 12,
+    "exposed": 2,
+    "hidden": 2,
+    "both": 10,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 0,
+    "differ on": 3,
+    "exposed": 3,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-cache, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-cache, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-cache, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-cache, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-overlap, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-overlap, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 14,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 14,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-overlap, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 14,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 14,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-overlap, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 14,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 14,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-slow-data, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 1,
+    "differ on": 14,
+    "exposed": 13,
+    "hidden": 0,
+    "both": 1,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-slow-data, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 13,
+    "differ on": 13,
+    "exposed": 1,
+    "hidden": 1,
+    "both": 12,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-slow-data, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 12,
+    "exposed": 2,
+    "hidden": 2,
+    "both": 10,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "ibex-opentitan-slow-data, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 12,
+    "exposed": 2,
+    "hidden": 2,
+    "both": 10,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 0,
+    "differ on": 14,
+    "exposed": 14,
+    "hidden": 0,
+    "both": 0,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "cv32e40s, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 12,
+    "differ on": 9,
+    "exposed": 2,
+    "hidden": 5,
+    "both": 7,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 9,
+    "exposed": 0,
+    "hidden": 5,
+    "both": 9,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 9,
+    "exposed": 0,
+    "hidden": 5,
+    "both": 9,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s-unhardened-pc, 0 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 14,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 14,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 0,
+    "exposed": 0,
+    "hidden": 3,
+    "both": 0,
+    "none": 0
+   }
+  },
+  "cv32e40s-unhardened-pc, 1 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 9,
+    "exposed": 0,
+    "hidden": 5,
+    "both": 9,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s-unhardened-pc, 2 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 9,
+    "exposed": 0,
+    "hidden": 5,
+    "both": 9,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  },
+  "cv32e40s-unhardened-pc, 3 wait states": {
+   "the exposed": {
+    "codes": 14,
+    "differ off": 14,
+    "differ on": 9,
+    "exposed": 0,
+    "hidden": 5,
+    "both": 9,
+    "none": 0
+   },
+   "the hidden": {
+    "codes": 3,
+    "differ off": 3,
+    "differ on": 3,
+    "exposed": 0,
+    "hidden": 0,
+    "both": 3,
+    "none": 0
+   }
+  }
  },
  "branching codes whose data addresses depend on the secret": {
   "codes": 22,

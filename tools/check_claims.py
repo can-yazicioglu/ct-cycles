@@ -56,37 +56,18 @@ def setting(target, wait):
     return S["start 0 by setting"][f"{target}, {wait} wait states"]
 
 
-def off_to_on(found):
-    return f"{found['differ off']} → {found['differ on']}".replace(" ", NO_BREAK)
+def four_numbers(found):
+    """For example 14→25 (14/3)."""
+    return "{differ off}→{differ on} ({exposed}/{hidden})".format_map(found)
 
 
-def exposed_and_hidden(found):
-    return f"{found.get('exposed', 0)} / {found.get('hidden', 0)}".replace(" ", NO_BREAK)
-
-
-def readme_settings():
-    chosen = (("Ibex, as above", "ibex-opentitan", 0),
-              ("1 extra cycle per fetch", "ibex-opentitan", 1),
-              ("1 extra cycle, fetches overlap", "ibex-opentitan-overlap", 1),
-              ("1 extra cycle, warm cache", "ibex-opentitan-cache", 1),
-              ("1 extra cycle per load and store", "ibex-opentitan-slow-data", 0),
-              ("CV32E40S with PC hardening", "cv32e40s", 0),
-              ("CV32E40S without PC hardening", "cv32e40s-unhardened-pc", 0))
-    return markdown(["Setting", "Time differs, off → on", "Exposed / hidden"],
-                    [[name, off_to_on(setting(*key)), exposed_and_hidden(setting(*key))] for name, *key in chosen])
-
-
-def both(found):
-    """Both kinds of counts in one field, for example 14→25 (14/3). It may break in the middle only."""
-    return f"{off_to_on(found)} ({exposed_and_hidden(found)})".replace(NO_BREAK, "")
-
-
-def grid(columns):
+def grid(columns, first="Extra"):
     """One row for each memory speed, one column for each setting."""
-    return markdown(["Extra", *(name for name, _ in columns)],
-                    [[wait, *(both(setting(target, wait)) for _, target in columns)] for wait in range(4)])
+    return markdown([first, *(name for name, _ in columns)],
+                    [[wait, *(four_numbers(setting(target, wait)) for _, target in columns)] for wait in range(4)])
 
 
+BOTH_CORES = (("Ibex", "ibex-opentitan"), ("CV32E40S", "cv32e40s"))
 GRIDS = {
     "Ibex without its cache": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap"),
                                ("Slower data", "ibex-opentitan-slow-data")),
@@ -109,7 +90,7 @@ COMPILERS = {"clang15": "15.0.6", "clang17": "17.0.6", "clang18": "18.1.3", "cla
 
 def by_compiler():
     return markdown(["clang", "Codes that branch", "Exposed / hidden"],
-                    [[COMPILERS[name], found["codes"], exposed_and_hidden(found)]
+                    [[COMPILERS[name], found["codes"], f"{found['exposed']} / {found['hidden']}".replace(" ", NO_BREAK)]
                      for name, found in S["main result by compiler"].items()])
 
 
@@ -120,8 +101,8 @@ WHAT_IT_DOES = {
     "ct_table_scan": "reads one word of a table by reading all of them",
     "ct_csubq": "subtracts a constant if the result is not negative",
     "ct_decompose_wrap": "turns one value into zero and leaves the others",
-    "ct_ghash_halve": "shifts a 128-bit number right and works the lost bit back in",
-    "ct_xts_double": "shifts one left and does the same",
+    "ct_ghash_halve": "gives the upper half of a 128-bit number shifted right, with the lost bit worked back in",
+    "ct_xts_double": "shifts a 128-bit number left and works the lost bit back in",
     "ct_frommsg_bits": "turns every bit of a message into zero or a constant"}
 
 
@@ -160,9 +141,9 @@ REPAIR_NAMES = {
 def effects(names):
     """What a repair does to the branch and to the time."""
     found = S["repairs, start 0"]
-    return markdown(["Repair", "Builds that branch", "Time differs, off → on"], [
+    return markdown(["Repair", "Builds that branch", f"Builds whose time differs, off{NO_BREAK}→{NO_BREAK}on"], [
         [name, f"{found[variant]['still branch']} of {found[variant]['builds']}".replace(" ", NO_BREAK),
-         off_to_on(found[variant])]
+         "{differ off} → {differ on}".format_map(found[variant]).replace(" ", NO_BREAK)]
         for variant, name in names.items()])
 
 
@@ -315,19 +296,21 @@ def predictions():
 
 
 TABLES = {
-    ("docs/rule.md", "one_function"): one_function, ("docs/rule.md", "branch_costs"): branch_costs,
-    ("docs/rule.md", "other_costs"): other_costs, ("docs/rule.md", "equal_arms"): equal_arms,
-    ("docs/rule.md", "predictions"): predictions,
-    ("README.md", "branch_plus_move"): branch_plus_move, ("README.md", "readme_settings"): readme_settings,
-    ("README.md", "readme_repairs"): lambda: effects({
+    ("docs/rule.md", "one function, step by step"): one_function, ("docs/rule.md", "cost of a branch"): branch_costs,
+    ("docs/rule.md", "cost of the other instructions"): other_costs, ("docs/rule.md", "place of the arms"): equal_arms,
+    ("docs/rule.md", "how well they predict"): predictions,
+    ("README.md", "branch plus move"): branch_plus_move,
+    ("README.md", "other settings"): partial(grid, BOTH_CORES, "Extra cycles per fetch"),
+    ("README.md", "what removes the difference"): partial(effects, {
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
     **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
-    ("docs/settings.md", "nomode"): cores_without_a_mode,
-    ("docs/settings.md", "functions"): by_function,
-    ("docs/settings.md", "compilers"): by_compiler,
-    ("docs/settings.md", "cells"): cells_table,
-    ("docs/repairs.md", "effects"): lambda: effects(REPAIR_NAMES), ("docs/repairs.md", "prices"): prices,
-    ("docs/promises.md", "operands"): operands,
+    ("docs/settings.md", "cores without a mode"): cores_without_a_mode,
+    ("docs/settings.md", "the functions"): by_function,
+    ("docs/settings.md", "the compiler"): by_compiler,
+    ("docs/settings.md", "path and time"): cells_table,
+    ("docs/repairs.md", "what a repair does"): partial(effects, REPAIR_NAMES),
+    ("docs/repairs.md", "what a repair costs"): prices,
+    ("docs/promises.md", "what was measured"): operands,
     ("docs/promises.md", "controls on Ibex"): lambda: controls("Ibex"),
     ("docs/promises.md", "controls on CV32E40S"): lambda: controls("CV32E40S"),
 }
@@ -336,10 +319,8 @@ TABLES = {
 # ---------------------------------------------------------------- claims
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
-# How many of the hidden codes stay hidden on slower memory without a cache. Without extra cycles per fetch the first
-# two are the main setting itself.
-ALONE, OVERLAPPED, SLOW_DATA = S["hidden codes that stay hidden, by memory and extra cycles per fetch"].values()
-STILL_HIDDEN = [*ALONE[1:], *OVERLAPPED[1:], *SLOW_DATA]
+GAPS = [(abs(int(r["off"])), abs(int(r["on"]))) for r in rows("differences.tsv")
+        if (r["target"], r["wait"], r["start"]) == ("ibex-opentitan", "0", "0")]
 ADDRESSES = S["branching codes whose data addresses depend on the secret"]
 WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
@@ -349,7 +330,7 @@ UNSEEN = {name: [PREDICTED[f"{name} {group}"] for group in ("barrier", "repair",
 DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
 WARM_AS_FAST = S["counts with a warm cache that are those of fast memory"]
-OVERLAPPING = [setting("ibex-opentitan-overlap", wait) for wait in (1, 2, 3)]
+FIELDS = S["start 0 by setting"].values()
 START = S["start address"]["ibex-opentitan, 0 wait states"]
 AT_2 = START["all codes, these at 2"]
 ONE_START_ONLY = START["mode on, differ at one start only"]
@@ -374,6 +355,11 @@ def division(target, mode):
     row = next(r for r in DIVISION[target] if r["program"] == "control.divide" and r["start"] == "0")
     counts = [int(n) for n in row[f"{mode}.0"].split(",")]
     return {1: "{0}", 2: "{0} or {1}"}.get(len(counts), "{0} to {1}").format(min(counts), max(counts))
+
+
+def elsewhere(target, wait, codes, word):
+    """What the mode does in another setting to the codes that it exposes or hides in the main one."""
+    return S["main result elsewhere"][f"{target}, {wait} wait states"][f"the {codes}"][word]
 
 
 def none_of(counts):
@@ -412,64 +398,76 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", "With the mode on, a branch costs the same, taken or not. What is left is the work behind it. So the mode "
-     "hides a branch from the total time if both sides take equally long.",
-     "docs/rule.md, When the mode hides a branch"),
-    ("README.md", "It exposes one that skips exactly as much work as a taken branch costs extra, because the two cancel only "
-     "while the mode is off.", "docs/rule.md, One function, step by step"),
-    ("README.md", "On the open core Ibex in its `opentitan` configuration, with the cache off, memory that answers at once and "
-     f"functions on a word boundary, the mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** "
-     f"that branch on a secret. Each of the {MAIN['exposed']} passes a timing test with the mode off and fails it with the mode on. "
-     f"In {MAIN['hidden']} codes the mode hides the branch.", f"{NUMBERS}, main result"),
-    ("README.md", "This is no fault of the mode. The manuals promise the same cost for a branch, taken or not, and nothing "
-     "about the work behind it (docs/promises.md).", "docs/promises.md, The promises in short"),
+    ("README.md", "With the mode on, a branch takes the same time, taken or not, and only the code behind it still counts. So "
+     "the mode hides a branch whose two sides take equally long.", "docs/rule.md, When the mode hides a branch"),
+    ("README.md", "It exposes one whose skipped code takes just as long as a taken branch costs extra, because the two cancel "
+     "only while the mode is off.", "docs/rule.md, One function, step by step"),
+    ("README.md", "How long code takes depends on the memory and on its address, so the same code can change sides.",
+     f"{NUMBERS}, main result elsewhere, start address"),
+    ("README.md", "On the open core Ibex, simulated from its source code in the `opentitan` configuration with the cache off, "
+     "memory that answers at once and functions on a word boundary, the mode **exposes the branch in "
+     f"{MAIN['exposed']} of the {MAIN['codes']} machine codes** in which clang had put one on a secret. In these "
+     f"{MAIN['exposed']}, all secrets tried take the same number of cycles with the mode off, and not with it on. In "
+     f"{MAIN['hidden']} codes the mode hides the branch.", f"{NUMBERS}, main result"),
+    ("README.md", "None of this is a fault of the mode, or a reason to leave it off. The manuals promise the same cost for a "
+     "branch, taken or not, and nothing about the code behind it (docs/promises.md).",
+     "docs/promises.md, The promises in short, docs/repairs.md, A rule for firmware"),
     ("README.md", "Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch "
-     "falls through (exact definition).", "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two paths"),
+     "falls through (exact definition).", "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two "
+     "paths"),
     ("README.md", f"one line for each of {MAIN['codes']} machine codes", "results/differences.tsv"),
     ("README.md", f"{MAIN['exposed']} lines start at zero and end at {ends('exposed', 'on')} cycles. {MAIN['hidden']} lines "
      f"start at {ends('hidden', 'off')} and end at zero. {MAIN['both']} differ in both states and {MAIN['none']} in none.",
      "results/differences.tsv"),
     ("README.md", "Compilers sometimes turn constant-time C back into a branch on the secret.", "docs/sources.md, Compilers"),
     ("README.md", f"An earlier repository, constant-time-mcu, found this in {S['builds that branch on a secret']} of "
-     f"{S['builds']} RV32IMC builds of {S['functions']} small functions. These {S['builds that branch on a secret']} builds "
-     f"are {MAIN['codes']} different machine codes.", f"{NUMBERS}, and the results of constant-time-mcu"),
-    ("README.md", "In the mode of Ibex (`data_ind_timing`) and CV32E40S (`dataindtiming`) a branch that falls through costs as "
-     "much as a taken one.", "docs/promises.md, The promises in short"),
-    ("README.md", "Both cores are simulated here from their public source code.", "docs/method.md"),
+     f"{S['builds']} RV32IMC builds of {S['functions']} small functions with four versions of clang. These "
+     f"{S['builds that branch on a secret']} builds are {MAIN['codes']} different machine codes.",
+     f"{NUMBERS}, and the results of constant-time-mcu"),
+    ("README.md", "Here they run on Ibex and CV32E40S, two cores with such a mode (`data_ind_timing`, `dataindtiming`).",
+     "docs/method.md, docs/promises.md, The promises in short"),
     ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds of {EXPOSED['functions']} functions, "
      f"and {FUNCTIONS['ct_cmovznz_u64']['exposed']} of the {MAIN['exposed']} belong to `ct_cmovznz_u64`. The "
      f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128` (all "
      "functions).",
      f"{NUMBERS}, main result in builds and functions, main result by function"),
-    ("README.md", "The branch is there in both states. The mode changes what the total time shows of it.",
-     "docs/promises.md, tests/test_trace.py"),
+    ("README.md", f"In {sum(on > off for off, on in GAPS)} of the {len(GAPS)} codes the mode widens the gap between the two "
+     f"paths, in {sum(on == 0 < off for off, on in GAPS)} it closes it.", "results/differences.tsv"),
+    ("README.md", "The branch is there in both states.", "docs/promises.md, tests/test_trace.py"),
     ("README.md", "clang often turns a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "With the mode off, skipping the move saves one cycle and the taken branch costs one more. Branch plus "
      "move, in cycles:", "docs/rule.md, The costs"),
     ("README.md", "On this core the mode makes a taken branch one cycle slower, too.", "docs/rule.md, The costs"),
     ("README.md", "The two paths take the same time by coincidence, and the mode ends it.", "docs/rule.md"),
-    ("README.md", f"The {MAIN['hidden']} hidden codes are a coincidence as well (docs/rule.md). On slower memory without a cache "
-     f"{none_of(STILL_HIDDEN)} of them stays hidden. The {setting('ibex-opentitan', 1)['hidden']} in the table below are "
-     "others.", f"docs/rule.md, {NUMBERS}, hidden codes that stay hidden"),
-    ("README.md", f"In how many of the {MAIN['codes']} codes the time depends on the secret, on Ibex in other settings and on "
-     "CV32E40S with fast memory:", f"{NUMBERS}, start 0 by setting"),
-    ("README.md", "In no setting does the mode bring the number to zero.", f"{NUMBERS}, start 0 by setting"),
+    ("README.md", f"{ONCE['codes']} of the {MAIN['exposed']} codes execute one branch on the secret and end "
+     f"{ONCE['differences'][0]} cycle apart. The other {OFTEN['codes']} execute {often} and end {OFTEN['differences'][0]} "
+     "cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
+    ("README.md", f"The {MAIN['hidden']} hidden codes are a coincidence as well (docs/rule.md).",
+     "docs/rule.md, When the mode hides a branch"),
+    ("README.md", f"How many of the {MAIN['codes']} codes differ in time, by the speed of the instruction memory. "
+     f"{four_numbers(MAIN)} means {MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, {MAIN['exposed']} "
+     f"exposed and {MAIN['hidden']} hidden:", f"{NUMBERS}, start 0 by setting"),
+    ("README.md", "The same code can change sides. With one extra cycle Ibex hides "
+     f"{elsewhere('ibex-opentitan', 1, 'exposed', 'hidden')} of the {MAIN['exposed']}, and with two it exposes the "
+     f"{elsewhere('ibex-opentitan', 2, 'hidden', 'exposed')}.", f"{NUMBERS}, main result elsewhere"),
+    ("README.md", "docs/settings.md has more settings, and in none does the mode bring the number to zero.",
+     f"{NUMBERS}, start 0 by setting"),
     ("README.md", "The mode does help where its manual says so. In the setting of the figure, a call on Ibex that "
-     f"divides by a secret takes {division('ibex-opentitan', 'off')} cycles with the mode off and always "
-     f"{division('ibex-opentitan', 'on')} with it on (docs/promises.md).", "results/control/ibex-opentitan.tsv, control.divide"),
+     "divides by a secret takes {} cycles for zero and {} otherwise, and with the mode on always {} (docs/promises.md).".format(
+         *division("ibex-opentitan", "off").split(" or "), division("ibex-opentitan", "on")),
+     "results/control/ibex-opentitan.tsv, control.divide"),
     ("README.md", f"The {S['builds that branch on a secret']} builds with a branch on the secret, in the setting of the "
      "figure:", "results/repairs.tsv"),
-    ("README.md", f"A value barrier hides the mask from the compiler. It does not help the {BARRIER['still branch']} builds of "
-     f"`ct_add128`, whose branch comes from a 64-bit comparison. Their {BARRIER['differ on']} with the mode on is the "
-     "coincidence from above. In 32-bit halves the function needs no such comparison.",
-     "results/repairs.tsv, results/origin.tsv, docs/repairs.md"),
+    ("README.md", f"A value barrier hides the mask from the compiler. The {BARRIER['still branch']} builds of `ct_add128` keep "
+     f"their branch, which comes from a 64-bit comparison, and their {BARRIER['differ on']} is the coincidence from above. In "
+     "32-bit halves the function needs no such comparison.", "results/repairs.tsv, results/origin.tsv, docs/repairs.md"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare "
-     "nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off.",
+     "nothing wider than a register, then read the machine code. Run timing tests in the state in which the product runs.",
      "docs/repairs.md, A rule for firmware"),
     ("README.md", "Every run gives the right output and executes exactly the instructions that a separate model expects.",
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
-    ("README.md", "A list of costs and a replay of the fetches predict the counts of programs that were not used to complete "
-     f"them: {sum(n for n, _ in UNSEEN['costs']):,} with fast memory and {sum(n for n, _ in UNSEEN['fetch']):,} at every speed. "
+    ("README.md", f"A list of costs predicts {sum(n for n, _ in UNSEEN['costs']):,} counts, and a replay of the fetches "
+     f"{sum(n for n, _ in UNSEEN['fetch']):,}, of programs that were not used to complete them. "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found).capitalize()} is wrong.",
      "results/predictions.tsv, docs/rule.md, How well they predict"),
     ("README.md", "A second simulator and a second evaluation share only the cores, the programs, the inputs and two "
@@ -487,7 +485,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "A difference in cycles is not an attack, and nothing was attacked. The observer sees only the total time of "
      "a call.", "docs/method.md, What this does not show"),
     ("README.md", "`opentitan` is a configuration of Ibex. No OpenTitan firmware was tested, and OpenTitan's library guards its "
-     "select against such a branch (docs/repairs.md). The random dummy instructions of both cores were off.",
+     "select against such a branch (docs/repairs.md). Random dummy instructions were off.",
      "ctcycles/cores.py, docs/method.md, The system, docs/sources.md, Compilers"),
     ("README.md", f"In {ADDRESSES['codes']} of the {MAIN['codes']} codes the secret also chooses data addresses. All "
      "are equally fast here, so this does not show.", f"{NUMBERS}, docs/method.md, Paths and secrets"),
@@ -495,12 +493,12 @@ CLAIMS = [Claim(*c) for c in (
      f"that follow code known to break, and {OLDEST['of no other compiler']} of them from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled, so these numbers are no rates. GCC was not tried.",
      f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
-    ("README.md", "Agat proposed in 2000 to give both sides of a branch on a secret the same time. Dewald and others and "
-     "Pouyanrad and others say when two sides are balanced, on processors with and without an extra cost for a taken branch. "
-     "Deutschmann and others proved for the `small` Ibex that a branch costs the same either way in the mode, and noted that balanced "
-     "branches then become possible. Schneider and others found branches on secrets in cryptographic libraries, and four "
-     "functions here follow their examples. Frank Denis showed how clang makes them for RV32.",
-     "docs/sources.md, Related work"),
+    ("README.md", "Both halves of the answer were known for other processors: Dewald and others have the one for a taken branch "
+     "that costs more, Pouyanrad and others the one for a branch that costs the same either way. Agat had proposed balanced "
+     "branches in 2000. Deutschmann and others proved for the `small` Ibex with its security features on that a branch costs "
+     "the same either way in the mode, and noted that balanced branches then become possible. Schneider and others and Liu and "
+     "others found branches on secrets in whole libraries, and seven functions here follow their examples. Frank Denis showed "
+     "how clang makes them for RV32.", "docs/sources.md, Related work"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
      "THIRD_PARTY.md"),
 
@@ -554,28 +552,27 @@ CLAIMS = [Claim(*c) for c in (
      f"{S['barrier cells'] - S['barrier cells that the corpus does not have']} have the machine code of a plain build.", NUMBERS),
 
     # ---- docs/settings.md
-    ("docs/settings.md", "code at an address that is 0 modulo 4.", "docs/method.md"),
+    ("docs/settings.md", "functions at an address that is 0 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"The instruction memory takes {measure.WAITS[0]} to {measure.WAITS[-1]} extra cycles for a fetch, "
-     f"as the first column says. All functions begin at 0 modulo 4. A field such as {both(MAIN)} holds four numbers. The time "
+     f"as the first column says. All functions begin at 0 modulo 4. A field such as {four_numbers(MAIN)} holds four numbers. The time "
      f"depends on the secret in {MAIN['differ off']} of the {MAIN['codes']} machine codes with the mode off and in "
      f"{MAIN['differ on']} with it on. The mode exposes this in {MAIN['exposed']} codes and hides it in {MAIN['hidden']}.",
      "bench/bench.cpp, results/corpus/"),
-    ("docs/settings.md", "On a slower memory that allows this, the mode exposes {} codes with one extra cycle and {} with two or "
-     "three, and it hides {}.".format(
-         OVERLAPPING[0]["exposed"], none_of(found["exposed"] for found in OVERLAPPING[1:]),
-         none_of(found["hidden"] for found in OVERLAPPING)), f"{NUMBERS}, start 0 by setting"),
-    ("docs/settings.md", "If only loads and stores take one cycle more, the mode exposes {exposed} codes and hides ".format(
-        **setting("ibex-opentitan-slow-data", 0)) + f"{none_of([setting('ibex-opentitan-slow-data', 0)['hidden']])}.",
+    ("docs/settings.md", f"At least {min(v['differ on'] for v in FIELDS)} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting"),
-    ("docs/settings.md", f"At least {min(v['differ on'] for v in S['start 0 by setting'].values())} of the {MAIN['codes']} "
-     "codes differ with the mode on in every field.", "results/corpus/"),
-    ("docs/settings.md", f"The mode hides {MAIN['hidden']} codes in the main setting, all of them `ct_add128`. Without the "
-     f"cache, it hides {none_of(STILL_HIDDEN)} of these on any slower memory in the table. The "
-     f"{one(setting('ibex-opentitan', wait)['hidden'] for wait in (1, 2, 3))} codes that Ibex hides with one fetch at a time "
-     "are others.",
-     f"{NUMBERS}, hidden codes that stay hidden"),
-    ("docs/settings.md", "With up to two extra cycles per fetch, all {} counts of the corpus with a warm cache are those of fast "
-     "memory without a cache. With three it is {}.".format(
+    ("docs/settings.md", "The mode exposes more codes than it hides in {} fields, as many in {} and fewer in {}.".format(
+        *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in FIELDS) for sign in (1, 0, -1))),
+     f"{NUMBERS}, start 0 by setting"),
+    ("docs/settings.md", "With one extra cycle per fetch, served one by one, Ibex hides {} codes. {} are among the {} of the main "
+     "setting. With two or three extra cycles it exposes the {} that it hides there.".format(
+         setting("ibex-opentitan", 1)["hidden"], "Both" if elsewhere("ibex-opentitan", 1, "exposed", "hidden") == 2 else "NOT ALL",
+         MAIN["exposed"], one(elsewhere("ibex-opentitan", wait, "hidden", "exposed") for wait in (2, 3))),
+     f"{NUMBERS}, main result elsewhere"),
+    ("docs/settings.md", "On CV32E40S with PC hardening, {} codes that are hidden on slower memory are among the {}.".format(
+        "all" if all(setting("cv32e40s", wait)["hidden"] == elsewhere("cv32e40s", wait, "exposed", "hidden") for wait in (1, 2, 3))
+        else "NOT ALL", MAIN["exposed"]), f"{NUMBERS}, main result elsewhere"),
+    ("docs/settings.md", "With up to two extra cycles per fetch, all {} counts of the corpus are those of fast memory without a "
+     "cache. With three it is {}.".format(
          one(as_fast(wait)[0] for wait in (0, 1, 2) if len(set(as_fast(wait))) == 1), as_fast(3)[0]), f"{NUMBERS}, warm cache"),
     ("docs/settings.md", "Three codes show no difference in total time** as long as there is no cache and no branch predictor.",
      "tests/test_report.py"),
@@ -590,8 +587,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"{START['codes']} of the {MAIN['codes']} codes can begin at an address that is 0 or 2 modulo 4.",
      f"{NUMBERS}, start address"),
     ("docs/settings.md", f"{START['other differences']} of the {START['codes']} have other differences at the other address on "
-     f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses. "
-     f"{in_words(sum(name.startswith('ct_add128') for name in ONE_START_ONLY))} of these are `ct_add128`.",
+     f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
      f"{NUMBERS}, start address"),
     ("docs/settings.md", f"If all {START['codes']} begin at 2 modulo 4, the mode exposes {AT_2['exposed']} of the "
      f"{MAIN['codes']} codes and hides {AT_2['hidden']}.", f"{NUMBERS}, start address"),
@@ -689,8 +685,9 @@ NUMBER = re.compile(r"(?<![\w.-])[-+]?\d[\d,]*(?:\.\d+)?(?![\w-])")
 
 # Sentences of the README that claim nothing: the question, and those that only point to a place.
 POINTERS = ("Constant-time C, a compiler and a RISC-V core with a mode for data-independent timing. When does the mode hide a "
-            "branch on a secret, and when does it expose it?", "docs/settings.md has more settings, and Hazard3, a core without such a mode.",
-            "docs/repairs.md has the prices.", "docs/rule.md says what they do not cover.",
+            "branch on a secret, and when does it expose it?",
+            "docs/repairs.md has the prices.", "docs/rule.md says what each of the two covers.",
+            "The top of the Makefile lists the other commands and what they need.",
             "docs/claims.md names the evidence for every sentence on this page.", "docs/sources.md names more.", "MIT (LICENSE).",
             "To cite: CITATION.cff.")
 
@@ -776,19 +773,19 @@ def list_of_claims():
 
 
 TABLE_EVIDENCE = {
-    ("docs/rule.md", "one_function"): "ctcycles/rule.py, results/corpus/ibex-opentitan.tsv",
-    ("docs/rule.md", "other_costs"): "ctcycles/rule.py, results/cost/",
-    ("docs/rule.md", "branch_costs"): "ctcycles/rule.py, results/cost/, results/sweep/",
-    ("docs/rule.md", "equal_arms"): "results/arms/",
-    ("docs/rule.md", "predictions"): "results/predictions.tsv",
-    ("README.md", "branch_plus_move"): "ctcycles/rule.py, results/cost/",
-    ("README.md", "readme_settings"): "results/corpus/", ("README.md", "readme_repairs"): "results/repairs.tsv",
+    ("docs/rule.md", "one function, step by step"): "ctcycles/rule.py, results/corpus/ibex-opentitan.tsv",
+    ("docs/rule.md", "cost of the other instructions"): "ctcycles/rule.py, results/cost/",
+    ("docs/rule.md", "cost of a branch"): "ctcycles/rule.py, results/cost/, results/sweep/",
+    ("docs/rule.md", "place of the arms"): "results/arms/",
+    ("docs/rule.md", "how well they predict"): "results/predictions.tsv",
+    ("README.md", "branch plus move"): "ctcycles/rule.py, results/cost/",
+    ("README.md", "other settings"): "results/corpus/", ("README.md", "what removes the difference"): "results/repairs.tsv",
     **{("docs/settings.md", name): "results/corpus/" for name in GRIDS},
-    ("docs/settings.md", "nomode"): "results/verdicts.tsv",
-    ("docs/settings.md", "functions"): "results/summary.json, main result by function",
-    ("docs/settings.md", "compilers"): "results/summary.json, main result by compiler",
-    ("docs/settings.md", "cells"): "results/verdicts.tsv", ("docs/repairs.md", "effects"): "results/repairs.tsv",
-    ("docs/repairs.md", "prices"): "results/repairs.tsv", ("docs/promises.md", "operands"): "results/operand/",
+    ("docs/settings.md", "cores without a mode"): "results/verdicts.tsv",
+    ("docs/settings.md", "the functions"): "results/summary.json, main result by function",
+    ("docs/settings.md", "the compiler"): "results/summary.json, main result by compiler",
+    ("docs/settings.md", "path and time"): "results/verdicts.tsv", ("docs/repairs.md", "what a repair does"): "results/repairs.tsv",
+    ("docs/repairs.md", "what a repair costs"): "results/repairs.tsv", ("docs/promises.md", "what was measured"): "results/operand/",
     ("docs/promises.md", "controls on Ibex"): "results/control/",
     ("docs/promises.md", "controls on CV32E40S"): "results/control/"}
 LIST = ROOT / "docs/claims.md"

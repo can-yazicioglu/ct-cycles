@@ -1,6 +1,6 @@
 # How stable are the answers?
 
-The main result holds for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, code at an address that is 0 modulo 4. This page changes one thing at a time.
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting.
 
 ## Memory speed, cache and core
 
@@ -15,7 +15,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 | 3 | 23→26 (5/2) | 28→28 (0/0) | 26→26 (2/2) |
 
-**Ibex `opentitan` with a warm cache, and CV32E40S** with and without PC hardening. CV32E40S has no cache. The memory serves one fetch at a time. The cache is warm because the function was called before, with this secret and with others in turn.
+**Ibex `opentitan` with a warm cache, and CV32E40S**, which has no cache. The memory serves one fetch at a time. The cache is warm because the function was called before, with this secret and with others in turn. The last two columns are CV32E40S with and without PC hardening, a protection against injected faults that makes a branch that falls through one cycle slower.
 
 | Extra | Ibex, warm | With | Without |
 | --- | --- | --- | --- |
@@ -24,13 +24,13 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 14→25 (14/3) | 25→23 (3/5) | 25→23 (3/5) |
 | 3 | 16→25 (14/5) | 25→23 (3/5) | 25→23 (3/5) |
 
-- **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on in every field.
-- **The hidden codes do not stay hidden.** The mode hides 3 codes in the main setting, all of them `ct_add128`. Without the cache, it hides none of these on any slower memory in the table. The 2 codes that Ibex hides with one fetch at a time are others.
-- **How often a difference appears depends on the speed of the memory.** With memory that answers at once, a branch over one short instruction makes no difference on Ibex `opentitan` and on CV32E40S with PC hardening, and the mode uncovers it. A warm cache does the same. With up to two extra cycles per fetch, all 582 counts of the corpus with a warm cache are those of fast memory without a cache. With three it is 550. With slower memory and no cache most codes already differ with the mode off, because a taken branch then throws away words that are on their way. The mode still changes the size and often the sign.
-- **Slower data memory ends the hiding of `ct_add128`, not the exposing.** If only loads and stores take one cycle more, the mode exposes 13 codes and hides none. One side of `ct_add128` has one load more than the other. CV32E40S, the repairs and the equal arms were not measured this way.
-- **If fetches overlap, the coincidences end sooner.** Ibex can ask for the next words while others are on their way. On a slower memory that allows this, the mode exposes 4 codes with one extra cycle and none with two or three, and it hides none. On CV32E40S there is no single count to give, because the time of a call then depends on the call before it.
-- **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. The total is the same. The moment of the odd branch and the address that is read are not. This study compares totals only.
-- **A cold cache was not measured.** The first call of a function can take longer than the later ones.
+- **In no field does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on.
+- **Exposing is not the rule.** The mode exposes more codes than it hides in 11 fields, as many in 6 and fewer in 7.
+- **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden on slower memory are among the 14.
+- **With a warm cache the memory behind it hardly counts.** With up to two extra cycles per fetch, all 582 counts of the corpus are those of fast memory without a cache. With three it is 550.
+- **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
+
+A cold cache was not measured, because the first call of a function can take longer than the later ones. Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S depends on the call before it, so there is no single count to give.
 
 ## Cores without a mode
 
@@ -46,7 +46,7 @@ On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the 
 
 ## The start address
 
-15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. With the mode on, 3 of them differ at only one of the two addresses. Two of these are `ct_add128`. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)).
+15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. With the mode on, 3 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)).
 
 If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
 
@@ -62,8 +62,8 @@ Nine of the 17 functions branch on a secret. The second column says in how many 
 | `ct_table_scan` reads one word of a table by reading all of them | 5 | 4 (0/0) |
 | `ct_csubq` subtracts a constant if the result is not negative | 5 | 1 (0/0) |
 | `ct_decompose_wrap` turns one value into zero and leaves the others | 5 | 1 (1/0) |
-| `ct_ghash_halve` shifts a 128-bit number right and works the lost bit back in | 5 | 1 (0/0) |
-| `ct_xts_double` shifts one left and does the same | 5 | 1 (1/0) |
+| `ct_ghash_halve` gives the upper half of a 128-bit number shifted right, with the lost bit worked back in | 5 | 1 (0/0) |
+| `ct_xts_double` shifts a 128-bit number left and works the lost bit back in | 5 | 1 (1/0) |
 | `ct_frommsg_bits` turns every bit of a message into zero or a constant | 2 | 2 (0/0) |
 
 The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) has the C code of all.
@@ -79,7 +79,7 @@ The main setting again, for each version of clang on its own. A code that two ve
 | 18.1.3 | 7 | 4 / 1 |
 | 23.1.7 | 7 | 4 / 1 |
 
-The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`.
+The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`. In whole libraries for 64-bit RISC-V, Liu and others also found fewer such branches with newer versions ([sources](sources.md#compilers)).
 
 ## Path and time
 

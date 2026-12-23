@@ -2,7 +2,7 @@
 
 All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The tables cover the 82 builds that branch on a secret, at start address 0 modulo 4. An arrow leads from the mode off to the mode on.
 
-| Repair | Builds that branch | Time differs, off → on |
+| Repair | Builds that branch | Builds whose time differs, off → on |
 | --- | --- | --- |
 | none | 82 of 82 | 41 → 59 |
 | empty barrier | 20 of 82 | 20 → 0 |
@@ -59,6 +59,6 @@ All four compilers turn this into code without a branch at all five levels. It i
 
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. The audit rules of the ISA manual do so, too ([sources](sources.md#documents)). Its time depends on the compiler, the memory, the cache and the address.
 2. Put a value barrier on the mask, and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
-3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. Such an address can show in the time as well, even on a microcontroller without a data cache ([sources](sources.md#what-hardware-can-promise)).
+3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. Such an address can show in the time as well, even on a microcontroller without a data cache ([sources](sources.md#what-hardware-can-promise)). Binsec/Rel and SCOUT-CT are tools that check binaries for both ([sources](sources.md#compilers)). Neither was tried here.
 4. Keep secrets out of divisions, as the dividend and as the divisor. The ISA manual lets secrets touch only the instructions on the Zkt list, and division is not on it. Where a division cannot be avoided, the timing mode gives it one time on Ibex and on CV32E40S.
 5. These results are no reason to leave the mode off. The branch is there in both states, and whoever sees more than the total time sees it in both. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.
