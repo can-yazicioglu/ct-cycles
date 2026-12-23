@@ -33,8 +33,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 | A value barrier hides the mask from the compiler. It does not help the 20 builds of `ct_add128`, whose branch comes from a 64-bit comparison. Their 0 with the mode on is the coincidence from above. In 32-bit halves the function needs no such comparison. | results/repairs.tsv, results/origin.tsv, docs/repairs.md |
 | treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, compare nothing wider than a register, then read the machine code. Nothing here is a reason to leave the mode off. | docs/repairs.md, A rule for firmware |
 | Every run gives the right output and executes exactly the instructions that a separate model expects. | ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py |
-| Two rules predict the counts of programs that were not used to complete them, 13,696 for fast memory and 68,480 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
-| A second simulator and a second evaluation share no code with the first. All 58,304 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
+| Two rules predict the counts of programs that were not used to complete them, 19,856 for fast memory and 99,280 for every speed. None is wrong. | results/predictions.tsv, docs/rule.md, How well they predict |
+| A second simulator and a second evaluation share no code with the first. All 64,704 counts that were measured both ways are equal (crosscheck/). | crosscheck/compare.py |
 | Each of 38 planted faults is caught by the check named for it (results/faults.tsv). | results/faults.tsv, python3 tools/plant_faults.py --table |
 | On Ubuntu 24.04, without a compiler for RISC-V: | Makefile, demo |
 | The demo downloads Ibex, builds it and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares the numbers on this page with the results (about five minutes). `make verify` measures everything again (about an hour). | tools/demo.py, Makefile |
@@ -69,8 +69,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 | From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache and fetches do not overlap. | results/summary.json, differences that are no whole number of fetches |
 | The simple rule is used for memory that answers at once, the replay for 0 to 3 extra cycles per fetch. | ctcycles/predict.py |
 | With it, 302 of 582 counts of the corpus are wrong. | results/predictions.tsv |
-| These four groups are 13,696 counts of the simple rule and 68,480 of the replay, and none is wrong. | results/predictions.tsv |
-| They are 100 sequences | ctcycles/assembly.py, random_programs |
+| These four groups are 19,856 counts of the simple rule and 99,280 of the replay, and none is wrong. | results/predictions.tsv |
+| They are 300 sequences | ctcycles/assembly.py, random_programs |
 | Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. | results/summary.json |
 | The table "one_function" | ctcycles/rule.py, results/corpus/ibex-opentitan.tsv |
 | The table "other_costs" | ctcycles/rule.py, results/cost/ |

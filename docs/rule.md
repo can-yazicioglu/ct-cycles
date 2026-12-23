@@ -103,16 +103,16 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Corpus with value barriers | 0 of 1,840 | 0 of 9,200 |
 | Other ways to write `ct_add128` | 0 of 192 | 0 of 960 |
 | Two equal arms | 0 of 8,320 | 0 of 41,600 |
-| Random programs | 0 of 3,344 | 0 of 16,720 |
+| Random programs | 0 of 9,504 | 0 of 47,520 |
 | Single instructions | 0 of 368 | 0 of 1,840 |
 | Sweep | 0 of 2,176 | 0 of 10,880 |
 | Controls | 10 of 190 | 13 of 936 |
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
 
-The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 13,696 counts of the simple rule and 68,480 of the replay, and none is wrong.
+The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them. These four groups are 19,856 counts of the simple rule and 99,280 of the replay, and none is wrong.
 
-The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 100 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
+The random programs are the hardest test, because nobody chose them. Their seed was set after the last change to the costs and to the replay. They are 300 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. Most of their counts are easy all the same. A small fault in the replay shows in a few of the programs only, which is why there are so many. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)). It needs `clang-18`.
 
 Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
