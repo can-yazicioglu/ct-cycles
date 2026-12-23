@@ -212,7 +212,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md)
 - 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses.
   - Evidence: [results/summary.json](../results/summary.json), start 2 against start 0
-- J. Y. Xu built a tool that checks a program on Ibex for every base address that is a multiple of 256, all at once.
+- J. Y. Xu built a tool that checks a program on Ibex for many base addresses at once, all of them multiples of 256.
   - Evidence: [docs/sources.md](sources.md), What hardware can promise
 - Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The functions here begin at 0 or 2 modulo 8.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), Address, [ctcycles/layout.py](../ctcycles/layout.py)

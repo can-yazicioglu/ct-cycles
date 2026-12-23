@@ -693,8 +693,8 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
      f"{NUMBERS}, start 2 against start 0"),
-    ("docs/settings.md", "J. Y. Xu built a tool that checks a program on Ibex for every base address that is a multiple of 256, all "
-     "at once.", "docs/sources.md, What hardware can promise"),
+    ("docs/settings.md", "J. Y. Xu built a tool that checks a program on Ibex for many base addresses at once, all of them multiples "
+     "of 256.", "docs/sources.md, What hardware can promise"),
     ("docs/settings.md", "Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can also depend on the address modulo 8. The "
      "functions here begin at 0 or 2 modulo 8.", "tests/test_bench.py, Address, ctcycles/layout.py"),
     ("docs/settings.md", "The tables from above again, for functions that begin at 2.", f"{NUMBERS}, start 2 by setting"),
