@@ -29,11 +29,13 @@ class Alarms(unittest.TestCase):
             run(c, (case._replace(want=((address, bytes([data[0] ^ 1]) + data[1:]),)),))
 
     def test_a_trap_ends_the_run(self):
+        """Hazard3 shows an illegal instruction at its trace port, CV32E40S only by jumping to the trap handler."""
         c = cell("cost", "cost.empty")
         entry = c.program.code[0].entry
         broken = c.program._replace(code={0: programs.Code(entry, ((entry, bytes(4)),))})  # an illegal instruction
-        with self.assertRaisesRegex(bench.BenchFailed, "trap|alert"):
-            bench.run(TARGET, "none", 0, [(broken, 0, c.function.inputs)])
+        for target, mode, reason in ((TARGET, "none", "the core raised an alert"), ("cv32e40s", "off", "FAILED: trap")):
+            with self.subTest(target=target), self.assertRaisesRegex(bench.BenchFailed, reason):
+                bench.run(target, mode, 0, [(broken, 0, c.function.inputs)])
 
     def test_a_core_that_does_not_take_the_mode_is_noticed(self):
         """Ibex small has no timing mode, so the bit reads back as zero."""
@@ -41,7 +43,7 @@ class Alarms(unittest.TestCase):
         small = cores.TARGETS["ibex-small"]
         cores.TARGETS["ibex-small, asked for the mode"] = small._replace(modes={"on": 0b10})
         try:
-            with self.assertRaisesRegex(bench.BenchFailed, "expected mode"):
+            with self.assertRaisesRegex(bench.BenchFailed, "the core reports mode 0, not 2"):
                 run(c, c.function.inputs, "ibex-small, asked for the mode", "on")
         finally:
             del cores.TARGETS["ibex-small, asked for the mode"]

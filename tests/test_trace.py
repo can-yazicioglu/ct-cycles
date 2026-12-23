@@ -75,13 +75,28 @@ class Secrets(unittest.TestCase):
 
 
 class Pairs(unittest.TestCase):
-    def test_both_paths_of_a_pair_execute_the_same_number_of_branches(self):
+    def test_the_path_of_frommsg_bits_depends_on_the_top_bits_of_four_bytes(self):
+        found = 0
+        for cell in measure.cells_of("corpus"):
+            if cell.program.function == "ct_frommsg_bits" and len(cell.paths) > 1:
+                message = {i.name: i.fill[1][1] for i in cell.function.inputs}
+                patterns = [{tuple(byte >> 7 for byte in message[name]) for name in p.inputs} for p in cell.paths]
+                self.assertTrue(all(len(p) == 1 for p in patterns), cell.program.name)
+                self.assertEqual(len(set.union(*patterns)), len(patterns), cell.program.name)
+                found += 1
+        self.assertGreater(found, 0)
+
+    def test_all_paths_of_a_code_execute_the_same_number_of_branches(self):
+        for cell in measure.cells_of("corpus"):
+            branches = {sum(s.instruction.kind == "branch" for s in p.steps) for p in cell.paths}
+            self.assertEqual(len(branches), 1, cell.program.name)
+
+    def test_the_first_path_of_a_pair_does_not_jump_more_often(self):
         for cell in measure.cells_of("corpus"):
             pair = pairs.pair_of(cell)
             if pair:
-                lengths = {sum(s.instruction.kind == "branch" for s in p.steps) for p in pair}
-                self.assertEqual(len(lengths), 1, cell.program.name)
-                self.assertGreaterEqual(pairs.not_taken(pair.falls_through), pairs.not_taken(pair.jumps))
+                self.assertGreaterEqual(pairs.not_taken(pair.falls_through), pairs.not_taken(pair.jumps),
+                                        cell.program.name)
 
 
 if __name__ == "__main__":

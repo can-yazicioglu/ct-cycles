@@ -23,7 +23,7 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 | `ct_add128`, carry by logic operations | -1 | +4 (+4 to +12) |
 | `ct_add128`, added in 32-bit halves | -4 | -8 (-8 to 0) |
 
-**The mode alone** is not a repair. It takes the difference away from 20 of these builds, all of `ct_add128`, and gives one to 38 others.
+**The mode alone** is not a repair. It takes the difference away from 20 of these builds, all of `ct_add128`, and in 38 others the total time shows the branch only with the mode on.
 
 **A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved: from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
@@ -58,6 +58,6 @@ All four compilers turn this into code without a branch at all five levels. It i
 ## A rule for firmware
 
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. Its time depends on the compiler, the memory, the cache and the address.
-2. Put a value barrier on the mask, and compare nothing that is wider than a register. A 64-bit comparison on a 32-bit core is a branch in the making.
+2. Put a value barrier on the mask, and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
 3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. A core with a data cache shows those, too.
 4. Switch the timing mode on for what it names: division, remainder, and on some cores multiplication. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.

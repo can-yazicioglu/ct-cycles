@@ -1,12 +1,12 @@
 # What the cores promise about timing
 
-This page compares what the manuals of the three cores say about timing with what the simulation shows.
+This page compares what the manuals of the three cores say about timing with what the simulation shows. [sources.md](sources.md) names their versions.
 
 ## The promises in short
 
-- **Ibex with `SecureIbex`** (`doc/03_reference/security.rst`): with `data_ind_timing` set, the execution time and the power consumption of all instructions shall not depend on input data. Three changes are named. A branch acts the same taken or not, and multiplication by zero or one and division by zero no longer end early.
-- **CV32E40S** (`docs/user_manual/source/xsecure.rst`): with `dataindtiming` set, the execution times of all instructions do not depend on the input data. Division, remainder and branches are named, which then have a fixed latency. Zkt holds always (`intro.rst`).
-- **Hazard3** (`doc/sections/introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
+- **Ibex with `SecureIbex`** (`security.rst`): with `data_ind_timing` set, the execution time and the power consumption of all instructions shall not depend on input data. Three changes are named. A branch acts the same taken or not, and multiplication by zero or one and division by zero no longer end early.
+- **CV32E40S** (`xsecure.rst`): with `dataindtiming` set, the execution times of all instructions do not depend on the input data. Division, remainder and branches are named, which then have a fixed latency. Zkt holds always (`intro.rst`).
+- **Hazard3** (`introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
 
 Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list. This repository looks at time only, not at power.
 
@@ -21,7 +21,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 ## What was measured
 
-50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. The next instruction always uses the result. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4. The call and the return are included.
+50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. The next instruction always uses the result. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4 and with memory that answers at once. The call and the return are included.
 
 | Core | Instructions with more than one count |
 | --- | --- |
@@ -41,7 +41,7 @@ The branches in this test lead to the next instruction. Nothing is skipped, and 
 
 ## Controls
 
-Small programs whose answer follows from the rule. The tables show how many cycles longer the path takes on which the branch falls through, with memory that answers at once. An arrow leads from the mode off to the mode on.
+Small programs whose answer follows from the rule. The tables show how many cycles longer the path takes on which the branch falls through, with memory that answers at once and at both start addresses. An arrow leads from the mode off to the mode on.
 
 | Control on Ibex | `small` | `opentitan` |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Small programs whose answer follows from the rule. The tables show how many cycl
 | padded for two cycles more | +1 → +2 | 0 → +2 |
 | padded with a branch that is always taken | +1 → +2 | 0 → +2 |
 
-The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on both rows are zero. With slower memory only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
+The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on both rows are zero. With slower memory only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off this works on both configurations of Ibex. With the mode on the paths are two cycles apart.
 

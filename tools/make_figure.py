@@ -17,9 +17,9 @@ TARGET = "ibex-opentitan"
 # The figure is narrow on purpose, so that its text stays readable on a phone.
 WIDTH, HEIGHT = 396, 640
 MARGIN = 2
-LEFT, RIGHT = 104, 280            # where the lines begin and end
+LEFT, RIGHT = 106, 268            # where the lines begin and end
 TOP, UNIT = 134, 27               # the height of +12, and of one cycle
-LINE, STEP = 1.25, 1.4            # thickness of one line, and distance to the next one
+LINE, STEP = 1.25, 2.5            # thickness of one line, and distance to the next one
 HIGHEST = 12
 
 COLOURS = {
@@ -109,7 +109,7 @@ def draw(theme):
         colour, y = c.get(word, c["rest"]), foot + 24 * n
         count = total[word] if word else everything - sum(total.values())
         parts.append(f'<line x1="{MARGIN}" x2="{MARGIN + 24}" y1="{y - 5}" y2="{y - 5}" stroke="{colour}" stroke-width="5"/>')
-        parts.append(text(MARGIN + 34, y, f"{count} codes: {sentence}", 15, c["ink"],
+        parts.append(text(MARGIN + 34, y, f"{count} codes: {sentence}", 14, c["ink"],
                           weight="600" if word == "exposed" else "400"))
     return "\n".join(parts) + "\n</svg>\n"
 

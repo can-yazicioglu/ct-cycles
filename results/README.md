@@ -27,4 +27,4 @@ A line is one path of one program, that is one sequence of executed instructions
 | `summary.json` | single numbers, by name. [docs/claims.md](../docs/claims.md) says where each one is used |
 | `origin.tsv` | for each build of `ct_add128`, plain and repaired: the decisions in the intermediate code and the branches in the machine code |
 | `faults.tsv` | the planted faults and what happened to them |
-| `formal.json` | the answers of the proof |
+| `formal.json` | the answers of the proof. `FAIL` is the expected answer for `mulh` and `mulhsu`, with operands that show it |

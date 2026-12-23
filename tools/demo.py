@@ -52,7 +52,7 @@ def main():
     total = sum(words.values())
     print(f"\nOf {total} machine codes, {total - words['none'] - words['exposed']} differ with the mode off "
           f"and {total - words['none'] - words['hidden']} with it on.")
-    print(f"The mode exposes the branch in {words['exposed']} of them and hides it in {words['hidden']}.")
+    print(f"The mode exposes the branch in {words['exposed']} of the {total} and hides it in {words['hidden']}.")
 
 
 if __name__ == "__main__":

@@ -74,8 +74,10 @@ def run(target_name, mode, wait, cells, seed=0):
     out = []
     for line in done.stdout.splitlines():
         cell, name, mode_read, *calls, verdict = line.split(" ", 5) if "FAILED" in line else line.split(" ")
-        if verdict != "ok" or mode_read != expected_mode:
-            raise BenchFailed(f"{target_name} {mode} wait {wait}: {line} (expected mode {expected_mode})")
+        if verdict != "ok":
+            raise BenchFailed(f"{target_name} {mode} wait {wait}: {line}")
+        if mode_read != expected_mode:
+            raise BenchFailed(f"{target_name} {mode} wait {wait}: the core reports mode {mode_read}, not {expected_mode}")
         program, start = cell.rsplit("@", 1)
         out.append(Outcome(program, int(start), name, tuple(
             Call(int(c), int(n), h) for c, n, h in (call.split(":") for call in calls))))

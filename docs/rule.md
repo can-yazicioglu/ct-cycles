@@ -26,11 +26,11 @@ Frank Denis showed the same compilation ([sources.md](sources.md), Compilers). T
 
 With the mode off, skipping the `mv` saves one cycle, and jumping over it costs one. The two cancel. With the mode on the branch costs three cycles either way, and what is left is the `mv`.
 
-clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move.
+clang makes this shape often. RV32IMC has no conditional move, so the compiler turns a select into a branch over a single move, and one move is exactly what a taken branch costs extra on this core. In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move. 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
 
 ## The costs
 
-With memory that answers at once, every instruction has a fixed cost, except division and the upper half of a product. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
+With memory that answers at once, every instruction has a fixed cost, except division, the upper half of a product, and a load or store at an address that is not aligned. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
 
 | Cost of a branch | Taken | Falls through |
 | --- | --- | --- |
@@ -57,9 +57,9 @@ A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and
 So switching the mode on changes the difference between two paths in one way only. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch, and one more cycle if the instruction behind it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus.
 
 **Where the costs are documented**
-- Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The source file `rtl/ibex_id_stage.sv` says that with the mode on every branch takes two cycles in the decode stage. `doc/03_reference/instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only.
-- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
-- Hazard3, `doc/sections/instruction_timings.adoc`: all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
+- **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that with the mode on every branch takes two cycles in the decode stage.
+- **CV32E40S**, in `docs/user_manual/source`. The page `pipeline.rst` gives all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
+- **Hazard3**, in `doc/sections`. The page `instruction_timings.adoc` gives all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
 
 [ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the skipped instructions and of the target, at both start addresses.
 
@@ -69,17 +69,17 @@ With the mode on a branch costs the same either way, and the core fetches anew b
 
 **This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. With slower memory and no cache the two sides differ again.
 
-**It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. How often both paths take the same time with the mode on:
+**It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. For equal addresses there is a second program with the same words behind both copies. How often both paths take the same time with the mode on:
 
-| Where the two arms stand | Ibex | CV32E40S |
+| Place of the arms | Ibex | CV32E40S |
 | --- | --- | --- |
 | **Memory at once** |  |  |
-| same address modulo 4 | 360 of 360 | 360 of 360 |
-| another address | 104 of 240 | 104 of 240 |
+| same modulo 4 | 360/360 | 360/360 |
+| others | 104/240 | 104/240 |
 | **Slower memory** |  |  |
-| same address modulo 8, same words behind | 360 of 360 | 360 of 360 |
-| the others with the same address modulo 4 | 694 of 720 | 716 of 720 |
-| another address | 340 of 720 | 288 of 720 |
+| same modulo 8, same words behind | 360/360 | 360/360 |
+| others, same modulo 4 | 694/720 | 716/720 |
+| others | 340/720 | 288/720 |
 
 This is Ibex `opentitan` with the cache off and CV32E40S as after reset. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
 

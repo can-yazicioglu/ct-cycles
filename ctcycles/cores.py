@@ -88,7 +88,7 @@ class Target(NamedTuple):
 
 
 TARGETS = {
-    # No timing mode: the bit is written and has to read back as zero.
+    # No timing mode. If the bit is written, it reads back as zero.
     "ibex-small": Target("ibex-small", {"none": 0}),
     # Bit 0 is the instruction cache, bit 1 the timing mode. Bit 8 says that the cache has a key.
     "ibex-opentitan": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100),

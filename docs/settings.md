@@ -13,6 +13,8 @@ The instruction memory serves one fetch at a time and takes 0 to 3 extra cycles 
 | 2 | 23→26 | 28→26 | 18→23 |
 | 3 | 23→26 | 28→26 | 19→26 |
 
+Every run calls the function twice with the same secret. The first call finds the cache cold, and the second one finds it warm, with the lines that this secret has left there. After a call with another secret the cache holds other lines, and the numbers of the last column can differ. This was not measured.
+
 CV32E40S, which has no cache:
 
 | Extra | With PC hardening | Without it |
@@ -41,9 +43,9 @@ CV32E40S:
 | 3 | 3 / 5 | 3 / 5 |
 
 - **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on in every field.
-- **The hidden codes do not stay hidden.** The mode hides 3 codes in the main setting, all of them `ct_add128`. With slower memory and no cache it hides none of these. The 2 codes that it hides there are others.
+- **The hidden codes do not stay hidden.** The mode hides 3 codes in the main setting, all of them `ct_add128`. With slower memory and no cache it hides none of these. The 2 codes that Ibex hides there are others.
 - **How often a difference appears depends on the speed of the memory.** With memory that answers at once, a branch over one short instruction costs nothing, and the mode uncovers it. A warm cache looks almost the same to the core. Of the 46 cells below, 45 have the same two differences as without a cache if the memory behind it answers at once, and all 46 with one extra cycle. With two and three extra cycles it is 39 and 31. With slower memory and no cache most codes already differ with the mode off, because a taken branch then throws away words that are on their way. The mode still changes the size and often the sign.
-- **Another bus gives other numbers.** With slower memory they hold for a bus on which a fetch starts when the one before it has ended. A bus on which fetches overlap was not measured.
+- **Another bus can give other numbers.** Here a fetch starts when the one before it has ended. Ibex `opentitan` and CV32E40S can ask for the next word earlier. A slower memory that lets fetches overlap was not measured.
 - **Three codes show no difference in total time** as long as there is no cache and no branch predictor. They are `ct_table_scan` of clang 15.0.6 at `-O1`, `-Os` and `-Oz`. Every secret index executes the same number of instructions of each kind, only in another order. The total is the same. The moment of the odd branch and the address that is read are not. This study compares totals only.
 - **With the cache, more than the word boundary counts.** A line of this cache has eight bytes. The two columns with a cache hold for functions that begin at 0 modulo 8. At 4 modulo 8, which was not measured, two paths share the lines in another way.
 - **A cold cache leaves few codes without a difference.** In the first call between 28 and 31 of the 31 codes differ with the mode off.
@@ -65,6 +67,19 @@ On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the 
 15 of the 31 codes can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 5 of the 15 have other differences at the other address on Ibex `opentitan`. With the mode on, 3 of them differ at only one of the two addresses. Two of these are `ct_add128`. So a timing test of one build can pass and the next build fail without a change in this function.
 
 If all 15 begin at 2 modulo 4, the mode exposes 13 of the 31 codes and hides 2.
+
+## The compiler
+
+The main setting again, for each version of clang on its own. A code that two versions make is counted for both.
+
+| clang | Codes that branch | Exposed / hidden |
+| --- | --- | --- |
+| 15.0.6 | 16 | 6 / 1 |
+| 17.0.6 | 6 | 3 / 1 |
+| 18.1.3 | 7 | 4 / 1 |
+| 23.1.7 | 7 | 4 / 1 |
+
+The oldest version makes 16 of the 31 codes, and no other version makes any of these. It branches in 9 of the 17 functions. The newer ones do so in 2 or 3: `ct_cmovznz_u64` and `ct_add128`, and with 18.1.3 and 23.1.7 also `ct_sel_and_or`.
 
 ## Path and time
 

@@ -1,5 +1,5 @@
 {
-  "comment": "Everything that is fetched and never copied into this repository. tools/fetch.py checks out exactly these commits.",
+  "comment": "The repositories that are fetched when a command needs them. tools/fetch.py checks out exactly these commits.",
   "ibex": {
     "url": "https://github.com/lowRISC/ibex",
     "commit": "85b41d552f14f17c3ef7e45d49f92fa216289785",

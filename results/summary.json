@@ -40,6 +40,52 @@
    "functions": 1
   }
  },
+ "main result by compiler": {
+  "clang15": {
+   "codes": 16,
+   "differ off": 7,
+   "differ on": 12,
+   "exposed": 6,
+   "hidden": 1,
+   "both": 6,
+   "none": 3,
+   "of no other compiler": 16,
+   "functions": 9
+  },
+  "clang17": {
+   "codes": 6,
+   "differ off": 3,
+   "differ on": 5,
+   "exposed": 3,
+   "hidden": 1,
+   "both": 2,
+   "none": 0,
+   "of no other compiler": 2,
+   "functions": 2
+  },
+  "clang18": {
+   "codes": 7,
+   "differ off": 3,
+   "differ on": 6,
+   "exposed": 4,
+   "hidden": 1,
+   "both": 2,
+   "none": 0,
+   "of no other compiler": 2,
+   "functions": 3
+  },
+  "clang23": {
+   "codes": 7,
+   "differ off": 3,
+   "differ on": 6,
+   "exposed": 4,
+   "hidden": 1,
+   "both": 2,
+   "none": 0,
+   "of no other compiler": 6,
+   "functions": 3
+  }
+ },
  "exposed codes by executed branches on the secret": {
   "1": {
    "codes": 7,

@@ -1,14 +1,16 @@
 # The second way
 
-This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares the programs, the inputs and the definition of a count with the rest of the repository, but no code. The exception is `compare.py`, which reads the tables of both ways.
+This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares the programs, the inputs, the definition of a count and the choice of the two secrets that a difference compares with the rest of the repository, but no code. The exception is `compare.py`, which reads the tables of both ways.
 
 | | First way | Second way |
-|---|---|---|
-| Simulator | Verilator | CXXRTL, the C++ back end of Yosys |
-| Reads SystemVerilog with | the front end of Verilator | the front end `read_slang` of Yosys |
-| Program around the function | `bench/runner.S` | `start/start.S`, other addresses, other instructions |
-| Model of the instructions | `ctcycles/isa.py` | `rv32.py` |
-| Paths, pairs and verdicts | `ctcycles/` | `paths.py` |
+| --- | --- | --- |
+| Core runs in | Verilator | CXXRTL |
+| Read with | Verilator | `read_slang` |
+| Start code | `runner.S` | `start.S` |
+| Model | `isa.py` | `rv32.py` |
+| Verdicts | `ctcycles/` | `paths.py` |
+
+CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The two start programs call the function from other addresses with other instructions. A model of the instructions gives the paths and the expected outputs.
 
 `compare.py` holds the two against each other: every count of every input on Ibex `opentitan` and on CV32E40S, with the mode off and on, and every verdict.
 

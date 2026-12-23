@@ -283,6 +283,18 @@ def codes_that_differ(chosen, target, wait, call):
             "hidden": found[True, False], "both": found[True, True], "none": found[False, False]}
 
 
+def main_result_by_compiler():
+    """The main result for each compiler on its own. A code that two of them make counts for both."""
+    out = {}
+    makers = {cell.program.name: {build.compiler for build in cell.program.builds} for cell in branching(0)}
+    for compiler in sorted(set().union(*makers.values())):
+        chosen = [cell for cell in branching(0) if compiler in makers[cell.program.name]]
+        out[compiler] = {**codes_that_differ(chosen, MAIN, 0, -1),
+                         "of no other compiler": sum(makers[cell.program.name] == {compiler} for cell in chosen),
+                         "functions": len({cell.program.function for cell in chosen})}
+    return out
+
+
 def prediction_numbers():
     """How many counts each rule predicted and missed, by group of programs."""
     out = {}
@@ -368,6 +380,7 @@ def summary(differences_table, repairs_table):
         "functions": len({p.function for p in plain}),
         "main result": codes_that_differ(branching(0), MAIN, 0, -1),
         "main result in builds and functions": builds_and_functions_by_word(),
+        "main result by compiler": main_result_by_compiler(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "exposed codes by function": exposed_codes_by_function(),
         "hidden codes that stay hidden, by extra cycles per fetch": hidden_codes_with_slower_memory(),
