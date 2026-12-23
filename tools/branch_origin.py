@@ -5,13 +5,16 @@ For ct_add128 as the corpus has it, with a barrier, and as repairs/ writes it, t
 decisions in the optimised intermediate code of the compiler and the conditional branches in the
 machine code. A barrier in the source works on the intermediate code. A branch that is missing
 there and present in the machine code was made later, when the compiler chose the instructions.
-Writes results/origin.tsv.
+Writes results/origin.tsv. A function with a decision that every optimiser keeps shows first that
+the count can find one.
 
 Usage: third_party/constant-time-mcu/.venv/bin/python tools/branch_origin.py [--check]
 """
 import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import make_corpus as corpus
 from ctcycles import isa, programs
@@ -21,6 +24,8 @@ OUTPUT = programs.ROOT / "results/origin.tsv"
 PROFILE = profiles.PROFILES[corpus.PROFILE]
 DECISION = re.compile(r"^\s*(?:br i1|switch) |= select |= .*\bcall .*@llvm\.[su](?:min|max)\.", re.M)
 SOURCE = corpus.CORPUS / "corpus/tierA/a13_add128.c"
+LEVELS = ("-O1", "-O2", "-O3", "-Os", "-Oz")
+ONE_DECISION = "unsigned smaller(unsigned a, unsigned b) { return a < b ? a : b; }\n"
 
 
 def decisions_in_intermediate_code(source, compiler, level, defines=()):
@@ -28,6 +33,16 @@ def decisions_in_intermediate_code(source, compiler, level, defines=()):
     text = subprocess.run([toolchains.compiler_path(compiler), *flags, "-S", "-emit-llvm", source, "-o", "-"],
                           check=True, capture_output=True, text=True, env=toolchains.tool_env()).stdout
     return len(DECISION.findall(text))
+
+
+def check_the_count():
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "smaller.c"
+        source.write_text(ONE_DECISION)
+        for compiler in corpus.COMPILER_NAMES:
+            for level in LEVELS:
+                if decisions_in_intermediate_code(source, compiler, level) != 1:
+                    raise SystemExit(f"no decision found where there is one: {compiler} {level}")
 
 
 def branches_in_machine_code(program):
@@ -48,14 +63,14 @@ def table():
     rows = [("variant", "compiler", "level", "decisions in intermediate code", "branches in machine code")]
     for variant, (source, defines) in sources.items():
         for compiler, short in corpus.COMPILER_NAMES.items():
-            for level in ("O1", "O2", "O3", "Os", "Oz"):
-                rows.append((variant, short, f"-{level}",
-                             decisions_in_intermediate_code(source, compiler, f"-{level}", defines),
-                             branches_in_machine_code(built[programs.Build(short, f"-{level}", variant)])))
+            for level in LEVELS:
+                rows.append((variant, short, level, decisions_in_intermediate_code(source, compiler, level, defines),
+                             branches_in_machine_code(built[programs.Build(short, level, variant)])))
     return "\n".join("\t".join(map(str, row)) for row in rows) + "\n"
 
 
 def main():
+    check_the_count()
     text = table()
     if "--check" not in sys.argv:
         OUTPUT.write_text(text)
