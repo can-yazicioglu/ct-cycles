@@ -3,8 +3,8 @@
 
 Each fault changes one place in a copy of this repository. The command next to it has to fail, and
 its output has to contain the words that name the reason, so that a check which fails for another
-reason does not count. Before that, the same command has to pass on a copy without a fault.
-Writes results/faults.tsv.
+reason does not count. Before that, the same command has to pass on a copy without a fault. A copy
+stays in build/faults only if its fault was not caught. Writes results/faults.tsv.
 
 Usage: python3 tools/plant_faults.py [--check] [name ...]      (needs the packages in requirements.txt)
        python3 tools/plant_faults.py --table                   does the table belong to this list?
@@ -271,7 +271,10 @@ def plant(fault, passed):
     code, output = run(fault.command, folder)
     if not code:
         return "MISSED"
-    return "caught" if re.search(fault.reason, output) else "failed for another reason:\n" + output[-2000:]
+    if not re.search(fault.reason, output):
+        return "failed for another reason:\n" + output[-2000:]
+    shutil.rmtree(folder)
+    return "caught"
 
 
 def check_table():
@@ -306,6 +309,7 @@ def main():
         print(f"{fault.layer:9} {fault.name:26} {answer}", flush=True)
         status |= answer != "caught"
         rows.append((fault.layer, fault.name, fault.what, shown(fault), answer.splitlines()[0]))
+    shutil.rmtree(COPIES / "none")
     print(f"{sum(row[-1] == 'caught' for row in rows)} of {len(chosen)} faults caught")
     if not options.check and len(chosen) == len(FAULTS) and not status:
         OUTPUT.write_text("\n".join("\t".join(row) for row in rows) + "\n")

@@ -26,13 +26,17 @@ TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache ibex-opentitan-overlap
 CTMCU := third_party/constant-time-mcu
 SEED := 1
 
-.PHONY: demo cores check tests numbers verify sample all crosscheck faults formal fresh corpus
+.PHONY: demo cores packages check tests numbers verify sample all crosscheck faults formal fresh corpus
 
 demo:
 	$(PYTHON) tools/demo.py
 
 cores:
 	$(PYTHON) tools/download.py ibex cv32e40s hazard3
+
+packages:
+	@$(PYTHON) -c "import yowasp_yosys, z3" 2> /dev/null || \
+		{ echo "This needs the Python packages of requirements.txt. The top of the Makefile says how to install them."; exit 1; }
 
 check: tests numbers
 
@@ -64,15 +68,15 @@ all: cores
 	$(PYTHON) tools/make_figure.py
 	$(PYTHON) tools/check_claims.py --write
 
-crosscheck: cores
+crosscheck: packages cores
 	$(PYTHON) crosscheck/build.py
 	$(PYTHON) crosscheck/run.py --check
 	$(PYTHON) crosscheck/compare.py
 
-faults: cores
+faults: packages cores
 	$(PYTHON) tools/plant_faults.py
 
-formal: cores
+formal: packages cores
 	$(PYTHON) formal/prove.py --check
 
 fresh: cores

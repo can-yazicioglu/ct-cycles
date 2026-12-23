@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -131,6 +132,9 @@ def main():
     jobs = parser.parse_args().jobs
 
     sources = json.loads((ROOT / "config/sources.json").read_text())
+    missing = [tool for tool in (COMPILER[0], ASSEMBLER[0], "llvm-objcopy") if not shutil.which(tool)]
+    if missing:
+        raise SystemExit(f"missing: {', '.join(missing)} (on Ubuntu 24.04: apt-get install clang llvm)")
     for core in CORES:
         # Yosys runs in a sandbox that does not follow links, so it gets resolved paths.
         tree = (ROOT / "third_party" / core.source).resolve()
