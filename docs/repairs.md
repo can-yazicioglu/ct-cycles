@@ -27,29 +27,33 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 
 **A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved: from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
+OpenTitan's library guards its select in the same way, for the same reason ([sources.md](sources.md), Compilers).
+
 **`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
 
 ```c
 x[0] += y[0];
-uint64_t carry = barrier(x[0] < y[0]);
+uint64_t carry =
+    barrier(x[0] < y[0]);
 x[1] += y[1] + carry;
 ```
 
-RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory in all 20.
+RV32 has no instruction that compares 64 bits. The compiler splits the comparison into its halves: if the upper halves are equal, compare the lower ones, otherwise the upper ones. This "if" becomes a branch. It is made while the compiler chooses the instructions. Its optimised intermediate code contains no branch and no select in any of the 20 builds ([tools/branch_origin.py](../tools/branch_origin.py)). So a barrier behind the comparison comes too late, and a barrier in front of it does not help either, because the comparison itself is the problem. With barrier and mode together the difference is gone at start address 0 as long as memory answers at once. It is back in all 15 builds that can begin at 2, and with slower memory and no cache in all 20.
 
-**What works is not to compare.** [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
+**What works is not to compare.** Frank Denis gives similar advice for this kind of addition ([sources.md](sources.md), Compilers). [repairs/add128_halves.c](../repairs/add128_halves.c) adds the lower words in two halves of 32 bits and lets each half leave its carry in the upper part of a 64-bit number:
 
 ```c
-uint64_t low  = (x[0] & 0xffffffff)
-              + (y[0] & 0xffffffff);
-uint64_t high = (x[0] >> 32)
-              + (y[0] >> 32)
-              + (low >> 32);
+uint64_t low, high;
+low   = x[0] & 0xffffffff;
+low  += y[0] & 0xffffffff;
+high  = x[0] >> 32;
+high += y[0] >> 32;
+high += low >> 32;
 ```
 
 All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.
 
-**Two equal arms.** Without a cache the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump ([rule.md](rule.md)). A compiler gives no such promise, so this is a way for assembly code only. It equals the total time and nothing else.
+**Two equal arms.** With memory that answers at once and no cache, the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump. Slower memory asks for more, and with a cache it is not enough ([rule.md](rule.md)). The compilers used here do not make such arms on purpose. Winderix and others built a compiler that does, for another processor ([sources.md](sources.md), Balanced branches). All this equals the total time and nothing else.
 
 ## A rule for firmware
 

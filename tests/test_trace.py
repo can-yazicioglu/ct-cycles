@@ -22,10 +22,19 @@ class Secrets(unittest.TestCase):
         branches = [s for s in cell.paths[0].steps if s.instruction.kind == "branch"]
         self.assertEqual({s.secret for s in branches}, {True, False})
 
-    def test_no_address_and_no_factor_is_computed_from_a_secret(self):
+    def test_no_address_is_computed_from_a_secret_and_nothing_multiplies_or_divides(self):
         """So in the corpus only branches can make the time depend on a secret."""
         for cell in self.cells:
-            self.assertEqual(secret_steps(cell, "load", "store", "mul", "div"), [], cell.program.name)
+            self.assertEqual(secret_steps(cell, "load", "store"), [], cell.program.name)
+            kinds = {s.instruction.kind for p in cell.paths for s in p.steps}
+            self.assertLessEqual(kinds, {"alu", "load", "store", "branch", "jump"}, cell.program.name)
+
+    def test_no_code_has_two_equal_arms(self):
+        """Two paths of one code never execute the same instructions in the same order, even if only
+        the names of the instructions are compared."""
+        for cell in self.cells:
+            by_name = {tuple(s.instruction.name for s in p.steps) for p in cell.paths}
+            self.assertEqual(len(by_name), len(cell.paths), cell.program.name)
 
     def test_a_branch_on_a_secret_can_choose_an_address(self):
         """The compiler turns the choice between two words into one between two pointers. Then the

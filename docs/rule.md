@@ -14,7 +14,7 @@ clang 18.1.3 compiles `ct_sel_and_or`, which selects one of two words with a mas
 1:  ret
 ```
 
-The `andi` takes the secret bit, and `beqz` branches on it. If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once:
+Frank Denis showed the same compilation ([sources.md](sources.md), Compilers). The `andi` takes the secret bit, and `beqz` branches on it. If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs. On Ibex in its configuration `opentitan`, with memory that answers at once:
 
 | Cycles | bit 0, taken | bit 1, falls through |
 | --- | --- | --- |
@@ -58,31 +58,38 @@ So switching the mode on changes the difference between two paths in one way onl
 
 **Where the costs are documented**
 - Ibex, `doc/03_reference/pipeline_details.rst`: arithmetic, load, store, jump and branch for the two-stage pipeline of `small`, and the effect of the branch target unit. The manual says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The source file `rtl/ibex_id_stage.sv` says that with the mode on every branch takes two cycles in the decode stage. `doc/03_reference/instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only.
-- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
+- CV32E40S, `docs/user_manual/source/pipeline.rst`: all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
 - Hazard3, `doc/sections/instruction_timings.adoc`: all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
 
-[ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions in every mix of widths and alignments.
+[ctcycles/rule.py](../ctcycles/rule.py) holds the list. The programs `cost.*` check each entry, and the programs `sweep.*` check branches over 0 to 8 instructions, for every width of the branch, of the skipped instructions and of the target, at both start addresses.
 
 ## When the mode hides a branch
 
-With the mode on, the core fetches anew behind every branch and charges it alike. What is left is the code on the two paths. If both arms hold the same instructions in the same encoding, begin at the same address modulo 4 and end with a jump, the core does the same on both paths.
+With the mode on a branch costs the same either way, and the core fetches anew behind it. What is left is the work on the two sides. So the mode hides a branch whose two sides take equally long.
 
-384 programs try this. They have 24 arms of one to six additions, loads and multiplications, narrow and wide, and place the two copies of an arm at every pair of even addresses modulo 8. How often both paths take the same time, with the mode off and on, out of 768 cases for all four memory speeds:
+**This can be a coincidence.** The 3 hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one cycle for the loaded value. With slower memory and no cache the two sides differ again.
 
-| Equal time, off → on | same address modulo 4 | another address |
+**It is no coincidence if both arms are the same**, with the same instructions in the same encoding and a jump at the end of each. No code of the corpus has two such arms. Where they stand still matters, because a core fetches words and not instructions. 600 programs try this. They have 30 arms of one to 13 instructions, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8. How often both paths take the same time with the mode on:
+
+| Where the two arms stand | Ibex | CV32E40S |
 | --- | --- | --- |
-| Ibex `opentitan` | 0 → 768 | 0 → 384 |
-| the same, warm cache | 16 → 739 | 22 → 374 |
-| CV32E40S | 0 → 768 | 8 → 376 |
-| CV32E40S without PC hardening | 0 → 768 | 0 → 376 |
+| **Memory at once** |  |  |
+| same address modulo 4 | 360 of 360 | 360 of 360 |
+| another address | 104 of 240 | 104 of 240 |
+| **Slower memory** |  |  |
+| same address modulo 8, same words behind | 360 of 360 | 360 of 360 |
+| the others with the same address modulo 4 | 694 of 720 | 716 of 720 |
+| another address | 340 of 720 | 288 of 720 |
 
-With the cache off the mode hides the branch in every case with the same alignment. With the mode off it is never hidden there. With the cache on, some of these cases differ even in the second call.
+This is Ibex `opentitan` with the cache off and CV32E40S as after reset. CV32E40S without PC hardening gives the same numbers. With the mode off, two arms at the same address modulo 4 never take the same time.
 
-Arms that do the same work in another way are not enough. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([promises.md](promises.md), Controls). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart.
+With slower memory it also counts what a core fetches ahead. Ibex fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words behind an arm matter as well. With the cache on none of these conditions is enough. Even with the same address modulo 8 and the same words behind, both paths take the same time in 304 of 480 cases in the first call and in 382 of 480 in the second.
+
+Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower memory ([promises.md](promises.md), Controls). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources.md](sources.md), Balanced branches).
 
 ## Slower memory
 
-The memory of the test bench serves one fetch at a time. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache. The time then counts fetched words, not instructions.
+The memory of the test bench serves one fetch at a time. When a fetch takes longer, the core waits for words, and the list of costs is not enough. [ctcycles/fetch.py](../ctcycles/fetch.py) replays a path cycle by cycle and adds what the source code of each core says about fetching: how many words it keeps, when it asks for the next one, and that a request on the bus cannot be taken back. On CV32E40S it also knows one more wait, behind a load that overwrites the register with its own address. From two extra cycles per fetch on, every difference in the corpus is a whole number of fetches, as long as there is no cache. The time then counts fetched words, not instructions.
 
 Hazard3 has an optional branch predictor with one entry. It makes the cost of a branch depend on the past, so the simple rule fails there. The replay knows the predictor and does not.
 
@@ -93,17 +100,21 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 | Programs | Simple rule | Replay |
 | --- | --- | --- |
 | Corpus | 0 of 2,328 | 0 of 11,640 |
-| Corpus with value barriers | 0 of 1,968 | 0 of 9,840 |
+| Corpus with value barriers | 0 of 1,840 | 0 of 9,200 |
 | Other ways to write `ct_add128` | 0 of 192 | 0 of 960 |
-| Two equal arms | 0 of 6,144 | 0 of 30,720 |
-| Random programs | 0 of 2,256 | 0 of 11,280 |
+| Two equal arms | 0 of 8,320 | 0 of 41,600 |
+| Random programs | 0 of 3,264 | 0 of 16,320 |
 | Single instructions | 0 of 368 | 0 of 1,840 |
 | Sweep | 0 of 2,176 | 0 of 10,880 |
 | Controls | 10 of 190 | 13 of 936 |
 
 The simple rule is counted here without the branch predictor of Hazard3. With it, 302 of 582 counts of the corpus are wrong.
 
-The costs and the replay were completed on the small programs and on the corpus. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs was used for them. The random programs are the hardest test, because nobody chose them. They are 50 sequences of additions, loads, stores and multiplications with branches, jumps and calls between them. Of the 229 pairs of a barrier program and a start address, 213 hold machine code that the corpus does not have.
+The costs and the replay were completed on the small programs, on the corpus and on other random programs that are not part of this repository. No count of the programs with barriers, of the rewritten ones, of the equal arms or of the random programs here was used for them.
+
+The random programs are the hardest test, because nobody chose them. They are 100 sequences of additions, loads, stores and multiplications with branches, jumps, calls and loops between them. Each has a style of its own. Long runs of narrow instructions that often wait for a loaded value let a core fetch as far ahead as it can. `make fresh SEED=7` draws new ones with another seed and tries both rules on them ([tools/fresh_programs.py](../tools/fresh_programs.py)).
+
+Of the 229 pairs of a barrier program and a start address, 16 have the machine code of a plain build. The corpus already counts them, so they are left out here.
 
 **The only misses** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 

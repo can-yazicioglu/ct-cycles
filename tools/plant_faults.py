@@ -133,7 +133,7 @@ FAULTS = (
           without_inputs("ct_add128", ("i0", "i1", "equal27", "equal28", "equal29", "equal30")),
           tested("test_trace.Secrets"), "FAIL: test_every_branch_on_a_secret_was_seen_in_both_directions"),
     # ---- the functional model
-    Fault("offset-misread", "model", "Two bits in the offset of a compressed branch are swapped.",
+    Fault("offset-misread", "model", "A bit in the offset of a compressed branch lands in the wrong place.",
           "ctcycles/isa.py", swap("(12, 12, 8), (6, 5, 6), (2, 2, 5)", "(12, 12, 8), (6, 5, 6), (2, 2, 4)"),
           tested("test_isa"), "FAIL: test_"),
     Fault("signed-comparison", "model", "sltu compares its operands as signed numbers.", "ctcycles/isa.py",
@@ -165,6 +165,9 @@ FAULTS = (
     Fault("queue-too-long", "rule", "The queue of Ibex small holds four words instead of three.",
           "ctcycles/fetch.py", swap("queue.asked - queue.head // 4 < 3", "queue.asked - queue.head // 4 < 4"),
           PREDICTED, "DIFFERENT"),
+    Fault("line-freed-early", "rule", "Ibex opentitan can use a line buffer again one cycle too early.",
+          "ctcycles/fetch.py", swap("queue.left.get(2 * line + 1, now) + 2", "queue.left.get(2 * line + 1, now) + 1"),
+          PREDICTED, "DIFFERENT"),
     Fault("request-taken-back", "rule", "A core can take back a request that the memory has not accepted.",
           "ctcycles/fetch.py",
           swap("            queue, asks = Queue(redirect[1], memory), True\n",
@@ -173,6 +176,9 @@ FAULTS = (
     Fault("predictor-not-cleared", "rule", "The branch predictor of Hazard3 keeps an entry that was wrong.",
           "ctcycles/fetch.py", swap("                elif not step.taken:\n                    prediction = None\n", ""),
           PREDICTED, "DIFFERENT"),
+    Fault("prediction-too-early", "rule",
+          "The branch predictor of Hazard3 also acts when the core fetches only what lies behind the branch.",
+          "ctcycles/fetch.py", swap("not split and not passed:", "not split:"), PREDICTED, "DIFFERENT"),
     # ---- the report
     Fault("sign-ignored", "report", "A difference that turns its sign is not noticed.", "ctcycles/report.py",
           swap("if (off < 0) != (on < 0):", "if False:"),
@@ -186,11 +192,11 @@ FAULTS = (
                "return bool(pairs.pair_of(cell)) and difference(group, target, cell, mode, wait, call) != 0"),
           tested("test_report.Summary"), "FAIL: test_the_time_depends_on_the_secret_if_any_two_secrets_differ"),
     Fault("alignment-misjudged", "report", "Equal arms count as aligned alike if the first one is word aligned.",
-          "ctcycles/report.py", swap("if (first - second) % 4 == 0 else", "if first % 4 == 0 else"),
-          REPORTED + CLAIMED, "README.md: not found: Equal arms do stay hidden"),
+          "ctcycles/report.py", swap("aligned = (int(first) - int(second)) % 4 == 0", "aligned = int(first) % 4 == 0"),
+          REPORTED + CLAIMED, "docs/rule.md: this table is not the one of the results:\n. Where the two arms stand"),
     Fault("wrong-pair", "report", "Index 14 of a table is taken for the largest one.", "ctcycles/pairs.py",
           swap('{0: "smallest", 15: "largest"}', '{0: "smallest", 14: "largest"}'),
-          REPORTED + SECOND, "differ"),
+          REPORTED + SECOND, "verdicts: [0-9]+ of [0-9]+ differ"),
     # ---- the published numbers
     Fault("count-edited", "results", "One count in a table is changed by one.", "results/corpus/hazard3-parameters.tsv",
           one_more(r"ct_csubq\.clang15-O1\t0\t0\t"), measured("corpus", SMALL), "DIFFERENT"),
@@ -213,6 +219,9 @@ FAULTS = (
           "formal/pair.sv", swap("is_free = (`FREE >> code) & 1'b1;", "is_free = 1'b0;"),
           PROVED, "differs from the new answers"),
 )
+
+
+LAYERS = tuple(dict.fromkeys(fault.layer for fault in FAULTS))
 
 
 def copy_of(name, own_build):
@@ -273,11 +282,14 @@ def shown(fault):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("names", nargs="*", help="only these faults")
+    parser.add_argument("names", nargs="*", help="only these faults", metavar="name")
     parser.add_argument("--check", action="store_true", help="do not write the table")
-    parser.add_argument("--without", nargs="*", default=[], help="leave out these layers")
+    parser.add_argument("--without", nargs="*", default=[], choices=LAYERS, help="leave out these layers")
     parser.add_argument("--table", action="store_true", help="plant nothing, compare the table with this list")
     options = parser.parse_args()
+    unknown = set(options.names) - {f.name for f in FAULTS}
+    if unknown:
+        parser.error(f"no such fault: {' '.join(sorted(unknown))}")
     if options.table:
         return check_table()
     chosen = [f for f in FAULTS if (not options.names or f.name in options.names) and f.layer not in options.without]

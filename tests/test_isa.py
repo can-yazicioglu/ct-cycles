@@ -110,11 +110,12 @@ class DecoderAgreesWithLlvm(unittest.TestCase):
         return seen
 
     def test_every_program(self):
-        seen = 0
-        for program in programs.load_programs("corpus"):
-            for code in program.code.values():
-                seen += self.check(code.segments[0][1])
-        self.assertGreater(seen, 10_000)
+        """All code in programs/, with the helpers that a compiler calls, in one piece for each file.
+        Every part ends with a whole instruction, so the next one begins at the right place."""
+        for name, least in (("corpus", 10_000), ("assembly", 10_000)):
+            code = b"".join(data for program in programs.load_programs(name) for c in program.code.values()
+                            for address, data in c.segments if address < layout.DATA_BASE)
+            self.assertGreater(self.check(code), least)
 
     def test_every_compressed_encoding(self):
         """All 49,152 half-words that are not the first half of a longer instruction."""

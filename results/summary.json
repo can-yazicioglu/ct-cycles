@@ -54,6 +54,12 @@
    ]
   }
  },
+ "exposed codes by function": {
+  "ct_cmovznz_u64": 9,
+  "ct_decompose_wrap": 1,
+  "ct_sel_and_or": 3,
+  "ct_xts_double": 1
+ },
  "hidden codes that stay hidden, by extra cycles per fetch": {
   "0": 3,
   "1": 0,
@@ -256,7 +262,11 @@
   "ibex-opentitan, 0 wait states": {
    "codes": 15,
    "other differences": 5,
-   "mode on, differ at one start only": 3,
+   "mode on, differ at one start only": [
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang17-O1",
+    "ct_add128.clang23-O1"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 15,
@@ -270,7 +280,15 @@
   "ibex-opentitan, 1 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 26,
@@ -284,7 +302,15 @@
   "ibex-opentitan, 2 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 25,
@@ -298,7 +324,15 @@
   "ibex-opentitan, 3 wait states": {
    "codes": 15,
    "other differences": 11,
-   "mode on, differ at one start only": 7,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 25,
@@ -312,7 +346,11 @@
   "cv32e40s, 0 wait states": {
    "codes": 15,
    "other differences": 5,
-   "mode on, differ at one start only": 3,
+   "mode on, differ at one start only": [
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_add128.clang17-O1",
+    "ct_add128.clang23-O1"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 15,
@@ -326,7 +364,16 @@
   "cv32e40s, 1 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang18-O1",
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 27,
@@ -340,7 +387,16 @@
   "cv32e40s, 2 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang18-O1",
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 26,
@@ -354,7 +410,16 @@
   "cv32e40s, 3 wait states": {
    "codes": 15,
    "other differences": 15,
-   "mode on, differ at one start only": 8,
+   "mode on, differ at one start only": [
+    "ct_sel_and_or.clang18-O1",
+    "ct_sel_and_or.clang23-O1",
+    "ct_cmovznz_u64.clang17-O3",
+    "ct_cmovznz_u64.clang17-Os",
+    "ct_cmovznz_u64.clang17-Oz",
+    "ct_cmovznz_u64.clang18-Os",
+    "ct_cmovznz_u64.clang23-O3",
+    "ct_cmovznz_u64.clang23-Oz"
+   ],
    "all codes, these at 2": {
     "codes": 31,
     "differ off": 26,
@@ -368,63 +433,163 @@
  },
  "equal arms": {
   "ibex-opentitan, call any": {
-   "same alignment": {
-    "pairs": 768,
+   "aligned, memory at once": {
+    "cases": 240,
     "off": 0,
-    "on": 768
+    "on": 240
    },
-   "another alignment": {
-    "pairs": 768,
+   "aligned, slower memory": {
+    "cases": 720,
     "off": 0,
-    "on": 384
+    "on": 694
+   },
+   "elsewhere, memory at once": {
+    "cases": 240,
+    "off": 0,
+    "on": 104
+   },
+   "elsewhere, slower memory": {
+    "cases": 720,
+    "off": 0,
+    "on": 340
+   },
+   "alike, memory at once": {
+    "cases": 120,
+    "off": 0,
+    "on": 120
+   },
+   "alike, slower memory": {
+    "cases": 360,
+    "off": 0,
+    "on": 360
    }
   },
   "ibex-opentitan-cache, call 1": {
-   "same alignment": {
-    "pairs": 768,
-    "off": 0,
-    "on": 403
+   "aligned, memory at once": {
+    "cases": 240,
+    "off": 1,
+    "on": 60
    },
-   "another alignment": {
-    "pairs": 768,
-    "off": 6,
-    "on": 377
+   "aligned, slower memory": {
+    "cases": 720,
+    "off": 0,
+    "on": 416
+   },
+   "elsewhere, memory at once": {
+    "cases": 240,
+    "off": 3,
+    "on": 52
+   },
+   "elsewhere, slower memory": {
+    "cases": 720,
+    "off": 4,
+    "on": 383
+   },
+   "alike, memory at once": {
+    "cases": 120,
+    "off": 0,
+    "on": 33
+   },
+   "alike, slower memory": {
+    "cases": 360,
+    "off": 0,
+    "on": 271
    }
   },
   "ibex-opentitan-cache, call 2": {
-   "same alignment": {
-    "pairs": 768,
-    "off": 16,
-    "on": 739
+   "aligned, memory at once": {
+    "cases": 240,
+    "off": 9,
+    "on": 225
    },
-   "another alignment": {
-    "pairs": 768,
-    "off": 22,
-    "on": 374
+   "aligned, slower memory": {
+    "cases": 720,
+    "off": 11,
+    "on": 672
+   },
+   "elsewhere, memory at once": {
+    "cases": 240,
+    "off": 15,
+    "on": 100
+   },
+   "elsewhere, slower memory": {
+    "cases": 720,
+    "off": 7,
+    "on": 327
+   },
+   "alike, memory at once": {
+    "cases": 120,
+    "off": 1,
+    "on": 67
+   },
+   "alike, slower memory": {
+    "cases": 360,
+    "off": 7,
+    "on": 315
    }
   },
   "cv32e40s, call any": {
-   "same alignment": {
-    "pairs": 768,
+   "aligned, memory at once": {
+    "cases": 240,
     "off": 0,
-    "on": 768
+    "on": 240
    },
-   "another alignment": {
-    "pairs": 768,
+   "aligned, slower memory": {
+    "cases": 720,
+    "off": 0,
+    "on": 716
+   },
+   "elsewhere, memory at once": {
+    "cases": 240,
+    "off": 0,
+    "on": 104
+   },
+   "elsewhere, slower memory": {
+    "cases": 720,
     "off": 8,
-    "on": 376
+    "on": 288
+   },
+   "alike, memory at once": {
+    "cases": 120,
+    "off": 0,
+    "on": 120
+   },
+   "alike, slower memory": {
+    "cases": 360,
+    "off": 0,
+    "on": 360
    }
   },
   "cv32e40s-unhardened-pc, call any": {
-   "same alignment": {
-    "pairs": 768,
+   "aligned, memory at once": {
+    "cases": 240,
     "off": 0,
-    "on": 768
+    "on": 240
    },
-   "another alignment": {
-    "pairs": 768,
+   "aligned, slower memory": {
+    "cases": 720,
     "off": 0,
-    "on": 376
+    "on": 716
+   },
+   "elsewhere, memory at once": {
+    "cases": 240,
+    "off": 0,
+    "on": 104
+   },
+   "elsewhere, slower memory": {
+    "cases": 720,
+    "off": 0,
+    "on": 288
+   },
+   "alike, memory at once": {
+    "cases": 120,
+    "off": 0,
+    "on": 120
+   },
+   "alike, slower memory": {
+    "cases": 360,
+    "off": 0,
+    "on": 360
    }
   }
  },
@@ -498,27 +663,27 @@
    0
   ],
   "costs arms": [
-   6144,
+   8320,
    0
   ],
   "costs arms with a branch predictor": [
-   1536,
+   2080,
    0
   ],
   "fetch arms": [
-   30720,
+   41600,
    0
   ],
   "costs random": [
-   2256,
+   3264,
    0
   ],
   "costs random with a branch predictor": [
-   564,
-   0
+   816,
+   99
   ],
   "fetch random": [
-   11280,
+   16320,
    0
   ],
   "costs control": [
@@ -546,15 +711,15 @@
    0
   ],
   "costs barrier": [
-   1968,
+   1840,
    0
   ],
   "costs barrier with a branch predictor": [
-   492,
-   212
+   460,
+   188
   ],
   "fetch barrier": [
-   9840,
+   9200,
    0
   ],
   "costs repair": [

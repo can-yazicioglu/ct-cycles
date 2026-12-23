@@ -98,22 +98,42 @@ class Instructions(unittest.TestCase):
 class EqualArms(unittest.TestCase):
     """Two arms with the same instructions, read straight from the tables. No cache."""
 
-    def test_the_mode_hides_the_branch_if_the_arms_begin_at_the_same_alignment(self):
-        for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
-            table = {(r["program"], r["path"]): r for r in rows(f"arms/{target}.tsv")}
-            unequal = 0
-            for (program, path), row in table.items():
-                if path == "1":
-                    continue
-                other = table[program, "1"]
-                first, second = (int(at) % 4 for at in program.split(".")[2:])
+    TARGETS = ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc")
+
+    def pairs(self, target):
+        """The name of each program, where its arms begin, and the counts of its two paths."""
+        table = {(r["program"], r["path"]): r for r in rows(f"arms/{target}.tsv")}
+        for program in dict.fromkeys(name for name, _ in table):
+            first, second, *alike = program.split(".")[2:]
+            yield program, int(first) - int(second), bool(alike), table[program, "0"], table[program, "1"]
+
+    def test_the_same_address_modulo_4_is_enough_if_memory_answers_at_once(self):
+        for target in self.TARGETS:
+            others = 0
+            for program, distance, _, a, b in self.pairs(target):
+                if distance % 4 == 0:
+                    self.assertEqual(a["on.0"], b["on.0"], (target, program))
+                else:
+                    others += a["on.0"] != b["on.0"]
+            self.assertGreater(others, 0, target)
+
+    def test_slower_memory_also_asks_for_the_same_lines_and_the_same_words_behind(self):
+        for target in self.TARGETS:
+            others = 0
+            for program, distance, alike, a, b in self.pairs(target):
+                for wait in measure.WAITS[1:]:
+                    if alike:
+                        self.assertEqual(a[f"on.{wait}"], b[f"on.{wait}"], (target, program, wait))
+                    elif distance % 4 == 0:
+                        others += a[f"on.{wait}"] != b[f"on.{wait}"]
+            self.assertGreater(others, 0, target)
+
+    def test_with_the_mode_off_arms_at_the_same_address_modulo_4_always_differ(self):
+        for target in self.TARGETS:
+            for program, distance, _, a, b in self.pairs(target):
                 for wait in measure.WAITS:
-                    if first == second:
-                        self.assertEqual(row[f"on.{wait}"], other[f"on.{wait}"], (target, program, wait))
-                        self.assertNotEqual(row[f"off.{wait}"], other[f"off.{wait}"], (target, program, wait))
-                    else:
-                        unequal += row[f"on.{wait}"] != other[f"on.{wait}"]
-            self.assertGreater(unequal, 0, target)
+                    if distance % 4 == 0:
+                        self.assertNotEqual(a[f"off.{wait}"], b[f"off.{wait}"], (target, program, wait))
 
 
 class SameDifferences(unittest.TestCase):

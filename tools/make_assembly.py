@@ -29,17 +29,17 @@ def assemble(bodies):
     return {name: sections[f".text.{name}"] for name in bodies}
 
 
+def group_of_programs(group, entries):
+    """The programs of one group, as they are stored."""
+    machine_code = assemble({name: body for name, (_, body) in entries.items()})
+    return [programs.Program(
+        name=name, function=function, group=group, builds=(), objects=(), size=len(machine_code[name]),
+        code={s: programs.Code(layout.CODE_BASE + s, ((layout.CODE_BASE + s, machine_code[name]),))
+              for s in assembly.STARTS_OF[group]}) for name, (function, _) in entries.items()]
+
+
 def main():
-    listing = []
-    for group, make in assembly.GROUPS.items():
-        entries = make()
-        machine_code = assemble({name: body for name, (_, body) in entries.items()})
-        for name, (function, _) in entries.items():
-            data = machine_code[name]
-            listing.append(programs.Program(
-                name=name, function=function, group=group, builds=(), objects=(), size=len(data),
-                code={s: programs.Code(layout.CODE_BASE + s, ((layout.CODE_BASE + s, data),))
-                      for s in assembly.STARTS_OF[group]}))
+    listing = [p for group, make in assembly.GROUPS.items() for p in group_of_programs(group, make())]
     text = programs.dump_programs(listing)
     path = programs.FOLDER / "assembly.json"
     if "--check" in sys.argv:

@@ -80,62 +80,95 @@ def sweep_programs():
 
 # What an arm is made of, by letter. A capital letter is a wide instruction.
 PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": compressed("c.lw a3, 0(a1)"),
-         "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a4")}
+         "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a4"),
+         "D": full("divu a5, a2, a4"), "H": full("mulhu a5, a2, a4")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
-          "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu")
+          "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
+          # These hold a core up, so that it fetches far ahead of the instruction it executes.
+          "Lluu", "lulululululua", "DAA", "DH", "Da", "HHaH")
+AHEAD = 16  # half-words, more than any core here fetches ahead
 
 
 def arm_programs():
     """A branch on the secret between two arms that hold the same instructions, each with a jump at
     its end. The name says where the arm that falls through and the other arm begin, modulo 8. The
-    padding stands in front of the branch and behind the jumps, so it adds nothing to one path only."""
-    def padding(at, wanted):
-        return [compressed("c.nop")] * ((wanted - at) % 8 // 2)
+    padding stands in front of the branch and behind the jumps, so it adds nothing to one path only.
+    In the programs with "alike" at the end the same words stand behind both arms, too."""
+    nop, jump = compressed("c.nop"), compressed("c.j 1f")
+    end = ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
 
-    jump, end = compressed("c.j 1f"), ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
+    def padding(at, wanted):
+        return [nop] * ((wanted - at) % 8 // 2)
+
+    def body(shape, first, second, behind):
+        arm = [*(PARTS[letter] for letter in shape), jump, *[nop] * behind]
+        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2 + 2 * behind
+        return [*padding(2, first), compressed("c.beqz a0, 2f"), *arm, *padding(first + size, second),
+                "2:", *arm, *padding(second + size, 0), *end]
+
     out = {}
     for shape in SHAPES:
-        arm = [*(PARTS[letter] for letter in shape), jump]
-        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2
         for first in range(0, 8, 2):
             for second in range(0, 8, 2):
-                body = [*padding(2, first), compressed("c.beqz a0, 2f"), *arm, *padding(first + size, second),
-                        "2:", *arm, *padding(second + size, 0), *end]
-                out[f"arms.{shape}.{first}.{second}"] = "arms", body
+                out[f"arms.{shape}.{first}.{second}"] = "arms", body(shape, first, second, 0)
+            out[f"arms.{shape}.{first}.{first}.alike"] = "arms", body(shape, first, first, AHEAD)
     return out
 
 
 # ---------------------------------------------------------------- random programs
 
-RANDOM_PROGRAMS = 50
+RANDOM_PROGRAMS = 100
 
 
-def random_programs():
-    """Programs that nobody chose. Blocks of additions, loads, stores and multiplications, with a
-    branch, a jump, a call or nothing behind each. All of them lead forward, so every program ends."""
-    r = random.Random(SEED)
-    registers = ("a2", "a3", "a4", "a5", "t1", "t2")
-
-    def either(line):
-        return (compressed if r.random() < 0.6 else full)(line)
-
-    def plain():
-        to, by, memory = r.choice(registers), r.choice(registers), f"{4 * r.randrange(4)}({r.choice(('a1', 'sp'))})"
-        return either(r.choice((
-            f"addi {to}, {by}, {r.randrange(-30, 30)}", f"add {to}, {to}, {by}", f"mv {to}, {by}",
-            f"xor {to}, {by}, {to}", f"sltu {to}, {by}, {to}", f"mul {to}, {by}, {to}", f"lw {to}, {memory}",
-            f"lw {to}, {memory}", f"lbu {to}, {memory}", f"sw {by}, {memory}", f"sh {by}, {memory}")))
+def random_programs(seed=SEED, count=RANDOM_PROGRAMS):
+    """Programs that nobody chose. Pieces of additions, loads, stores and multiplications, with a
+    branch, a jump, a call or nothing behind each. All of them lead forward. Half of the programs have
+    a loop around some pieces. Its counter ends it, unless a branch leaves it earlier.
+    Each program has a style of its own: how long its pieces are, how many of its instructions are
+    narrow, and how often a loaded value is needed at once. Long narrow pieces with many stalls let a
+    core fetch as far ahead as it can."""
+    r = random.Random(seed)
 
     def body(name):
-        blocks, leaves = r.randrange(5, 12), 0
+        longest, narrow, pairs = r.choice((3, 8, 20)), r.choice((0.3, 0.6, 1)), r.choice((0, 0.4, 0.8))
+        registers = ("a2", "a3", "a4", "a5") if narrow == 1 else ("a2", "a3", "a4", "a5", "t1", "t2")
+        blocks, leaves = r.randrange(2, 12 if longest == 3 else 5), 0
+        first = r.randrange(blocks)
+        loop = range(first, r.randrange(first, min(first + 3, blocks)) + 1) if r.random() < 0.5 else ()
+
+        def either(line):
+            return (compressed if r.random() < narrow else full)(line)
+
+        def piece(size):
+            lines = []
+            while len(lines) < size:
+                to, by = r.choice(registers), r.choice(registers)
+                offset, base = 4 * r.randrange(4), r.choice(("a1", "sp"))
+                memory = f"{offset}({base})"
+                if r.random() < 0.05:  # a load that overwrites its own address
+                    lines += [f"mv {to}, {base}", f"lw {to}, {offset}({to})"]
+                elif r.random() < pairs:
+                    lines += [f"lw {to}, {memory}", r.choice((
+                        f"add {by}, {by}, {to}", f"mv {by}, {to}", f"addi {to}, {to}, 1", f"sw {to}, {memory}"))]
+                else:
+                    lines.append(r.choice((
+                        f"addi {to}, {by}, {r.randrange(-30, 30)}", f"add {to}, {to}, {by}", f"mv {to}, {by}",
+                        f"xor {to}, {by}, {to}", f"sltu {to}, {by}, {to}", f"mul {to}, {by}, {to}",
+                        f"lw {to}, {memory}", f"lbu {to}, {memory}", f"sw {by}, {memory}", f"sh {by}, {memory}")))
+            return map(either, lines)
+
         out = [full("addi sp, sp, -32"), full("sw ra, 28(sp)"),
                *(full(f"sw {register}, {4 * n}(sp)") for n, register in enumerate(("a0", "a1", "a2", "a3"))),
                *(full(f"li {register}, {n}") for n, register in enumerate(registers))]
+        if loop:
+            out += [full("sw s0, 24(sp)"), full(f"li s0, {r.randrange(2, 5)}")]
         for block in range(blocks):
-            out += [f"{name}_{block}:", *(plain() for _ in range(r.randrange(4)))]
+            out += [f"{name}_{block}:", *piece(r.randrange(longest + 1))]
             forward = f"{name}_{r.randrange(block + 1, min(block + 3, blocks) + 1)}"
             end = r.random()
-            if end < 0.3:
+            if block in loop and r.random() < 0.3:
+                out += [either("andi a5, s0, 1"), either(f"beqz a5, {name}_{loop[-1] + 1}")]
+            elif end < 0.3:
                 out += [either(f"andi a5, a0, {r.choice((1, 2))}"),
                         either(f"{r.choice(('beqz', 'bnez'))} a5, {forward}")]
             elif end < 0.6:
@@ -146,13 +179,15 @@ def random_programs():
             elif end < 0.9:
                 out += [either(f"jal ra, {name}_leaf_{leaves}")]
                 leaves += 1
-        out += [f"{name}_{blocks}:", either("lw ra, 28(sp)"), *(plain() for _ in range(r.randrange(2))),
-                either("addi sp, sp, 32"), either("ret")]
+            if loop and block == loop[-1]:
+                out += [either("addi s0, s0, -1"), either(f"bnez s0, {name}_{loop[0]}")]
+        out += [f"{name}_{blocks}:", *([either("lw s0, 24(sp)")] if loop else []), either("lw ra, 28(sp)"),
+                *piece(r.randrange(2)), either("addi sp, sp, 32"), either("ret")]
         for leaf in range(leaves):
-            out += [f"{name}_leaf_{leaf}:", *(plain() for _ in range(r.randrange(3))), either("ret")]
+            out += [f"{name}_leaf_{leaf}:", *piece(r.randrange(3)), either("ret")]
         return out
 
-    return {f"random.{n}": ("random", body(f".L{n}")) for n in range(RANDOM_PROGRAMS)}
+    return {f"random.{n}": ("random", body(f".L{n}")) for n in range(count)}
 
 
 # ---------------------------------------------------------------- controls

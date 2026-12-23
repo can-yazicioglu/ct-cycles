@@ -12,7 +12,7 @@ port	mode-swapped	The two settings of CV32E40S are swapped.	python3 -m ctcycles.
 programs	wrong-level	The builds for -O1 are compiled with the flags of -O2.	third_party/constant-time-mcu/.venv/bin/python tools/make_corpus.py --check	caught
 programs	one-bit-flipped	One bit of a machine code is flipped, which turns an AND into an OR.	python3 -m ctcycles.measure --check --groups corpus --targets hazard3-parameters --waits 0	caught
 programs	rare-inputs-missing	ct_add128 has no input that takes its rare direction.	python3 -m unittest tests.test_trace.Secrets	caught
-model	offset-misread	Two bits in the offset of a compressed branch are swapped.	python3 -m unittest tests.test_isa	caught
+model	offset-misread	A bit in the offset of a compressed branch lands in the wrong place.	python3 -m unittest tests.test_isa	caught
 model	signed-comparison	sltu compares its operands as signed numbers.	python3 -m unittest tests.test_trace.Secrets	caught
 model	secrets-lost-in-memory	A secret that was stored is no longer marked when it is loaded.	python3 -m unittest tests.test_trace.Secrets	caught
 model	direction-forgotten	A path does not say which way a branch went.	python3 -m ctcycles.measure --check --groups control --targets hazard3-parameters --waits 0	caught
@@ -20,8 +20,10 @@ rule	alignment-forgotten	The extra cycle for an instruction across two words is 
 rule	wrong-cost	A branch that falls through costs 2 cycles on CV32E40S without PC hardening.	python3 -m ctcycles.predict --check	caught
 rule	jump-does-not-wait	On CV32E40S a jump reads its register as late as other instructions.	python3 -m unittest tests.test_rule.OnePath	caught
 rule	queue-too-long	The queue of Ibex small holds four words instead of three.	python3 -m ctcycles.predict --check	caught
+rule	line-freed-early	Ibex opentitan can use a line buffer again one cycle too early.	python3 -m ctcycles.predict --check	caught
 rule	request-taken-back	A core can take back a request that the memory has not accepted.	python3 -m ctcycles.predict --check	caught
 rule	predictor-not-cleared	The branch predictor of Hazard3 keeps an entry that was wrong.	python3 -m ctcycles.predict --check	caught
+rule	prediction-too-early	The branch predictor of Hazard3 also acts when the core fetches only what lies behind the branch.	python3 -m ctcycles.predict --check	caught
 report	sign-ignored	A difference that turns its sign is not noticed.	python3 -m unittest tests.test_report.Words	caught
 report	both-starts-counted	The main result counts every code twice, once for each start.	python3 -m ctcycles.report && python3 tools/check_claims.py	caught
 report	two-secrets-only	Only the smallest and the largest secret are compared.	python3 -m unittest tests.test_report.Summary	caught

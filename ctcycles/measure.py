@@ -2,9 +2,10 @@
 
 For each group and target this writes one table to results/. A row is one path of one program,
 that is one sequence of executed instructions, and a cell holds the cycles that this path takes.
-Before a count is written, three things are checked for every single run: the outputs are right,
-the core retired exactly the path of the functional model, and all inputs with the same path took
-the same number of cycles, unless the program is one of those that are built to break this.
+Before a count is written, three things are checked: every run gave the right outputs, the core
+retired exactly the path of the functional model, and all inputs with the same path took the same
+number of cycles. The last one does not hold for the groups `control` and `operand`, which have
+instructions that take longer for some operands.
 
 Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ibex-small ...]
        python3 -m ctcycles.measure --check [...] [--waits 0 ...] [--seed 1]   compare with the committed tables
@@ -45,14 +46,18 @@ class WrongPath(Exception):
 
 
 def cells_of(group):
-    """Every program of a group at every start, with its paths in the order of their first input."""
-    listing, functions = programs.load_group(group)
+    """The programs of a group in programs/."""
+    return cells_from(*programs.load_group(group))
+
+
+def cells_from(listing, functions):
+    """Every program at every start, with its paths in the order of their first input."""
     out = []
     for program in listing:
         for start, code in sorted(program.code.items()):
             function = functions[program.function]
             runs = trace.run_all(code, function)
-            if group in assembly.GROUPS:
+            if program.group in assembly.GROUPS:
                 # These inputs carry no expected outputs, so the core has to agree with the model.
                 function = function._replace(inputs=tuple(
                     r.input._replace(result=r.result, want=r.buffers) for r in runs))
@@ -93,22 +98,37 @@ def text_of(values):
     return ",".join("/".join(map(str, v)) for v in sorted(values))
 
 
-def table(group, target_name, waits, workers, seed=0):
+def refuse_two_times(counted):
+    """Fail if inputs with the same path took different times."""
+    for key, values in counted.items():
+        if len(values) > 1:
+            raise WrongPath(f"{key}: inputs with the same path took {text_of(values)} cycles")
+
+
+def measure(cells, target_name, waits, workers, seed=0):
+    """Run these programs on one target. Returns {(mode, wait): counts by program, start and path}."""
     target = cores.TARGETS[target_name]
-    cells = [c for c in cells_of(group)
-             if target.misaligned_loads or c.program.name != "control.misaligned-load"]
     cores.build(target.model)
     settings = [(mode, wait) for mode in target.modes for wait in waits]
     simple = [(c.program, c.start, c.function.inputs) for c in cells]
     with ThreadPoolExecutor(workers) as pool:
-        outcomes = list(pool.map(lambda s: bench.run(target_name, *s, simple, seed), settings))
-    columns = [counts(cells, o, "each" if target.remembers else "last") for o in outcomes]
-    rows = ["\t".join(["program", "start", "path"] + [f"{mode}.{wait}" for mode, wait in settings])]
+        outcomes = pool.map(lambda s: bench.run(target_name, *s, simple, seed), settings)
+        return {s: counts(cells, o, "each" if target.remembers else "last") for s, o in zip(settings, outcomes)}
+
+
+def table(group, target_name, waits, workers, seed=0):
+    cells = [c for c in cells_of(group)
+             if cores.TARGETS[target_name].misaligned_loads or c.program.name != "control.misaligned-load"]
+    columns = measure(cells, target_name, waits, workers, seed)
+    if group not in ("control", "operand"):
+        for column in columns.values():
+            refuse_two_times(column)
+    rows = ["\t".join(["program", "start", "path"] + [f"{mode}.{wait}" for mode, wait in columns])]
     for cell in cells:
         for path in cell.paths:
             key = cell.program.name, cell.start, path.number
             rows.append("\t".join([cell.program.name, str(cell.start), str(path.number)] +
-                                  [text_of(c[key]) for c in columns]))
+                                  [text_of(c[key]) for c in columns.values()]))
     return "\n".join(rows) + "\n"
 
 
@@ -134,9 +154,9 @@ def load(group, target_name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--groups", nargs="+", default=list(programs.GROUPS))
-    parser.add_argument("--targets", nargs="+", default=list(cores.TARGETS))
-    parser.add_argument("--waits", nargs="+", type=int, help="with --check: only these memory speeds")
+    parser.add_argument("--groups", nargs="+", default=list(programs.GROUPS), choices=programs.GROUPS)
+    parser.add_argument("--targets", nargs="+", default=list(cores.TARGETS), choices=cores.TARGETS)
+    parser.add_argument("--waits", nargs="+", type=int, choices=WAITS, help="with --check: only these memory speeds")
     parser.add_argument("--workers", type=int, default=os.cpu_count(), help="simulators that run at the same time")
     parser.add_argument("--check", action="store_true", help="compare with the committed tables, write nothing")
     parser.add_argument("--seed", type=int, default=0, help="start every register at a random value")
@@ -146,6 +166,9 @@ def main():
     status = 0
     for group in options.groups:
         waits = [w for w in WAITS_OF[group] if not options.waits or w in options.waits]
+        if not waits:
+            print(f"{group}: skipped, it is measured only while memory answers at once")
+            continue
         (RESULTS / group).mkdir(parents=True, exist_ok=True)
         for target in options.targets:
             text = table(group, target, waits, options.workers, options.seed)

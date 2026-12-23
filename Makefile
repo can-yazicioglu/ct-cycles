@@ -1,24 +1,32 @@
-# make demo        the main result, measured in about a minute
-# make check       the tests, and every published number against the tables in results/
-# make verify      measure everything again and compare it with the tables
+# make demo        the main result, measured in one to two minutes
+# make check       the tests, and every published number against the tables in results/ (5 minutes)
+# make verify      measure everything again and compare it with the tables (an hour)
 # make all         the same, but write the tables, the figure and the list of claims
-# make crosscheck  the second simulator and the second evaluation
-# make faults      plant every fault and see it caught
-# make formal      the proof
-# make corpus      compile the programs again (downloads three compilers)
+# make crosscheck  the second simulator and the second evaluation (15 minutes)
+# make faults      plant every fault and see it caught (15 minutes)
+# make formal      the proof (3 minutes)
+# make fresh       new random programs, measured and predicted, for example with SEED=7
+# make corpus      compile the programs again
 #
-# What Ubuntu 24.04 has to provide: git make g++ python3 verilator. Three of the tests compare the
-# decoder with LLVM and need llvm-18, too. crosscheck also needs clang and llvm.
-# faults, formal and crosscheck need the packages of requirements.txt. Install them into a virtual
-# environment (python3-venv) and name its Python: make formal PYTHON=.venv/bin/python
-# One of the faults is planted in a compiler run, so faults also needs make corpus once.
+# The times are for two processors. The cores and the simulators take up to 750 MB of disk.
+# Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
+#   check       clang-18 llvm-18 for four of the tests, which are skipped without them
+#   crosscheck  clang llvm and the Python packages of requirements.txt
+#   formal      the Python packages
+#   faults      the Python packages, and make corpus once, because one fault is planted in a compiler run
+#   fresh       clang-18
+#   corpus      clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB and 6 GB of disk
+# The Python packages go into a virtual environment (python3-venv), and make has to know its Python:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#   make formal PYTHON=.venv/bin/python
 
 PYTHON := python3
 TARGETS := ibex-small ibex-opentitan ibex-opentitan-cache cv32e40s cv32e40s-unhardened-pc hazard3-default \
            hazard3-parameters
 CTMCU := third_party/constant-time-mcu
+SEED := 1
 
-.PHONY: demo cores check tests numbers verify sample all crosscheck faults formal corpus
+.PHONY: demo cores check tests numbers verify sample all crosscheck faults formal fresh corpus
 
 demo:
 	$(PYTHON) tools/demo.py
@@ -30,7 +38,8 @@ check: tests numbers
 
 tests: cores
 	$(PYTHON) -m unittest discover tests
-	@command -v llvm-objdump-18 > /dev/null || echo "Three tests were skipped. They need the package llvm-18."
+	@command -v clang-18 > /dev/null && command -v llvm-objdump-18 > /dev/null || \
+		echo "Some tests were skipped. They need the packages clang-18 and llvm-18."
 
 # Needs no simulator.
 numbers:
@@ -65,6 +74,9 @@ faults: cores
 
 formal: cores
 	$(PYTHON) formal/prove.py --check
+
+fresh: cores
+	$(PYTHON) tools/fresh_programs.py $(SEED)
 
 corpus:
 	$(PYTHON) tools/fetch.py constant-time-mcu

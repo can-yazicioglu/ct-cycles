@@ -221,6 +221,10 @@ def exposed_codes_by_branches():
     return out
 
 
+def exposed_codes_by_function():
+    return dict(sorted(Counter(cell.program.function for cell, name, _ in main_words() if name == "exposed").items()))
+
+
 def hidden_codes_with_slower_memory():
     """How many of the hidden codes still take the same time with the mode on, by extra cycles per fetch."""
     hidden = [cell for cell, name, _ in main_words() if name == "hidden"]
@@ -301,8 +305,8 @@ def start_numbers(target, wait):
         return [difference("corpus", target, cell, mode, wait) for mode in ("off", "on")]
 
     return {"codes": len(both), "other differences": sum(off_and_on(a) != off_and_on(b) for a, b in both),
-            "mode on, differ at one start only": sum(
-                differs("corpus", target, a, "on", wait) != differs("corpus", target, b, "on", wait) for a, b in both),
+            "mode on, differ at one start only": [a.program.name for a, b in both if
+                differs("corpus", target, a, "on", wait) != differs("corpus", target, b, "on", wait)],
             "all codes, these at 2": codes_that_differ(branching(2), target, wait, -1)}
 
 
@@ -325,18 +329,21 @@ def barrier_with_slower_memory():
 
 
 def equal_arms():
-    """Two arms with the same instructions: in how many pairs both paths take the same time, by
-    whether the arms begin at the same address modulo 4. All memory speeds together."""
+    """Two arms with the same instructions: in how many cases both paths take the same time. A case is
+    a program at one memory speed. "alike" are the programs whose arms begin at the same address modulo
+    8 and have the same words behind them, "aligned" the others with the same address modulo 4."""
     out = {}
     for target in WITH_MODE:
         for call in calls_of(target):
             entry = out.setdefault(f"{target}, call {'any' if call < 0 else call + 1}", {})
             for cell in cells("arms"):
-                first, second = map(int, cell.program.name.split(".")[2:])
-                found = entry.setdefault("same alignment" if (first - second) % 4 == 0 else "another alignment",
-                                         {"pairs": 0, "off": 0, "on": 0})
+                first, second, *alike = cell.program.name.split(".")[2:]
+                aligned = (int(first) - int(second)) % 4 == 0
+                place = "alike" if alike else "aligned" if aligned else "elsewhere"
                 for wait in measure.WAITS:
-                    found["pairs"] += 1
+                    found = entry.setdefault(f"{place}, {'slower memory' if wait else 'memory at once'}",
+                                             {"cases": 0, "off": 0, "on": 0})
+                    found["cases"] += 1
                     for mode in ("off", "on"):
                         found[mode] += not differs("arms", target, cell, mode, wait, call)
     return out
@@ -362,6 +369,7 @@ def summary(differences_table, repairs_table):
         "main result": codes_that_differ(branching(0), MAIN, 0, -1),
         "main result in builds and functions": builds_and_functions_by_word(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
+        "exposed codes by function": exposed_codes_by_function(),
         "hidden codes that stay hidden, by extra cycles per fetch": hidden_codes_with_slower_memory(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         "start 0 by setting": {f"{target}, {wait} wait states, call {'any' if call < 0 else call + 1}":

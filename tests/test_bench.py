@@ -52,6 +52,14 @@ class Alarms(unittest.TestCase):
         with self.assertRaises(measure.WrongPath):
             measure.counts([c._replace(paths=paths)], run(c, c.function.inputs), "last")
 
+    def test_two_times_for_one_path_are_noticed(self):
+        """With the mode off Ibex divides by zero in fewer cycles than by one, on the same path."""
+        c = cell("control", "control.divide")
+        divisors = [i for i in c.function.inputs if i.arguments in ((0, 1), (1, 1))]
+        by_path = measure.counts([c], run(c, divisors, "ibex-opentitan", "off"), "last")
+        with self.assertRaisesRegex(measure.WrongPath, "took 7,42 cycles"):
+            measure.refuse_two_times(by_path)
+
 
 class Sample(unittest.TestCase):
     """One small program of every kind, on every target, in every mode, at every memory speed."""

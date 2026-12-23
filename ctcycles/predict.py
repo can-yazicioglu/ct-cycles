@@ -24,6 +24,16 @@ def by_costs(target, costs, wait, path, code, guest):
 RULES = {"costs": (by_costs, (0,)), "fetch": (fetch.predict, measure.WAITS)}
 
 
+def cells_to_predict(group):
+    """The cells of a group. Some variants with a value barrier have the machine code of a plain
+    build. They are left out, because they would count the corpus twice."""
+    cells = measure.cells_of(group)
+    if group != "barrier":
+        return cells
+    corpus = {code for cell in measure.cells_of("corpus") for code in cell.program.code.values()}
+    return [cell for cell in cells if cell.program.code[cell.start] not in corpus]
+
+
 def compare(predict, measured, target, mode, wait, cells, guest):
     """The number of predicted counts, and the program of each wrong one."""
     predicted, missed = 0, []
@@ -46,7 +56,7 @@ def table():
     guests = bench.load_guests()
     rows = [("rule", "group", "target", "mode", "wait", "predicted", "missed", "programs")]
     for group in GROUPS:
-        cells = measure.cells_of(group)
+        cells = cells_to_predict(group)
         tables = {target: measure.load(group, target) for target, _ in rule.COSTS}
         for name, (predict, waits) in RULES.items():
             for target, mode in rule.COSTS:

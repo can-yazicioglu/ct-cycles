@@ -21,7 +21,7 @@ A line is one path of one program, that is one sequence of executed instructions
 | File | Content |
 | --- | --- |
 | `verdicts.tsv` | does the secret change the path, and does it change the time? One line for each core, mode and speed |
-| `differences.tsv` | for each code that branches on a secret: the difference between two paths with the mode off and on |
+| `differences.tsv` | for each code that branches on a secret: the difference between two paths with the mode off and on. Where a code has more paths, these are the paths of two chosen secrets, and a zero does not say that all secrets take the same time. The last column says what the mode does to the difference: `exposed` (zero only with the mode off), `hidden` (zero only with the mode on), `none` (zero in both states), `turned` (the sign changes), `larger`, `smaller` or `same` |
 | `repairs.tsv` | for each build that branches: what each repair does to it |
 | `predictions.tsv` | how many counts the rule and the replay predict, and how many of them are wrong |
 | `summary.json` | single numbers, by name. [docs/claims.md](../docs/claims.md) says where each one is used |

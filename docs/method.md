@@ -9,13 +9,14 @@ A core sits in a test bench with one memory for instructions and one for data ([
 - The instruction memory serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets one word per cycle. A fetch starts when the one before it has ended.
 - The data memory always answers in the next cycle, whatever the address is.
 - There are no interrupts, no debugger and no second master on the bus.
+- Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off.
 
 The results name the cores and their configurations like this:
 
 - `ibex-small`: Ibex, entry `small` of its `ibex_configs.yaml`. It has no mode.
 - `ibex-opentitan`: Ibex, entry `opentitan`, with the instruction cache off. The mode is bit 1 of `cpuctrl`.
 - `ibex-opentitan-cache`: the same with the instruction cache on.
-- `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. The mode is bit 0 of `cpuctrl`.
+- `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
 - `cv32e40s-unhardened-pc`: the same without PC hardening.
 - `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode.
 - `hazard3-parameters`: Hazard3 with the defaults of its parameters, that is without a fast multiplier and without a branch predictor.
@@ -38,7 +39,7 @@ The simulation is exact. The same input always gives the same count, so there ar
 
 ## The programs
 
-The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) at version 0.1.1: 17 small functions written without a branch on a secret, built with clang 15.0.6, 17.0.6, 18.1.3 and 23.1.7 at `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`. That makes 340 builds. [tools/make_corpus.py](../tools/make_corpus.py) builds them again with the same compilers, compares the hash of every object file with the published one, and stores the machine code in [programs/](../programs). Its inputs and its expected outputs are used as well.
+The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu) at version 0.1.1: 17 small functions written without a branch on a secret, built with clang 15.0.6, 17.0.6, 18.1.3 and 23.1.7 at `-O1`, `-O2`, `-O3`, `-Os` and `-Oz`. That makes 340 builds. [tools/make_corpus.py](../tools/make_corpus.py) builds them again with the same compilers, compares the hash of every object file with the published one, and stores the machine code in [programs/](../programs). Its inputs and its expected outputs are used as well, and eight more inputs for `ct_add128` ([ctcycles/extra_inputs.py](../ctcycles/extra_inputs.py)).
 
 Many builds give the same machine code. The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.) A code can begin at an address that is 0 or 2 modulo 4. Code from clang 15.0.6 asks for 0. This gives 169 cells of a code and a start, 46 of them with a branch on a secret.
 
@@ -50,7 +51,7 @@ A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every 
 
 - In every run the core has to retire exactly the instructions of the path that the model expects.
 - More than one path exists exactly where a branch depends on a secret.
-- No address, no factor of a multiplication and no operand of a division in the corpus is computed from a secret.
+- No address in the corpus is computed from a secret, and none of its programs multiplies or divides.
 - A branch on a secret can still choose an address. In 22 of the 31 codes, which are 45 of the 82 builds, the sequence of data addresses depends on the secret. `ct_cmovznz_u64` reads through one of two pointers, for example. This does not show here, because all data addresses are equally fast.
 - Every branch on a secret was seen in both directions. The exception is `ct_table_scan` of clang 15.0.6 at `-O2` and `-O3`, where an earlier branch already fixes the outcome of 14 later ones. There all 16 values of the secret were run.
 
@@ -60,15 +61,16 @@ Most codes have two paths, and the difference is the count of the path on which 
 
 ## What guards the numbers
 
-- [tests/](../tests) compare the decoder with LLVM on every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
+- [tests/](../tests) compare the decoder with LLVM on the code of every program and on all patterns of a compressed instruction, let the bench see wrong outputs, a trap and a missing mode, and repeat a sample from random start values of all registers.
 - Two rules predict the counts without seeing them, see [rule.md](rule.md).
-- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It shares no code with the rest. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once. There every count and every verdict has to be equal.
+- [crosscheck/](../crosscheck) measures and evaluates the corpus, the programs with a value barrier, the equal arms and the random programs a second time, with another simulator, another start-up program, another model of the instructions and another evaluation. It covers Ibex `opentitan` without its cache and CV32E40S as after reset, with memory that answers at once. There every count and every verdict has to be equal. The two ways share the programs, the inputs and the definition of a count, but no code. Only the script that compares them reads both sets of tables. For slower memory the replay in [rule.md](rule.md) is the second way. The counts with the instruction cache on have only one.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on every layer, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
-- [tools/check_claims.py](../tools/check_claims.py) compares every number that is written in digits in the README and in these pages, except [sources.md](sources.md), with the results. [claims.md](claims.md) is its list.
+- [tools/check_claims.py](../tools/check_claims.py) looks up every sentence of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. It fills in the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.
 
 ## What this does not show
 
 - A simulation of source code says nothing about a finished chip, and a count of cycles says nothing about power.
 - Nothing competes for the bus here, and no fault is injected.
 - A difference in cycles means that the total time depends on the secret. Whether somebody could measure it in a product, and what it would tell, is another question. No attack was tried.
+- An observer of the total time is a weak one. The usual rule for constant-time code assumes that every executed address is seen. By that rule each of the 31 codes fails in both states of the mode ([sources.md](sources.md), What constant time means).

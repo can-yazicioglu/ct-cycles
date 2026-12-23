@@ -1,7 +1,11 @@
 """The rule and its version for slower memory, on paths of a few instructions and on the measured tables."""
+import shutil
+import sys
 import unittest
 
-from ctcycles import bench, cores, fetch, isa, measure, pairs, predict, rule
+from ctcycles import assembly, bench, cores, fetch, isa, measure, pairs, predict, programs, rule
+
+sys.path.insert(0, str(programs.ROOT / "tools"))
 
 ON, OFF = rule.COSTS["ibex-opentitan", "on"], rule.COSTS["ibex-opentitan", "off"]
 
@@ -44,6 +48,19 @@ class OnePath(unittest.TestCase):
     def test_an_instruction_without_a_fixed_cost_is_refused(self):
         with self.assertRaises(rule.NoFixedCost):
             rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)
+
+
+@unittest.skipUnless(shutil.which("clang-18"), "clang-18 is not installed")
+class FreshPrograms(unittest.TestCase):
+    def test_both_rules_predict_random_programs_of_another_seed(self):
+        import fresh_programs
+        import make_assembly
+        entries = assembly.random_programs(seed=2, count=5)
+        cells = measure.cells_from(make_assembly.group_of_programs("random", entries), assembly.functions())
+        for target in ("ibex-opentitan", "hazard3-parameters"):
+            for name, (counts, wrong) in fresh_programs.compare(cells, target, workers=2).items():
+                self.assertGreater(counts, 0)
+                self.assertEqual(wrong, 0, (target, name))
 
 
 class Tables(unittest.TestCase):

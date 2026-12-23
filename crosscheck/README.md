@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares no code with the rest of the repository, only the programs, the inputs and the definition of a count.
+This folder measures and evaluates the corpus again, its variants with a value barrier, the programs with two equal arms and the random programs, with memory that answers at once. It shares the programs, the inputs and the definition of a count with the rest of the repository, but no code. The exception is `compare.py`, which reads the tables of both ways.
 
 | | First way | Second way |
 |---|---|---|

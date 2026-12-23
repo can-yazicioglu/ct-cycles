@@ -71,9 +71,18 @@ class Queue:
 
     def __init__(self, address, memory):
         self.head = address            # the next instruction to be taken out
-        self.asked = address // 4      # the next word to ask for
-        self.received = self.asked     # the next word to arrive
+        self.first = address // 4      # the word with which the fetching began
+        self.asked = self.first        # the next word to ask for
+        self.received = self.first     # the next word to arrive
+        self.left = {}                 # word to the cycle in which it left the queue
         self.memory = memory
+
+    def take(self, instruction, now):
+        """The decoder takes the next instruction. A word leaves the queue with the first instruction
+        that holds a part of it, and what it holds of the next one waits in the decoder."""
+        for word in range(instruction.address // 4, last_word(instruction) + 1):
+            self.left.setdefault(word, now)
+        self.head = instruction.end
 
     def complete(self):
         """How many whole instructions wait in the queue."""
@@ -84,19 +93,21 @@ class Queue:
         return count
 
 
-def three_words(queue, bus):
+def three_words(queue, bus, now):
     """Ibex small keeps up to three words, those on their way included."""
     return queue.asked - queue.head // 4 < 3
 
 
-def line_buffers(queue, bus):
-    """Ibex opentitan fetches lines of two words and starts another one while at most two are in use."""
+def line_buffers(queue, bus, now):
+    """Ibex opentitan fetches lines of two words and starts another one while at most two are in use.
+    A line is in use until two cycles after its last word has left."""
     second_word = queue.asked % 2 == 1
-    lines = (queue.asked - 1) // 2 - queue.head // 8 + 1
-    return second_word or lines <= 2
+    lines = range(queue.first // 2, (queue.asked + 1) // 2)
+    in_use = sum(now < queue.left.get(2 * line + 1, now) + 2 for line in lines)
+    return second_word or in_use <= 2
 
 
-def running_dry(queue, bus):
+def running_dry(queue, bus, now):
     """CV32E40S asks when no instruction waits, or when only one does and nothing is on its way."""
     waiting = queue.complete()
     return waiting == 0 or waiting == 1 and bus.outstanding == 0
@@ -104,7 +115,6 @@ def running_dry(queue, bus):
 
 class Core(NamedTuple):
     asks: Callable              # whether the core asks for another word
-    runs_on: bool = False       # the decoder takes the next instruction before a branch is decided
     blocks_twice: bool = False  # see replay()
 
 
@@ -113,21 +123,19 @@ def replay(steps, costs, core, wait, memory):
     bus, queue, registers = Bus(wait), None, Registers(costs)
     redirect = 0, steps[0].instruction.address  # when and where the core fetches anew
     decoder_free = 0                            # when the decoder takes the next instruction
-    in_vain = False                             # it may take one that will be thrown away
     blocked = None
     stores = []
     position = 0
     for now in itertools.count():
         # The core decides on the state that it had when the cycle began.
-        asks = queue is not None and core.asks(queue, bus)
-        room = bus.outstanding < 2
+        asks = queue is not None and core.asks(queue, bus, now)
         if bus.answer(now) is not None:
             queue.received += 1
 
         if redirect and redirect[0] == now:
             bus.stream += 1
             queue, asks = Queue(redirect[1], memory), True
-            redirect, decoder_free, in_vain = None, now + 1, False
+            redirect, decoder_free = None, now + 1
         elif now >= decoder_free and not redirect and now != blocked:
             step = steps[position]
             instruction = step.instruction
@@ -140,7 +148,6 @@ def replay(steps, costs, core, wait, memory):
                     redirect = begin + costs.jump - 1, step.next
                 elif instruction.kind == "branch" and (step.taken or costs.untaken_fetches):
                     redirect = begin + (costs.taken if step.taken else costs.untaken) - 1, step.next
-                    decoder_free, in_vain = begin + 1, core.runs_on
                 else:
                     decoder_free = begin + duration(instruction, costs)
                 # In CV32E40S the decoder compares its last instruction with a load ahead of it even
@@ -148,15 +155,12 @@ def replay(steps, costs, core, wait, memory):
                 # then holds up an instruction that arrives exactly one cycle late.
                 own = instruction.kind == "load" and instruction.rd == instruction.rs1
                 blocked = begin + 2 if core.blocks_twice and own else None
-                queue.head = instruction.end
+                queue.take(instruction, now)
                 position += 1
                 if position == len(steps):
                     return stores[-1] - stores[0]
-        elif in_vain and now >= decoder_free and queue.complete():
-            queue.head += memory.size_at(queue.head)
-            decoder_free = now + 1
 
-        if asks and room and bus.offered is None:
+        if asks and bus.offered is None:
             bus.offer(queue.asked)
             queue.asked += 1
         bus.accept(now)
@@ -206,8 +210,7 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
             else:
                 done = begun if expected else begun + duration(instruction, costs) - 1
 
-        # While the bus holds an offered request, a jump has to wait.
-        jumps = redirect and redirect[0] <= now and bus.offered is None
+        jumps = redirect and redirect[0] <= now
         if jumps:
             if predicts and begun is not None and instruction.kind == "branch":
                 backward = step.taken and step.next < instruction.address
@@ -261,9 +264,8 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
 CORES = {
     "ibex-small": Core(three_words),
     "ibex-opentitan": Core(line_buffers),
-    # With PC hardening a branch keeps the decoder busy until it is decided.
     "cv32e40s": Core(running_dry, blocks_twice=True),
-    "cv32e40s-unhardened-pc": Core(running_dry, runs_on=True, blocks_twice=True),
+    "cv32e40s-unhardened-pc": Core(running_dry, blocks_twice=True),
 }
 
 
