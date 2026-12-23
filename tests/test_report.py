@@ -147,6 +147,12 @@ class OneWay(unittest.TestCase):
                          {(f"ct_table_scan.clang15-{level}", "0") for level in ("O1", "Os", "Oz")})
         self.assertEqual({settings for settings in still.values() if settings}, {len(report.WITH_MODE) * len(measure.WAITS)})
 
+    def test_a_line_stays_at_zero_exactly_where_both_paths_fall_through_equally_often(self):
+        level = {row["program"] for row in rows("differences.tsv")
+                 if (row["target"], row["wait"], row["start"], row["off"], row["on"]) == (report.MAIN, "0", "0", "0", "0")}
+        self.assertEqual(level, {cell.program.name for cell in report.branching(0)
+                                 if len({pairs.not_taken(path) for path in pairs.pair_of(cell)}) == 1})
+
     def test_it_holds_for_every_two_paths_and_not_only_for_the_two_that_are_compared(self):
         for target in report.WITH_MODE:
             table = measure.load("corpus", target)
