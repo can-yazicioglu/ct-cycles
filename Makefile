@@ -13,12 +13,13 @@
 # The times are for two processors. The cores and the simulators take up to 800 MB of disk, the Python
 # packages about 220 MB more, and what these keep in ~/.cache/YoWASP another 240 MB.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
-#   check       clang-18 lld-18 llvm-18 for six of the tests, which are skipped without them
+#   check       clang-18 lld-18 llvm-18 for some of the tests, which are skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt
 #   formal      the Python packages
 #   faults      the Python packages, and make corpus once, because one fault is planted in a compiler run
 #   fresh       clang-18
-#   corpus      clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB and 6 GB of disk
+#   corpus      clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB, which stays in
+#               ~/.cache/constant-time-mcu, and 6 GB of disk
 # The Python packages go into a virtual environment (python3-venv), and make has to know its Python:
 #   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 #   make formal PYTHON=.venv/bin/python

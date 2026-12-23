@@ -10,9 +10,9 @@ This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, progra
 
 **Tools**
 - Clang and LLVM 15.0.6, 17.0.6 and 23.1.7: Apache-2.0 with LLVM exception. Used by `make corpus` and `make faults`.
-- Clang and LLVM 18.1.3 of Ubuntu 24.04: the same licence. Used by `make corpus`, `make faults`, `make fresh`, `make crosscheck` and four of the tests.
+- Clang and LLVM 18.1.3 of Ubuntu 24.04: the same licence. Used by `make corpus`, `make faults`, `make fresh`, `make crosscheck` and some of the tests.
 - [Verilator](https://www.veripool.org/verilator/) 5.020 of Ubuntu 24.04: LGPL-3.0 or Artistic-2.0. Used by everything that simulates, except `make crosscheck`.
-- [yowasp-yosys](https://pypi.org/project/yowasp-yosys/) 0.72.0.0.post1310 with Yosys and SymbiYosys: ISC. Used by `make formal`, `make crosscheck` and `make faults`.
+- [yowasp-yosys](https://pypi.org/project/yowasp-yosys/) 0.72.0.0.post1310 with Yosys, SymbiYosys and the front end [yosys-slang](https://github.com/povik/yosys-slang): ISC, and [slang](https://github.com/MikePopoloski/slang) in it: MIT. Used by `make formal`, `make crosscheck` and `make faults`.
 - [z3-solver](https://pypi.org/project/z3-solver/) 5.5.0.0: MIT. Used by `make formal` and `make faults`.
 - Valgrind of Ubuntu 24.04 (GPL-2.0-or-later) and the Python packages in `requirements.lock` of constant-time-mcu, which its set-up asks for. Used by `make corpus`.
 - Packages that yowasp-yosys needs, in the versions of [requirements.txt](requirements.txt): [wasmtime](https://pypi.org/project/wasmtime/) (Apache-2.0 with LLVM exception), [yowasp-runtime](https://pypi.org/project/yowasp-runtime/) (ISC), [click](https://pypi.org/project/click/) (BSD-3-Clause) and [platformdirs](https://pypi.org/project/platformdirs/) (MIT).

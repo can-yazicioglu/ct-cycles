@@ -1,6 +1,6 @@
 // Two copies of Hazard3's sequential multiplier and divider run the same operations in the same
-// cycles. The only difference are the operands of the operations in FREE. If the circuit takes a time
-// that does not depend on these operands, both copies are ready in the same cycles, always.
+// cycles. Only the operands of the operations in FREE differ. If the circuit takes a time that does not
+// depend on these operands, both copies are ready in the same cycles, always.
 //
 // The assertion `same_time` is the claim. With INVARIANTS defined, more assertions describe how the
 // states of the two copies relate. They make the claim provable by induction, that is for runs of any
