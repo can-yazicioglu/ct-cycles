@@ -1,6 +1,6 @@
 # How stable are the answers?
 
-"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. Memory without extra cycles is an ideal. OpenTitan's chip, for example, keeps its code in slower memory ([sources](sources.md#documents)).
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. Memory without extra cycles is an ideal. OpenTitan's chip, for example, keeps its code in slower memory ([sources](sources.md#documents)).
 
 ## Memory speed and core
 
@@ -41,7 +41,7 @@ These tables, and the warm cache with up to two extra cycles, are the 22 setting
 - **With the mode on, the difference belongs to the code.** With fast memory each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it. What is left is the work on the two sides.
 - **With the mode off, it also belongs to the core.** With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same.
 - **What one sees depends on the difference with the mode off.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With the cache off and one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
-- **In no setting does the mode bring the number to zero.** At least 23 of the 31 codes differ with the mode on.
+- **In no setting does the mode bring the number to zero**, and no manual promises that. At least 23 of the 31 codes differ with the mode on.
 - **Exposing is not the rule.** The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Three of the 9 are the warm cache, which repeats the main result.
 - **The same code can change sides.** With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
 - **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `O1`, `Os` and `Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
@@ -87,6 +87,7 @@ CV32E40S:
 - With a warm cache the field is 16→27 (12/1) for up to two extra cycles per fetch, as with fast memory.
 - In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
 - With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes.
+- Of the 44 cases, 22 settings at two addresses, the mode exposes more codes than it hides in 18 and fewer in 20.
 - Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
 
 ## The functions
@@ -105,7 +106,7 @@ Nine of the 17 functions branch on a secret. The second column says in how many 
 | `ct_xts_double` shifts a 128-bit number left and works the lost bit back in | 5 | 1 (1/0) |
 | `ct_frommsg_bits` turns every bit of a message into zero or a constant | 2 | 2 (0/0) |
 
-The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. The C code of all is in [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/tree/v0.1.1/corpus/tierA).
+The other eight have no branch on a secret in any build: `ct_sel_xor`, `ct_cswap`, `ct_cmov_buf`, `ct_eq`, `ct_lt_mask`, `ct_is_zero_mask`, `ct_verify` and `ct_minmax`. The C code of all is in [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu/tree/v0.1.1/corpus/tierA). Its macros `CTM_BARRIER32` and `CTM_BARRIER64` do nothing in the 340 builds.
 
 ## The compiler
 

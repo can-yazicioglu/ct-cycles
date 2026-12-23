@@ -1,6 +1,7 @@
 # make demo        the main result, measured in one to two minutes
 # make check       the tests, and every published number against the tables in results/ (6 minutes)
-# make numbers     only the second half of that, without a simulator or a download (1 minute)
+# make tests       only the first half of that
+# make numbers     only the second half, without a simulator or a download (1 minute)
 # make verify      measure everything again and compare it with the tables (half an hour)
 # make sample      like verify, but with fast memory only. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
@@ -9,6 +10,7 @@
 # make formal      the proof (1 to 3 minutes)
 # make fresh       new random programs, measured and predicted, for example with SEED=7
 # make corpus      compile the programs again
+# make cores       only download the source code of the cores
 #
 # The times are for two processors. The cores and the simulators take up to 800 MB of disk, the Python
 # packages about 220 MB more, and what these keep in ~/.cache/YoWASP another 240 MB.
