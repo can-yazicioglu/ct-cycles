@@ -15,10 +15,11 @@ import sys
 from collections import Counter
 from functools import cache
 
-from . import assembly, cores, isa, measure, pairs, predict
+from . import assembly, cores, isa, measure, pairs, predict, programs
 
 MAIN = "ibex-opentitan"  # the target of the main result: cache off, memory without wait states
 WITH_MODE = [name for name, target in cores.TARGETS.items() if len(target.modes) == 2]
+ONE_TIME = [group for group in programs.GROUPS if group not in measure.OPERANDS_COUNT]
 
 
 @cache
@@ -383,6 +384,8 @@ def summary(repairs_table):
         "repairs, start 0": repair_numbers(repairs_table, 0),
         "repairs, start 2": repair_numbers(repairs_table, 2),
         "ct_add128 with a barrier, by extra cycles per fetch": barrier_with_slower_memory(),
+        "paths with two or more inputs": sum(len(path.inputs) > 1 for group in ONE_TIME for cell in cells(group)
+                                             for path in cell.paths),
         "operand pairs": len(assembly.operand_pairs()),
         "instructions tried": len({cell.program.name for cell in cells("operand")}),
         "instructions with more than one count": instructions(),

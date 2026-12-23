@@ -22,6 +22,8 @@ RESULTS = programs.ROOT / "results"
 WAITS = (0, 1, 2, 3)
 # The operand programs ask about single instructions, so one memory speed is enough.
 WAITS_OF = {group: (0,) if group == "operand" else WAITS for group in programs.GROUPS}
+# Here two inputs with the same path may take different times, because of a division or an address that is not aligned.
+OPERANDS_COUNT = ("control", "operand")
 
 
 class Path(NamedTuple):
@@ -125,7 +127,7 @@ def table(group, target_name, waits, workers, seed=0):
     cells = [c for c in cells_of(group)
              if cores.TARGETS[target_name].misaligned_loads or c.program.name != "control.misaligned-load"]
     columns = measure(cells, target_name, waits, workers, seed)
-    if group not in ("control", "operand"):
+    if group not in OPERANDS_COUNT:
         for column in columns.values():
             refuse_two_times(column)
     rows = ["\t".join(["program", "start", "path"] + [f"{mode}.{wait}" for mode, wait in columns])]

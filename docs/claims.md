@@ -232,9 +232,11 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: results/summary.json, instructions with more than one count
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
   - Evidence: tests/test_report.py
+- The last row rests on the 50 instructions above and on the other programs, without the controls. There 1,312 paths ran with two or more inputs, and all inputs of such a path took the same time in every setting.
+  - Evidence: results/summary.json, paths with two or more inputs, ctcycles/measure.py, refuse_two_times
 - 300 pairs are a sample.
   - Evidence: ctcycles/assembly.py
-- At start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40.
+- With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40.
   - Evidence: results/control/
 - The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.
   - Evidence: results/control/, control.equal-arms

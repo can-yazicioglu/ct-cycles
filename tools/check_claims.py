@@ -621,10 +621,15 @@ CLAIMS = [Claim(*c) for c in (
      "`opentitan` and on CV32E40S.", f"{NUMBERS}, instructions with more than one count"),
     ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
      "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
+    ("docs/promises.md", f"The last row rests on the {S['instructions tried']} instructions above and on "
+     f"the other programs, without the controls. There {S['paths with two or more inputs']:,} paths ran with two or more inputs, and "
+     "all inputs of such a path took the same time in every setting.",
+     f"{NUMBERS}, paths with two or more inputs, ctcycles/measure.py, refuse_two_times"),
     ("docs/promises.md", f"{S['operand pairs']} pairs are a sample.", "ctcycles/assembly.py"),
-    ("docs/promises.md", f"At start address 0 modulo 4, a call takes {division('ibex-opentitan', 'off')} cycles on Ibex "
-     f"`opentitan` with the mode off and always {division('ibex-opentitan', 'on')} with it on, on CV32E40S "
-     f"{division('cv32e40s', 'off')} and always {division('cv32e40s', 'on')}.", "results/control/"),
+    ("docs/promises.md", "With memory that answers at once and at start address 0 modulo 4, a call takes "
+     f"{division('ibex-opentitan', 'off')} cycles on Ibex `opentitan` with the mode off and always "
+     f"{division('ibex-opentitan', 'on')} with it on, on CV32E40S "
+     f"with PC hardening {division('cv32e40s', 'off')} and always {division('cv32e40s', 'on')}.", "results/control/"),
     ("docs/promises.md", f"The second goes to {with_slower_memory('equal-arms')} cycles for one, two and three extra cycles "
      "per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.", "results/control/, control.equal-arms"),
     ("docs/promises.md", "**`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per "

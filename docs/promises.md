@@ -17,13 +17,14 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 **What to know besides**
 - No manual of a core says anything about the instructions that a branch skips. The ISA manual leaves them to the software: by its rules for audits, a branch on a secret is a violation of its own ([sources](sources.md#documents)).
-- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex with its security features switched on, by Deutschmann and others. The developers of CV32E40S check it with assertions, and those of Ibex with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)). For Ibex `opentitan` and CV32E40S it is measured here, not proved. The random programs of [rule.md](rule.md) put branches between loads, stores, multiplications and other branches. Both rules assume that the two directions cost the same with the mode on, and miss none of their counts.
-- Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them.
+- That a branch costs the same either way with the mode on is proved for the `small` configuration of Ibex with its security features switched on. Deutschmann and others did this, and the same for its arithmetic, multiplications, divisions and jumps. The developers of CV32E40S check branches with assertions, but not a branch right after a load or store. Those of Ibex check them with a test ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)).
+- For Ibex `opentitan` and CV32E40S it is measured here, not proved. The random programs of [rule.md](rule.md) put branches between loads, stores, multiplications and other branches. Both rules assume that the two directions cost the same with the mode on, and miss none of their counts.
+- Leakage contracts say the same in other words ([sources](sources.md#what-hardware-can-promise)). Wang and others verified, for programs without compressed instructions, that the time of the `small` Ibex without the mode shows nothing but the executed instructions, the outcome of branches, whether a divisor is zero and whether a data address is aligned. By its manual the mode takes the outcome and the divisor off this list. The executed instructions stay on it, and a branch on a secret changes them. The measurements here give the [same list](#the-same-as-a-contract).
 - Even if a branch costs the same either way, the next instruction can take one cycle more on one side. This happens where it is wide and not aligned. CV32E40S names this cycle. The security page of Ibex leaves the details of fetch timing to the memory system, and its page on fetching says that an instruction across two words takes two fetches (`instruction_fetch.rst`).
 
 ## What was measured
 
-50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. The next instruction always uses the result. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4 and with memory that answers at once. The call and the return are included.
+50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. The next instruction always uses the result. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4 and with memory that answers at once. The call and the return are included. CV32E40S has PC hardening on, as after reset.
 
 | Core | Instructions with more than one count |
 | --- | --- |
@@ -41,6 +42,20 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 - 300 pairs are a sample. For one circuit there is a proof, see below.
 
 The branches in this test lead to the next instruction. Nothing is skipped, and both directions go on with the same code.
+
+## The same as a contract
+
+A leakage contract names what the time may depend on ([sources](sources.md#what-hardware-can-promise)). Put this way, the measurements on Ibex `opentitan` and on CV32E40S with PC hardening say:
+
+| The total time depends on | Off | On |
+| --- | --- | --- |
+| which instructions run, and at which addresses | yes | yes |
+| whether a data address is aligned | yes | yes |
+| the outcome of a branch in itself | yes | no |
+| the operands of a division | yes | no |
+| any other operand | no | no |
+
+The last row rests on the 50 instructions above and on the other programs, without the controls. There 1,312 paths ran with two or more inputs, and all inputs of such a path took the same time in every setting. The outcome of a branch still shows with the mode on if it changes which instructions run, and that is what this repository is about. The table sums up measurements. It is no proof.
 
 ## Controls
 
@@ -66,11 +81,13 @@ The first row is a branch with nothing to skip. In the second the two arms do th
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off, this works on both configurations of Ibex. With the mode on, the paths are two cycles apart.
 
-`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. At start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more while memory answers at once, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
+`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more while memory answers at once, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
 
 ## A proof for Hazard3's sequential circuit
 
-Without the fast multiplier Hazard3 multiplies and divides in one sequential circuit, `hazard3_muldiv_seq`. [formal/pair.sv](../formal/pair.sv) puts two copies of it side by side. They get the same operations in the same cycles, any sequence, with interruptions, and only the operands of `mul` and `mulhu` may differ. The claim is that both copies are ready in the same cycles.
+This proof has nothing to do with branches. It is about the one promise in this page that names single instructions and leaves out others. Without the fast multiplier Hazard3 multiplies and divides in one sequential circuit, `hazard3_muldiv_seq`. By the manual `mul` and `mulhu` still take a fixed time there, and `mulh` and `mulhsu` do not. A sample of operands cannot settle that.
+
+[formal/pair.sv](../formal/pair.sv) puts two copies of the circuit side by side, as Iodine, Xenon and UPEC-DIT do with whole designs ([sources](sources.md#what-hardware-can-promise)). They get the same operations in the same cycles, any sequence, with interruptions, and only the operands of `mul` and `mulhu` may differ. The claim is that both copies are ready in the same cycles.
 
 - **`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per cycle. A second check shows that such an operation does come to its last step, so the claim is not empty.
 - **`mulh` and `mulhsu`: refuted**, as the manual says. The solver returns two pairs of operands for each, and the simulated core takes a different time for them, too.

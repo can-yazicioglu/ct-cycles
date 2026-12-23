@@ -1,6 +1,6 @@
 # What removes the difference, and what it costs
 
-All numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The tables cover the 82 builds that branch on a secret, at start address 0 modulo 4. An arrow leads from the mode off to the mode on.
+Unless the text says otherwise, all numbers on this page are for Ibex `opentitan` with the cache off and memory that answers at once. The tables cover the 82 builds that branch on a secret, at start address 0 modulo 4. An arrow leads from the mode off to the mode on.
 
 | Repair | Builds that branch | Builds whose time differs, off→on |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The price is the change of the slower path in cycles, with the mode off, and of 
 
 **A value barrier** hides a value from the optimiser, here the mask, the carry or the bit that the function computes from its secret. It removes the branch in 62 of 82 builds. The price differs a lot, because the compiler has to do the work that it had saved. The empty barrier costs from no cycle to 87 cycles more, 2 in the median. The three barriers are those of constant-time-mcu: an empty `asm` statement as in BoringSSL, the same as `asm volatile` as in Mbed TLS and mlkem-native, and an XOR with a volatile zero.
 
-OpenTitan's library guards its select in the same way, for the same reason ([sources](sources.md#compilers)).
+OpenTitan's library guards its select in the same way, for the same reason ([sources](sources.md#compilers)). Compiler flags that avoid such branches were not tried. Liu and others found them less effective for RISC-V than for x86 ([sources](sources.md#compilers)).
 
 **`ct_add128` keeps its branch** with every barrier, in all 20 builds. It adds two 128-bit numbers and takes the carry from a comparison of 64-bit numbers:
 
@@ -53,12 +53,12 @@ high += low >> 32;
 
 All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger. The usual formula with logic operations ([repairs/add128_logic.c](../repairs/add128_logic.c)) also works in all 20 builds and is slightly larger. These are results for four versions of clang. Another compiler can decide otherwise.
 
-**Two equal arms.** With memory that answers at once, the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump. Slower memory asks for more ([rule.md](rule.md)). The compilers used here do not make such arms on purpose. Winderix and others built a compiler that does, for another processor ([sources](sources.md#balanced-branches)). All this equals the total time and nothing else.
+**Two equal arms.** With memory that answers at once, the mode hides a branch if both arms hold the same instructions, begin at the same address modulo 4 and end with a jump. Slower memory that serves one fetch at a time asks for more ([rule.md](rule.md)). The compilers used here do not make such arms on purpose. Winderix and others built a compiler that does, for another processor ([sources](sources.md#balanced-branches)). All this equals the total time and nothing else.
 
 ## A rule for firmware
 
 1. Treat a branch on a secret as an error in the binary, whatever the core promises. The audit rules of the ISA manual do so, too ([sources](sources.md#documents)). Its time depends on the compiler, the memory and the address.
 2. Put a value barrier on the mask, and compare nothing that is wider than a register. For RV32IMC all four versions of clang here turned a 64-bit `<` into a branch.
-3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. Such an address can show in the time as well, even on a microcontroller without a data cache ([sources](sources.md#what-hardware-can-promise)). Binsec/Rel and SCOUT-CT are tools that check binaries for both ([sources](sources.md#compilers)). Neither was tried here.
+3. Then look at the machine code, not at the source. Search for branches on a secret, and for loads and stores whose address a secret chooses. Such an address can show in the time as well, even on a microcontroller without a data cache ([sources](sources.md#what-hardware-can-promise)). There are tools that check binaries for both. BINSEC is one that also reads 32-bit RISC-V ([sources](sources.md#compilers)). None was tried here.
 4. Keep secrets out of divisions, as the dividend and as the divisor. The ISA manual lets secrets touch only the instructions on the Zkt list, and division is not on it. Where a division cannot be avoided, the timing mode gives it one time on Ibex and on CV32E40S.
 5. These results are no reason to leave the mode off. The branch is there in both states, and whoever sees more than the total time sees it in both. Run timing tests in the state in which the product runs. A test with the mode off passes code that differs with the mode on, and the other way round.
