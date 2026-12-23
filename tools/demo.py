@@ -55,9 +55,10 @@ def main():
         print(f"{name:30}{off:24}{on}")
     print("\nAll of them are in results/differences.tsv. A code has the name of the first build that gives it.")
     total = sum(words.values())
-    result = {"codes": total, "exposed": words["exposed"], "hidden": words["hidden"],
-              "differ off": total - words["none"] - words["exposed"], "differ on": total - words["none"] - words["hidden"]}
-    print("Of {codes} machine codes, {differ off} differ with the mode off and {differ on} with it on.\n"
+    result = {"codes": total, **{name: words[name] for name in ("exposed", "hidden", "none")}}
+    result["both"] = total - sum(words[name] for name in ("exposed", "hidden", "none"))
+    print("Of {codes} machine codes, {both} differ in both states, {exposed} only with the mode on, {hidden} only with it off, "
+          "and {none} in none.\n"
           "The mode exposes the branch in {exposed} of the {codes} and hides it in {hidden}.".format_map(result))
     committed = json.loads((measure.RESULTS / "summary.json").read_text())["start 0 by setting"]
     if not result.items() <= committed[f"{target}, 0 wait states"].items():
