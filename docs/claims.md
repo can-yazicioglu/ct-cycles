@@ -36,7 +36,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: docs/rule.md, The costs
 - With the mode off the two paths take the same time by coincidence, and the mode ends it.
   - Evidence: docs/rule.md
-- 7 of the 14 codes execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
+- The 7 exposed codes that end 4 cycles apart execute four such branches.
   - Evidence: results/summary.json, exposed codes by executed branches on the secret
 - The 3 hidden codes are a coincidence as well (docs/rule.md).
   - Evidence: docs/rule.md, When the mode hides a branch

@@ -31,7 +31,7 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
-With the mode off the two paths take the same time by coincidence, and the mode ends it. 7 of the 14 codes execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart. The 3 hidden codes are a coincidence as well ([docs/rule.md](docs/rule.md)).
+With the mode off the two paths take the same time by coincidence, and the mode ends it. The 7 exposed codes that end 4 cycles apart execute four such branches. The 3 hidden codes are a coincidence as well ([docs/rule.md](docs/rule.md)).
 
 ## Other settings
 

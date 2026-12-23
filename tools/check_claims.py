@@ -387,7 +387,7 @@ def paths_of(function):
 
 def in_words(number):
     """A small number in words, as at the beginning of a sentence."""
-    return {0: "None", 1: "One", 2: "Two", 3: "Three", 9: "Nine"}.get(number, str(number))
+    return {0: "None", 1: "One", 2: "Two", 3: "Three", 4: "Four", 9: "Nine"}.get(number, str(number))
 
 
 def with_slower_memory(name):
@@ -443,14 +443,13 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "clang often turns a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
     ("README.md", "With the mode off the two paths take the same time by coincidence, and the mode ends it.", "docs/rule.md"),
-    ("README.md", f"{ONCE['codes']} of the {MAIN['exposed']} codes execute one branch on the secret and end "
-     f"{ONCE['differences'][0]} cycle apart. The other {OFTEN['codes']} execute {often} and end {OFTEN['differences'][0]} "
-     "cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
+    ("README.md", f"The {OFTEN['codes']} exposed codes that end {one(OFTEN['differences'])} cycles apart execute "
+     f"{in_words(int(often)).lower()} such branches.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
     ("README.md", f"The {MAIN['hidden']} hidden codes are a coincidence as well (docs/rule.md).",
      "docs/rule.md, When the mode hides a branch"),
     ("README.md", f"How many of the {MAIN['codes']} codes differ in time on Ibex `opentitan` and on CV32E40S if every instruction "
-     f"fetch takes N extra cycles, one at a time or overlapping. {four_numbers(MAIN)} means {MAIN['differ off']} with the mode off, {MAIN['differ on']} with it on, "
-     f"{MAIN['exposed']} exposed and {MAIN['hidden']} hidden:", f"{NUMBERS}, start 0 by setting"),
+     f"fetch takes N extra cycles, one at a time or overlapping. {four_numbers(MAIN)} means {MAIN['differ off']} with the mode off, "
+     f"{MAIN['differ on']} with it on, {MAIN['exposed']} exposed and {MAIN['hidden']} hidden:", f"{NUMBERS}, start 0 by setting"),
     ("README.md", f"With the mode on, at least {min(v['differ on'] for v in FIELDS)} of the {MAIN['codes']} codes differ in each of "
      f"the {len(FIELDS)} settings of docs/settings.md, and in {'none' if not WAY['down'] else 'SOME'} of them does a line go down.",
      f"{NUMBERS}, start 0 by setting, way of the mode"),
