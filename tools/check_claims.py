@@ -260,7 +260,7 @@ ARM_ROWS = {
     "same modulo 4": (("alike", "aligned"), "memory at once"),
     "others": (("elsewhere",), "memory at once"),
     "Slower memory": None,
-    "same modulo 8, same words behind": (("alike",), "slower memory"),
+    "same modulo 8, same words after": (("alike",), "slower memory"),
     "others, same modulo 4": (("aligned",), "slower memory"),
     "others again": (("elsewhere",), "slower memory")}
 
@@ -601,7 +601,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/repairs.md", f"It takes the difference away from {HIDDEN['builds']} of these builds, all of `ct_add128`, and in "
      f"{EXPOSED['builds']} others the total time shows the branch only with the mode on.",
      f"{NUMBERS}, main result in builds and functions"),
-    ("docs/repairs.md", "With a barrier behind the comparison and the mode on, the difference is gone at start address 0 as long "
+    ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in all {REPAIRED_AT_2['asm_barrier']['differ on']} builds that can begin at 2, and with slower "
      f"memory in all {one(on for wait, (_, on) in WITH_BARRIER.items() if wait != '0')}.",
      f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),

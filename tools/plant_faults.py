@@ -45,7 +45,7 @@ def swap(old, new):
 
 
 def one_more(before):
-    """An edit that adds one to the number behind the first match of a pattern."""
+    """An edit that adds one to the number after the first match of a pattern."""
     def edit(text):
         return re.sub(f"({before})(\\d+)", lambda m: m[1] + str(int(m[2]) + 1), text, count=1)
     return edit
@@ -183,7 +183,7 @@ FAULTS = (
           "ctcycles/fetch.py", swap("                elif not step.taken:\n                    prediction = None\n", ""),
           PREDICTED, "DIFFERENT"),
     Fault("prediction-too-early", "rule",
-          "The branch predictor of Hazard3 also acts when the core fetches only what lies behind the branch.",
+          "The branch predictor of Hazard3 also acts when the core fetches only what lies after the branch.",
           "ctcycles/fetch.py", swap("not split and not passed:", "not split:"), PREDICTED, "DIFFERENT"),
     # ---- the report
     Fault("sign-ignored", "report", "A difference that turns its sign is not noticed.", "ctcycles/report.py",

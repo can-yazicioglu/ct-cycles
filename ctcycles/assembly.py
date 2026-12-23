@@ -42,7 +42,7 @@ def cost_programs():
         "multiply": [full("mul a2, a3, a4")],
         "multiply.used": [full("mul a2, a3, a4"), use],
     }
-    # A jump to a register that was written just before. The return behind it is not reached.
+    # A jump to a register that was written just before. The return after it is not reached.
     frame = [compressed("c.addi sp, -16"), compressed("c.swsp ra, 12(sp)"), compressed("c.lwsp ra, 12(sp)")]
     move, jump_back = compressed("c.mv a5, ra"), compressed("c.jr a5")
     here |= {
@@ -92,17 +92,17 @@ AHEAD = 16  # half-words, more than any core here fetches ahead
 def arm_programs():
     """A branch on the secret between two arms that hold the same instructions, each with a jump at
     its end. The name says where the arm that falls through and the other arm begin, modulo 8. The
-    padding stands in front of the branch and behind the jumps, so it adds nothing to one path only.
-    In the programs with "alike" at the end the same words stand behind both arms, too."""
+    padding stands before the branch and after the jumps, so it adds nothing to one path only.
+    In the programs with "alike" at the end the same words stand after both arms, too."""
     nop, jump = compressed("c.nop"), compressed("c.j 1f")
     end = ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
 
     def padding(at, wanted):
         return [nop] * ((wanted - at) % 8 // 2)
 
-    def body(shape, first, second, behind):
-        arm = [*(PARTS[letter] for letter in shape), jump, *[nop] * behind]
-        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2 + 2 * behind
+    def body(shape, first, second, after):
+        arm = [*(PARTS[letter] for letter in shape), jump, *[nop] * after]
+        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2 + 2 * after
         return [*padding(2, first), compressed("c.beqz a0, 2f"), *arm, *padding(first + size, second),
                 "2:", *arm, *padding(second + size, 0), *end]
 
@@ -123,7 +123,7 @@ RANDOM_SEED = 20261223
 
 def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
     """Programs that nobody chose. Pieces of additions, loads, stores and multiplications, with a
-    branch, a jump, a call or nothing behind each. All of them lead forward. Half of the programs have
+    branch, a jump, a call or nothing after each. All of them lead forward. Half of the programs have
     a loop around some pieces. Its counter ends it, unless a branch leaves it earlier.
     Each program has a style of its own: how long its pieces are, how many of its instructions are
     narrow, and how often a loaded value is needed at once. Long narrow pieces with many stalls let a

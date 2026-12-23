@@ -187,7 +187,7 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
     asked, skip = 0, False    # the next word to ask for, and whether its lower half is not wanted
     halves = {}               # (stream, word) to the number of half-words that are wanted
     crossing = False          # the last word held the first half of the predicted branch
-    foreseen = set()          # (stream, word) behind which the core went on at the predicted target
+    foreseen = set()          # (stream, word) after which the core went on at the predicted target
     begun = done = None       # when the current instruction begins and ends
     stores = []
     position = 0
@@ -248,7 +248,7 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
                 if crossing or asked == branch.address // 4 and not split and not passed:
                     foreseen.add(here)
                     if branch.end % 4 == 2:
-                        wanted -= 1   # nothing behind the branch
+                        wanted -= 1   # nothing after the branch
                     following, skip = prediction.target // 4, bool(prediction.target & 2)
                     crossing = False
                 else:

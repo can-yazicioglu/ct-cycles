@@ -60,7 +60,7 @@ class NoFixedCost(Exception):
 
 
 def duration(instruction, costs):
-    """The cycles of an instruction behind which the core goes on fetching."""
+    """The cycles of an instruction after which the core goes on fetching."""
     if instruction.kind in ("mul", "div") and instruction.name != "mul":
         raise NoFixedCost(instruction.name)
     return {"alu": costs.alu, "mul": costs.multiply, "load": costs.load, "store": costs.store,

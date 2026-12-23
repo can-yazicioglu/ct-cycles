@@ -49,7 +49,7 @@ With memory that answers at once and without a branch predictor, every instructi
 | Jump | 2 | 2 |
 
 Two additions:
-- **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on, it also concerns a branch that falls through, because the core then fetches anew right behind it.
+- **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on, it also concerns a branch that falls through, because the core then fetches anew right after it.
 - **Jumps to a register.** On CV32E40S a jump such as `ret` waits one cycle longer than other instructions for a register that was written just before. With PC hardening a call writes its return address one cycle later, so a function that only returns has to wait, too.
 
 A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 without its fast multiplier with 34. A store on Hazard3 does not wait for the loaded value that it stores.
@@ -57,7 +57,7 @@ A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and
 So this is what switching the mode on does to the difference between two paths. Every branch that falls through on one path and not on the other adds the extra cost of a taken branch to its path, and one more cycle if the instruction after it is wide and not aligned. On Ibex `opentitan` the mode also makes every branch one cycle slower, taken or not. That cancels as long as both paths execute the same number of branches, which is the case for every pair of paths in the corpus. One case differs, and no program here has it: on CV32E40S without PC hardening, a jump to a register that was loaded right before a branch that falls through no longer has to wait with the mode on, so this branch adds one cycle less.
 
 **Where the costs are documented**
-- **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs behind a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that, with the mode on, every branch takes two cycles in the decode stage.
+- **Ibex**, in `doc/03_reference`. The page `pipeline_details.rst` gives arithmetic, load, store, jump and branch for the two stages of `small`, and the effect of the branch target unit. It says that the third stage of `opentitan` is not described yet, so the costs of its loads and stores were read off small programs. The page `instruction_fetch.rst` says that an instruction across two words takes two fetches, and names the cycle that this costs after a branch for the optional branch predictor only. The source file `ibex_id_stage.sv` says that, with the mode on, every branch takes two cycles in the decode stage.
 - **CV32E40S**, in `docs/user_manual/source`. The page `pipeline.rst` gives all of them but one, with the mode off and on and with PC hardening off and on, and under "Hazards" how long a jump waits for its register. That a call with PC hardening writes its return address later was read off small programs. For a jump with PC hardening its table says three cycles. The programs measured here take two. That agrees with `xsecure.rst`, where PC hardening costs an additional cycle only for a branch that is not taken.
 - **Hazard3**, in `doc/sections`. The page `instruction_timings.adoc` gives all of them, except the 34 cycles of a `mul` without its fast multiplier, which were read off a small program.
 
@@ -77,7 +77,7 @@ With the mode on, a branch costs the same either way, and the core fetches anew 
 | same modulo 4 | 360/360 | 360/360 |
 | others | 104/240 | 104/240 |
 | **Slower memory** |  |  |
-| same modulo 8, same words behind | 360/360 | 360/360 |
+| same modulo 8, same words after | 360/360 | 360/360 |
 | others, same modulo 4 | 694/720 | 716/720 |
 | others | 340/720 | 288/720 |
 

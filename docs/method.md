@@ -10,7 +10,7 @@ A core sits in a test bench with one memory, which has a port for instructions a
 - In one setting fetches can overlap. The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both are the same.
 - The port for data answers in the next cycle, whatever the address is. In one setting it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
-- Behind the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
+- After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
 - Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, and so are the instruction cache of Ibex `opentitan` and CHERIoT, another mode of this core.
 
 The results name the cores and their configurations like this:

@@ -114,7 +114,7 @@ class EqualArms(unittest.TestCase):
                     others += a["on.0"] != b["on.0"]
             self.assertGreater(others, 0, target)
 
-    def test_slower_memory_also_asks_for_the_same_lines_and_the_same_words_behind(self):
+    def test_slower_memory_also_asks_for_the_same_lines_and_the_same_words_after(self):
         for target in self.TARGETS:
             others = 0
             for program, distance, alike, a, b in self.pairs(target):

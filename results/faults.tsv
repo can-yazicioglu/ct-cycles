@@ -25,7 +25,7 @@ rule	queue-too-long	The queue of Ibex small holds four words instead of three.	p
 rule	line-freed-early	Ibex opentitan can use a line buffer again one cycle too early.	python3 -m ctcycles.predict --check	caught
 rule	request-taken-back	A core can take back a request that the memory has not accepted.	python3 -m ctcycles.predict --check	caught
 rule	predictor-not-cleared	The branch predictor of Hazard3 keeps an entry that was wrong.	python3 -m ctcycles.predict --check	caught
-rule	prediction-too-early	The branch predictor of Hazard3 also acts when the core fetches only what lies behind the branch.	python3 -m ctcycles.predict --check	caught
+rule	prediction-too-early	The branch predictor of Hazard3 also acts when the core fetches only what lies after the branch.	python3 -m ctcycles.predict --check	caught
 report	sign-ignored	A difference that turns its sign is not noticed.	python3 -m unittest tests.test_report.Words	caught
 report	both-starts-counted	The main result counts every code twice, once for each start.	python3 -m ctcycles.report && python3 tools/check_claims.py	caught
 report	two-secrets-only	Only the smallest and the largest secret are compared.	python3 -m unittest tests.test_report.Summary	caught

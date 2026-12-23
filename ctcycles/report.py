@@ -331,7 +331,7 @@ def barrier_with_slower_memory():
 def equal_arms():
     """Two arms with the same instructions: in how many cases both paths take the same time. A case is
     a program at one memory speed. "alike" are the programs whose arms begin at the same address modulo
-    8 and have the same words behind them, "aligned" the others with the same address modulo 4."""
+    8 and have the same words after them, "aligned" the others with the same address modulo 4."""
     out = {}
     for target in (t for t in WITH_MODE if measure.is_measured("arms", t)):
         entry = out.setdefault(target, {})
