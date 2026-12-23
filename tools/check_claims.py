@@ -337,9 +337,6 @@ NUMBERS = "results/summary.json"
 UNHARDENED = "cv32e40s-unhardened-pc"
 # Overlapping fetches with fast memory are the same setting as one fetch at a time.
 SETTINGS = [found for name, found in S["start 0 by setting"].items() if name != "ibex-opentitan-overlap, 0 wait states"]
-WITH_SLOWER_FETCHES = [found for name, found in S["start 0 by setting"].items()
-                       if name.startswith("ibex") and ", 0 wait" not in name and "warm-cache" not in name]
-MOST = "most" if min(found["both"] for found in WITH_SLOWER_FETCHES) > MAIN["codes"] / 2 else "NOT MOST"
 WAY = S["way of the mode"]["start 0"]
 # The codes that never move have the same difference in both states, and it is zero.
 ALWAYS_UP = (WAY["settings"] == len(SETTINGS) and WAY["up"] == len(SETTINGS) * (WAY["codes"] - WAY["codes that never move"])
@@ -353,8 +350,17 @@ FEWEST_AT_2 = min(found["differ on"] for found in S["start 2 by setting"].values
 AT_BOTH = [found for start in (0, 2) for name, found in S[f"start {start} by setting"].items()
            if name != "ibex-opentitan-overlap, 0 wait states"]
 MOST_EXPOSED = MAIN["exposed"] == max(found["exposed"] for found in AT_BOTH)
-MORE_EXPOSED, MORE_HIDDEN = (sum(found[one] > found[other] for found in AT_BOTH)
-                             for one, other in (("exposed", "hidden"), ("hidden", "exposed")))
+# The setting in which hiding outweighs exposing the most.
+EXTREME = max(AT_BOTH, key=lambda found: found["hidden"] - found["exposed"])
+# Slower instruction memory without a cache, on both cores and at both start addresses.
+SLOWER_FETCHES = [found for start in (0, 2) for name, found in S[f"start {start} by setting"].items()
+                  if ", 0 wait" not in name and "warm-cache" not in name]
+# There the time of the exposed codes of the main result mostly depends on the secret with the mode off as well. Each of them has
+# two paths, so the one difference decides.
+STILL_DIFFER = min(Counter((r["target"], r["wait"], r["start"]) for r in rows("differences.tsv")
+                           if r["wait"] != "0" and "warm-cache" not in r["target"] and r["off"] != "0" and r["program"] in {
+                               m["program"] for m in rows("differences.tsv") if m["word"] == "exposed"
+                               and (m["target"], m["wait"], m["start"]) == ("ibex-opentitan", "0", "0")}).values())
 # At 2 modulo 4, wherever slower instruction memory serves one fetch at a time and no cache is on.
 MORE_HIDDEN_AT_2 = all(setting(target, wait, start=2)["hidden"] > setting(target, wait, start=2)["exposed"] for wait in (1, 2, 3)
                        for target in ("ibex-opentitan", "ibex-opentitan-slow-data", "cv32e40s", UNHARDENED))
@@ -421,7 +427,7 @@ def paths_of(function):
 
 def in_words(number):
     """A small number in words, as at the beginning of a sentence."""
-    return {0: "None", 1: "One", 2: "Two", 3: "Three", 4: "Four", 9: "Nine"}.get(number, str(number))
+    return {0: "None", 1: "One", 2: "Two", 3: "Three", 4: "Four", 6: "Six", 9: "Nine"}.get(number, str(number))
 
 
 def with_slower_memory(name):
@@ -438,7 +444,7 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", f"clang made {S['machine codes']} different machine codes from {S['functions']} small functions and put a branch on a "
+    ("README.md", f"{in_words(len(COMPILERS))} versions of clang made {S['machine codes']} different machine codes from {S['functions']} small functions and put a branch on a "
      f"secret into {MAIN['codes']} of them.", f"{NUMBERS}, main result, docs/method.md, The programs"),
     ("README.md", "On the open core Ibex in its `opentitan` configuration, the mode (`data_ind_timing`) **exposes this branch in "
      f"{MAIN['exposed']} of the {MAIN['codes']}**: the total time of a call "
@@ -452,20 +458,19 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", "**In other settings the numbers change** (docs/settings.md).", "docs/settings.md"),
-    ("README.md", "If the instruction memory gets slower and nothing else changes, {} of the {} differ in both states, and the mode "
-     "exposes {} to {} and hides {} to {}.".format(MOST, MAIN["codes"], *ends_of(v["exposed"] for v in WITH_SLOWER_FETCHES),
-                  *ends_of(v["hidden"] for v in WITH_SLOWER_FETCHES)), f"{NUMBERS}, start 0 by setting"),
-    ("README.md", "A warm cache can bring the first numbers back." if SAME_WHEN_WARM else "NOT TRUE",
-     f"{NUMBERS}, counts with a warm cache"),
-    ("README.md", "CV32E40S, the other core here with such a mode, has the same {} and {} in the setting of the figure, "
-     "if the rest is configured as after reset.".format(
-        elsewhere("cv32e40s", 0, "exposed", "exposed"), elsewhere("cv32e40s", 0, "hidden", "hidden")),
-     f"{NUMBERS}, main result elsewhere, docs/promises.md, The promises in short"),
-    ("README.md", f"Over {len(SETTINGS)} settings at two start addresses, the mode exposes more codes than it hides in {MORE_EXPOSED} of "
-     f"{len(AT_BOTH)} cases and fewer in {MORE_HIDDEN}. At least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ "
-     "with the mode on.", f"{NUMBERS}, start 0 by setting, start 2 by setting"),
-    ("README.md", f"In the {S['machine codes'] - MAIN['codes']} codes without such a branch the time never depends on the secret.",
-     f"docs/settings.md, Path and time, results/verdicts.tsv, {NUMBERS}, machine codes"),
+    ("README.md", "The {} and {} come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. They also "
+     "come back on CV32E40S, the other core here with such a mode, if its other protections are set as after reset.".format(
+         elsewhere("cv32e40s", 0, "exposed", "exposed"), elsewhere("cv32e40s", 0, "hidden", "hidden"))
+     if SAME_WHEN_WARM else "NOT TRUE",
+     f"{NUMBERS}, counts with a warm cache, main result elsewhere, docs/promises.md, The promises in short"),
+    ("README.md", "With slower instruction memory and no cache the mode exposes at most {} codes, and at least {} of the {} differ with it "
+     "off, too.".format(max(found["exposed"] for found in SLOWER_FETCHES), STILL_DIFFER, MAIN["exposed"]),
+     f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
+    ("README.md", f"The other extreme is {EXTREME['exposed']} exposed and {EXTREME['hidden']} hidden, for functions that begin in the "
+     "middle of a word.", f"{NUMBERS}, start 2 by setting"),
+    ("README.md", f"In every setting at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode on. The "
+     f"other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
+     f"{NUMBERS}, start 0 by setting, start 2 by setting, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
      "removes this advantage, so the path on which the branch falls through gets slower, compared with the other path (exact rule).",
      f"docs/rule.md, The costs, {NUMBERS}, way of the mode"),
@@ -473,8 +478,8 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, The costs, tests/test_rule.py, OneLine"),
     ("README.md", "If that path was ahead by exactly what it loses, the branch is now hidden.",
      "docs/rule.md, The costs, tests/test_rule.py, OneLine"),
-    ("README.md", "None of this is a reason to leave the mode off. The manual promises nothing about the code after a branch "
-     "(docs/promises.md), and what it does promise helps.",
+    ("README.md", "None of this is a reason to leave the mode off. The manual makes its promises for single instructions "
+     "(docs/promises.md), and they help.",
      "docs/promises.md, The promises in short, docs/repairs.md, A rule for firmware"),
     ("README.md", "Each line is one machine code. Its height is the extra time, in cycles, of "
      "the path on which the branch falls through (exact definition).",
@@ -488,7 +493,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"In {MAIN['none']} codes every path falls through equally often, and the line stays at zero.",
      "docs/method.md, The difference between two paths, tests/test_report.py, OneWay"),
     ("README.md", f"An earlier repository, constant-time-mcu, has {S['functions']} small functions without a branch on a secret in the "
-     f"C code. Four versions of clang at five levels give {S['builds']} builds for RV32IMC. {S['builds that branch on a secret']} of them "
+     f"C code. Four versions of clang at five optimisation levels give {S['builds']} builds for RV32IMC. {S['builds that branch on a secret']} of them "
      f"have such a branch, and these are the {MAIN['codes']} machine codes.",
      f"{NUMBERS}, and the results of constant-time-mcu"),
     ("README.md", "C promises nothing about time, so this is no error of the compiler.", "docs/sources.md, Compilers"),
@@ -502,13 +507,14 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, main result in builds and functions, main result by function, docs/settings.md, The functions"),
     ("README.md", "clang can turn a select into a branch over one move.", "docs/rule.md, One function, step by step"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
+    ("README.md", "The equal times are a coincidence of this core and this memory.",
+     "docs/settings.md, Memory speed and core, results/differences.tsv"),
     ("README.md", f"In {SKIPS['one instruction']} of the {SKIPS['codes']} exposed codes every branch on the secret skips one instruction. "
-     f"{OFTEN['codes']} of the {MAIN['exposed']} execute {in_words(int(often)).lower()} branches on the secret and end "
-     f"{one(OFTEN['differences'])} cycles apart.",
+     f"{OFTEN['codes']} execute {in_words(int(often)).lower()} branches on the secret and end {one(OFTEN['differences'])} cycles apart.",
      f"{NUMBERS}, codes whose branches skip, exposed codes by executed branches on the secret"),
-    ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence. It ends with slower memory, at another address or if the "
-     "C code is written a little differently (docs/rule.md). It is no coincidence if both arms hold the same instructions, end with a "
-     "jump and lie at the right addresses. No code here has such arms.",
+    ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence, too. It ends at another address, with slower memory and no "
+     "cache, or if the C code is written a little differently (docs/rule.md). It is none if both arms hold the same instructions with the "
+     "same waits, end with a jump and lie at the right addresses. No code here has such arms.",
      "docs/rule.md, When the mode hides a branch, results/arms/, tests/test_bench.py, WrittenInAnotherWay, tests/test_trace.py"),
     ("README.md", "In the setting of the figure, a call that "
      "divides by a secret takes {} cycles for zero and {} otherwise, and with the mode on always {} (controls).".format(
@@ -539,16 +545,16 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about "
      "half an hour).", "tools/demo.py, Makefile"),
-    ("README.md", "This simulates published source code with an ideal memory. It says "
+    ("README.md", "This simulates published source code with a simple model of the memory. It says "
      "nothing about a cold cache, finished chips, power, contention or fault attacks.",
      "bench/bench.cpp, ctcycles/cores.py, docs/method.md, The system, What this does not show"),
-    ("README.md", "A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles was enough, for "
-     "keys on an Xtensa microcontroller (A. Cinal) and for the password of the boot loader on MSP430 (T. Goodspeed, 2008).",
+    ("README.md", "A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles that runs many "
+     "times in a call was enough, for keys on an Xtensa microcontroller (A. Cinal) and for the password of the boot loader on MSP430 (T. Goodspeed, 2008).",
      "docs/method.md, What this does not show, docs/sources.md, Compilers, Balanced branches"),
     ("README.md", "The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every "
      f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
      "docs/method.md, What this does not show, docs/sources.md, What constant time means, tests/test_trace.py"),
-    ("README.md", "No OpenTitan firmware was tested. The chip keeps its code in slower memory. Its library guards a select against such "
+    ("README.md", "The design of OpenTitan's chip keeps the code in slower memory. Its library guards a select against such "
      "a branch, and it can switch the mode on together with a jittery clock and random dummy instructions, which are not simulated here "
      "(sources).", "ctcycles/cores.py, docs/sources.md, Documents, Ways out that are not measured here"),
     ("README.md", f"All {MAIN['codes']} codes come from {in_words(S['functions that branch on a secret']).lower()} small functions "
@@ -557,16 +563,16 @@ CLAIMS = [Claim(*c) for c in (
      "Denis, Van Dijck and others, wolfSSL).",
      f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "Deutschmann and others proved that a branch costs the same either way on the `small` Ibex if the timing mode is "
-     "built in and on, and noted that balanced branches become possible. lowRISC's own `dit_test` measures a branch with "
-     "two equal arms with the mode off and on. Athalye and others checked one padded branch on Ibex without the mode. Wang and others "
-     "verified, also without it, what the time of the `small` Ibex can depend on.",
+     "built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a "
+     "branch with two equal arms with the mode off and on. A test of OpenTitan compares the cycles of whole calls with it on. "
+     "Chroniton, a tool of Athalye and others, verifies one padded branch on Ibex without the mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
     ("README.md", "When two arms take the same time was known (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and others built a "
      "branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, "
      "can be built with such branches.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "
-     "and others and the three above).", "docs/sources.md, Compilers"),
+     "and others, and the three works named under Limits).", "docs/sources.md, Compilers"),
     ("README.md", "None was found that measures what switching such a mode on does to a branch with unequal arms.",
      "docs/sources.md, the end"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
@@ -682,11 +688,15 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting"),
-    ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} are the "
-     "warm cache, which repeats the main result.".format(
+    ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} repeat the "
+     "main result: the warm cache, and CV32E40S with PC hardening.".format(
         *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in SETTINGS) for sign in (1, 0, -1)),
-        in_words(sum(setting("ibex-opentitan-warm-cache", wait) == setting("ibex-opentitan", 0) for wait in (0, 1, 2))),
-        sum(v["exposed"] > v["hidden"] for v in SETTINGS)), f"{NUMBERS}, start 0 by setting, counts with a warm cache"),
+        in_words(sum(setting(target, wait) == setting("ibex-opentitan", 0) for target, wait in (
+            ("ibex-opentitan-warm-cache", 0), ("ibex-opentitan-warm-cache", 1), ("ibex-opentitan-warm-cache", 2), ("cv32e40s", 0)))),
+        sum(v["exposed"] > v["hidden"] for v in SETTINGS)),
+     f"{NUMBERS}, start 0 by setting, counts with a warm cache, tests/test_report.py, SameDifferences"),
+    ("docs/settings.md", f"With one to three extra cycles per fetch and no cache, at least {STILL_DIFFER} of the {MAIN['exposed']} differ "
+     "with the mode off, on both cores and at both start addresses.", "results/differences.tsv"),
     ("docs/settings.md", "With one extra cycle per fetch, served one by one, Ibex hides {} codes. {} are among the {} of the main "
      "setting. With two or three extra cycles it exposes the {} that it hides there.".format(
          setting("ibex-opentitan", 1)["hidden"], "Both" if elsewhere("ibex-opentitan", 1, "exposed", "hidden") == 2 else "NOT ALL",
@@ -724,10 +734,8 @@ CLAIMS = [Claim(*c) for c in (
      f"down, and in every setting at least {FEWEST_AT_2} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, way of the mode, start 2 by setting"),
     ("docs/settings.md", "With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it "
-     "exposes."
-     if MORE_HIDDEN_AT_2 else "NOT TRUE", f"{NUMBERS}, start 2 by setting"),
-    ("docs/settings.md", f"Of the {len(AT_BOTH)} cases, {len(SETTINGS)} settings at two addresses, the mode exposes more codes than it "
-     f"hides in {MORE_EXPOSED} and fewer in {MORE_HIDDEN}.", f"{NUMBERS}, start 0 by setting, start 2 by setting"),
+     f"exposes. The most are {EXTREME['hidden']} against {EXTREME['exposed']}, on Ibex `opentitan` with one extra cycle."
+     if MORE_HIDDEN_AT_2 and EXTREME == setting("ibex-opentitan", 1, start=2) else "NOT TRUE", f"{NUMBERS}, start 2 by setting"),
     ("docs/settings.md", "Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: "
      "`ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.", "tests/test_report.py, OneWay"),
     ("docs/settings.md", "The oldest version makes {} of the {} codes, and no other version makes any of these. It branches in "
