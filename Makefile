@@ -2,9 +2,9 @@
 # make check       the tests, and every published number against the tables in results/ (6 minutes)
 # make verify      measure everything again and compare it with the tables (half an hour)
 # make all         the same, but write the tables, the figure and the list of claims
-# make crosscheck  the second simulator and the second evaluation (15 minutes)
-# make faults      plant every fault and see it caught (15 minutes)
-# make formal      the proof (3 minutes)
+# make crosscheck  the second simulator and the second evaluation (10 minutes)
+# make faults      plant every fault and see it caught (20 minutes)
+# make formal      the proof (1 to 3 minutes)
 # make fresh       new random programs, measured and predicted, for example with SEED=7
 # make corpus      compile the programs again
 #
