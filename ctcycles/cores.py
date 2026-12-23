@@ -130,6 +130,8 @@ def build(name):
     stamp_file = folder / "stamp.json"
     if (folder / "bench").exists() and stamp_file.exists() and stamp_file.read_text() == stamp:
         return folder / "bench"
+    if re.search(r"\s", str(ROOT)):
+        raise SystemExit(f"Verilator cannot build in a folder with a space in its path: {ROOT}")
     if not shutil.which("verilator"):
         raise SystemExit("verilator is missing (on Ubuntu 24.04: apt-get install verilator g++ make)")
     print(f"building {name}, which takes up to a minute", flush=True)

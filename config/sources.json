@@ -4,14 +4,14 @@
     "url": "https://github.com/lowRISC/ibex",
     "commit": "85b41d552f14f17c3ef7e45d49f92fa216289785",
     "date": "2026-12-21",
-    "licence": "Apache-2.0",
+    "licence": "Apache-2.0, and Solderpad Hardware Licence 0.51 for vendor/pulp_common_cells",
     "use": "core"
   },
   "cv32e40s": {
     "url": "https://github.com/openhwgroup/cv32e40s",
     "commit": "9d9cae78b01a11458953133d1173c61933a2ba86",
     "date": "2024-10-31",
-    "licence": "Solderpad Hardware Licence 0.51 or 2.0, as each file says",
+    "licence": "Solderpad Hardware Licence 0.51 or 2.0 or Apache-2.0, as each file says",
     "use": "core"
   },
   "hazard3": {
