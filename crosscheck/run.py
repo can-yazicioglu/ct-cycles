@@ -4,10 +4,10 @@
 Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
 with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus with
-slower memory, for one input of every path. verdicts.tsv has a line for each program of the corpus
-whose executed instructions depend on a secret, with the difference in cycles between two paths in
-both modes and a word for what the mode does to it. With --check nothing is written, and the tables
-have to be the same as before.
+slower memory, for one input of every path. verdicts.tsv has a line for each setting of core and
+memory and each program of the corpus whose executed instructions depend on a secret, with the
+difference in cycles between two paths in both modes and a word for what the mode does to it. With
+--check nothing is written, and the tables have to be the same as before.
 """
 
 import argparse
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 
 from cores import CORES, CV32E40S, CV32E40S_UNHARDENED_PC, HERE, IBEX, ROOT, Core
-from paths import check_counts, compared_inputs, effect, first_inputs, trace_inputs
+from paths import check_counts, compared_paths, effect, first_inputs, trace_inputs
 from programs import ASSEMBLY, load_cells
 
 MODES = ("off", "on")
@@ -34,10 +34,12 @@ class Setting:
     data_delay: int = 0   # the same for a load or store
     overlap: bool = False  # the memory accepts a fetch while another one is on its way
 
-    def __str__(self):
-        name = f"{self.core.name}.{self.mode}"
+    def name(self, *mode):
         delays = {"overlap" if self.overlap else "fetch": self.fetch_delay, "data": self.data_delay}
-        return ".".join([name, *(f"{port}{delay}" for port, delay in delays.items() if delay)])
+        return ".".join([self.core.name, *mode, *(f"{port}{delay}" for port, delay in delays.items() if delay)])
+
+    def __str__(self):
+        return self.name(self.mode)
 
 
 SETTINGS = [Setting(core, mode) for core in CORES for mode in MODES]
@@ -121,19 +123,19 @@ def count_table(cells, traces, settings, counts):
     return table(("program", "start", "input", *map(str, settings)), rows)
 
 
-def verdict_table(cells, traces, counts):
-    """One line per core and program with several paths."""
+def verdicts(cells, traces, compared, settings, counts):
+    """One line per setting of core and memory and per program with several paths. Any input of a
+    path will do, because check_counts has shown that all of them take the same time."""
     rows = []
     for index, cell in enumerate(cells):
-        pair = compared_inputs(cell, traces[index])
-        if pair is None:
-            continue
-        a, b = pair
-        for core in CORPUS_CORES:
-            values = [counts[Setting(core, mode), index] for mode in MODES]
-            off, on = (value[a] - value[b] for value in values)
-            rows.append((core.name, cell.program, cell.start, off, on, effect(off, on)))
-    return table(("core", "program", "start", "off", "on", "word"), rows)
+        for setting in settings:
+            if compared[index] and setting.mode == "off":
+                off, on = (dict(zip((trace.path for trace in traces[index]), counts[state, index]))
+                           for state in (setting, replace(setting, mode="on")))
+                a, b = compared[index]
+                differences = off[a] - off[b], on[a] - on[b]
+                rows.append((setting.name(), cell.program, cell.start, *differences, effect(*differences)))
+    return rows
 
 
 def main():
@@ -149,13 +151,17 @@ def main():
         if group in ASSEMBLY:
             cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
         settings = CORPUS_SETTINGS if group == "corpus" else SETTINGS
+        print(f"measuring {len(cells)} programs of the group {group}, which takes some minutes", flush=True)
         counts = measure_all(cells, settings, arguments.jobs)
         tables[name] = count_table(cells, traces, settings, counts)
         if group == "corpus":
-            tables["verdicts.tsv"] = verdict_table(cells, traces, counts)
+            compared = [compared_paths(cell, trace) for cell, trace in zip(cells, traces)]
+            rows = verdicts(cells, traces, compared, settings, counts)
             cells, traces = zip(*map(first_inputs, cells, traces))
             counts = measure_all(cells, SLOWER_MEMORY, arguments.jobs)
             tables["counts_memory.tsv"] = count_table(cells, traces, SLOWER_MEMORY, counts)
+            rows += verdicts(cells, traces, compared, SLOWER_MEMORY, counts)
+            tables["verdicts.tsv"] = table(("setting", "program", "start", "off", "on", "word"), rows)
 
     different = False
     for name, text in tables.items():

@@ -46,8 +46,8 @@ def first_inputs(cell, traces):
     return replace(cell, inputs=tuple(cell.inputs[i] for i in chosen)), [traces[i] for i in chosen]
 
 
-def compared_inputs(cell, traces):
-    """Returns the positions of two inputs A and B whose counts tell what the paths cost.
+def compared_paths(cell, traces):
+    """Returns two paths A and B of a program, whose counts are compared.
 
     A is the one with more conditional branches that are not taken. Returns None if all inputs share
     one path.
@@ -69,7 +69,7 @@ def compared_inputs(cell, traces):
     if difference == 0 and cell.function not in EXTREMES:
         raise RuntimeError(f"{cell.program}: the branches do not tell which path comes first")
     # If both extremes have the same number, the larger secret comes first.
-    return (a, b) if difference > 0 else (b, a)
+    return (traces[a].path, traces[b].path) if difference > 0 else (traces[b].path, traces[a].path)
 
 
 def check_counts(cell, traces, counts):

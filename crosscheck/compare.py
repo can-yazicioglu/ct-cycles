@@ -62,10 +62,12 @@ def second_counts(name):
 
 
 def first_verdicts():
-    """The rows for memory that answers at once, on the cores of the other way."""
+    """The differences in every setting, under the name that the setting has on the other side."""
+    names = {(core, "0"): core for core in CORES["corpus"]}
+    names |= {(target, str(wait)): setting.replace(".{}", "") for target, wait, setting in SLOWER_MEMORY}
     _, lines = table(measure.RESULTS / "differences.tsv")
-    return {(core, program, start): tuple(verdict) for core, wait, program, start, *verdict in lines
-            if core in CORES["corpus"] and wait == "0"}
+    return {(names[target, wait], program, start): tuple(verdict) for target, wait, program, start, *verdict in lines
+            if (target, wait) != ("ibex-opentitan-overlap", "0")}  # one fetch at a time is the same there
 
 
 def second_verdicts():
