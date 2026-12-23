@@ -40,8 +40,13 @@ def guest(csr):
             **{name: f"{symbols[name].address:x}" for name in ("call_site", "return_site")}}
 
 
+def assembled():
+    """The text of guest.json."""
+    return json.dumps({name: guest(csr) for name, csr in TIMING_CSR.items()}, indent=1) + "\n"
+
+
 def main():
-    text = json.dumps({name: guest(csr) for name, csr in TIMING_CSR.items()}, indent=1) + "\n"
+    text = assembled()
     path = ROOT / "programs/guest.json"
     if "--check" in sys.argv:
         if path.read_text() != text:

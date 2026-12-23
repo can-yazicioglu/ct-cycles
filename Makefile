@@ -13,7 +13,7 @@
 # The times are for two processors. The cores and the simulators take up to 800 MB of disk, the Python
 # packages about 220 MB more, and what these keep in ~/.cache/YoWASP another 240 MB.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
-#   check       clang-18 llvm-18 for four of the tests, which are skipped without them
+#   check       clang-18 lld-18 llvm-18 for six of the tests, which are skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt
 #   formal      the Python packages
 #   faults      the Python packages, and make corpus once, because one fault is planted in a compiler run
@@ -45,8 +45,8 @@ check: tests numbers
 
 tests: cores
 	$(PYTHON) -m unittest discover tests
-	@command -v clang-18 > /dev/null && command -v llvm-objdump-18 > /dev/null || \
-		echo "Some tests were skipped. They need the packages clang-18 and llvm-18."
+	@command -v clang-18 > /dev/null && command -v ld.lld-18 > /dev/null && command -v llvm-objdump-18 > /dev/null || \
+		echo "Some tests were skipped. They need the packages clang-18, lld-18 and llvm-18."
 
 # Needs no simulator.
 numbers:

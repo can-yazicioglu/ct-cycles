@@ -41,9 +41,14 @@ def group_of_programs(group, entries):
               for s in assembly.STARTS_OF[group]}) for name, (function, _) in entries.items()]
 
 
-def main():
+def assembled():
+    """All the programs, and the text of assembly.json."""
     listing = [p for group, make in assembly.GROUPS.items() for p in group_of_programs(group, make())]
-    text = programs.dump_programs(listing)
+    return listing, programs.dump_programs(listing)
+
+
+def main():
+    listing, text = assembled()
     path = programs.FOLDER / "assembly.json"
     if "--check" in sys.argv:
         if path.read_text() != text:
