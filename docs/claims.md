@@ -74,7 +74,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 38 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 40 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04, without a compiler for RISC-V:
   - Evidence: [Makefile](../Makefile), demo

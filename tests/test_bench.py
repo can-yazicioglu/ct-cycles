@@ -189,6 +189,16 @@ class Sample(unittest.TestCase):
         self.compare((0,), seed=1)
         self.compare((0,), seed=2)
 
+    def test_the_random_values_are_there(self):
+        """The reset leaves the register file of Hazard3 alone, so a function can return what a register started with."""
+        c, = cells_made_of("control.start-value", bytes.fromhex("6a85"    # mv   a0, s10
+                                                                "8280"))  # ret
+        jobs = job(c, [c.function.inputs[0]._replace(result=0)])
+        bench.run(TARGET, "none", 0, jobs)
+        for seed in (1, 2):
+            with self.assertRaisesRegex(bench.BenchFailed, "wrong result"):
+                bench.run(TARGET, "none", 0, jobs, seed)
+
     def test_a_fetch_from_before_the_reset_is_not_answered_after_it(self):
         """With a memory this slow the answer would come when the core already runs its program."""
         c = cell("corpus", "ct_sel_and_or.clang15-O1")
