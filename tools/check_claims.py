@@ -317,10 +317,10 @@ def settings_in_short():
     """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S. The others are over all such settings."""
     fast = [("ibex-opentitan", 0), ("cv32e40s", 0), *(("ibex-opentitan-warm-cache", wait) for wait in range(3))]
     body = [[name, *one((found["exposed"], found["hidden"]) for found in (setting(*place, start) for place in fast))]
-            for name, start in (("Fast memory", 0), ("Fast memory, functions that begin in the middle of a word", 2))]
+            for name, start in (("Fast memory, both cores", 0), ("Fast memory, functions that begin in the middle of a word", 2))]
     body += [[name, *(least_and_most(settings, word) for word in ("exposed", "hidden"))] for name, settings in (
         ("Fast memory, CV32E40S without PC hardening", [setting(UNHARDENED, 0, start) for start in (0, 2)]),
-        ("Slower data memory only", [setting("ibex-opentitan-slow-data", 0, start) for start in (0, 2)]),
+        ("Slower data memory only, Ibex", [setting("ibex-opentitan-slow-data", 0, start) for start in (0, 2)]),
         ("Slower instruction memory, no cache, data memory fast or slower", SLOWER_FETCHES))]
     return markdown(["Setting", "Exposed", "Hidden"], body)
 
@@ -485,41 +485,42 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", "On the open core Ibex in its `opentitan` configuration, the mode (`data_ind_timing`) **exposes the branch in "
-     f"{MAIN['exposed']} of the {MAIN['codes']} machine codes** that have one. There the total time of a call "
-     f"depends on the secret only once the mode is on. In {MAIN['hidden']} it is the other way round, and the mode hides the "
-     f"branch. In {MAIN['both']} the time depends on the secret in both states, and in {MAIN['none']} in neither. So a timing test "
-     "in one state does not cover the other.", f"{NUMBERS}, main result"),
+    ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here that branch on a "
+     "secret. In these, one side of the branch has more work, and without the mode a branch that is not taken is cheaper by exactly as "
+     f"much. The mode hides the branch in {MAIN['hidden']} codes, whose two sides take equally long.",
+     f"{NUMBERS}, main result, docs/rule.md, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
+    ("README.md", f"The core is the open Ibex in its `opentitan` configuration. In the {MAIN['exposed']} the total time of a call depends on "
+     f"the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is off. In {MAIN['both']} it "
+     f"depends on the secret in both states, and in {MAIN['none']} in neither. So a timing test in one state does not cover the other.",
+     f"{NUMBERS}, main result"),
     ("README.md", "The mode is not at fault. With it a branch costs the same, taken or not, and what shows is the difference between the "
-     "work on its two sides.", "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls"),
-    ("README.md", f"With the mode off a branch that is not taken costs less. In the {MAIN['exposed']} exposed codes this makes up for "
-     f"that difference exactly. In the {MAIN['hidden']} hidden ones the two sides take equally long, and only the cheaper branch made "
-     "a difference.", "docs/rule.md, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
-    ("README.md", f"{in_words(len(COMPILERS))} versions of clang made {S['machine codes']} different machine codes from {S['functions']} "
-     "small functions (a code is one compiled form of a function) and put a branch on a secret into "
-     f"these {MAIN['codes']}.", f"{NUMBERS}, main result, docs/method.md, The programs"),
-    ("README.md", f"They come from {in_words(S['functions that branch on a secret']).lower()} functions that follow code known to break, "
-     "so these numbers are no rates.", f"{NUMBERS}, docs/method.md, The programs, docs/sources.md, Compilers"),
-    ("README.md", "This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait "
-     "states) and functions on a word boundary.", "ctcycles/cores.py, docs/method.md, The system"),
-    ("README.md", "lowRISC runs its own test of the mode on such a system.",
-     "docs/sources.md, Branches and the timing mode of these cores, docs/settings.md"),
+     "work on its two sides.", "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, "
+     "BranchToNext"),
+    ("README.md", f"A machine code is one compiled form of a function. The {MAIN['codes']} come from "
+     f"{in_words(S['functions that branch on a secret']).lower()} small functions modelled on code that compilers are known to break, and "
+     f"the {MAIN['exposed']} from {in_words(EXPOSED['functions']).lower()} of these. So {MAIN['exposed']} of {MAIN['codes']} does not say "
+     "how often this happens in a library.",
+     f"{NUMBERS}, main result in builds and functions, docs/method.md, The programs, docs/sources.md, Compilers"),
+    ("README.md", "This is a simulation of the core, not of OpenTitan firmware, with the cache and the dummy instructions off, memory that "
+     "answers at once (no wait states) and functions on a word boundary.", "ctcycles/cores.py, docs/method.md, The system"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
-    ("README.md", f"**In other settings the numbers change** (docs/settings.md). Of the {MAIN['codes']} codes the mode exposes and hides this "
-     "many, over all settings of that page:", "docs/settings.md"),
-    ("README.md", "The first two rows hold on Ibex and on CV32E40S, the other core here with such a mode, if its PC hardening (a "
-     "protection against injected faults) is on. With a warm cache they also hold for slower memory, up to two extra cycles per fetch."
-     if SAME_WHEN_WARM else "NOT TRUE",
-     f"{NUMBERS}, start 0 by setting, start 2 by setting, counts with a warm cache, docs/promises.md, The promises in short"),
-    ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode on. The "
-     f"other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
-     f"{NUMBERS}, start 0 by setting, start 2 by setting, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
+    ("README.md", "**In other settings the numbers change** (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
+     f"hardening, a protection against injected faults, changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
+     "hides this many, over all settings of that page:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
+    ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
+     if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting, start 2 by setting"),
+    ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode "
+     f"on. In every one of them the mode also makes the mean difference over all {MAIN['codes']} larger (from "
+     "{:.1f} to {:.1f} cycles in the setting of the figure).".format(*MEANS["ibex-opentitan", "0", "0"]) if LARGER_IN_THE_MEAN else "NOT TRUE",
+     f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
+    ("README.md", f"The other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
+     f"{NUMBERS}, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
      "removes this advantage, so the path on which more branches fall through gets slower, compared with the other path (exact rule).",
      f"docs/rule.md, The costs, {NUMBERS}, way of the mode"),
-    ("README.md", f"In the {MAIN['none']} codes with dashed lines every path runs the same number of instructions of each kind, and equally "
-     "many branches fall through.", "docs/settings.md, Memory speed and core, tests/test_report.py, OneWay"),
+    ("README.md", f"In the {MAIN['none']} codes with dashed lines no path falls through more often than another.",
+     "tests/test_report.py, OneWay, docs/settings.md, Memory speed and core"),
     ("README.md", "**If both took the same time before, the branch is now exposed**, as in the example.",
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", "If that path was ahead by exactly what it loses, the branch is now hidden.",
@@ -540,23 +541,24 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"An earlier repository, constant-time-mcu, has {S['functions']} small functions without a branch on a secret in the "
      f"C code. Four versions of clang ({', '.join([*COMPILERS.values()][:-1])} and {[*COMPILERS.values()][-1]}, each on its own) at "
      f"five optimisation levels give {S['builds']} builds for RV32IMC, with the value barriers in the C code (explained below) switched "
-     f"off. {S['builds that branch on a secret']} of them have such a branch, and these are the {MAIN['codes']} machine codes.",
+     f"off. These are {S['machine codes']} different machine codes. {S['builds that branch on a secret']} of the builds, or {MAIN['codes']} "
+     "of the codes, have such a branch.",
      f"{NUMBERS}, and the results of constant-time-mcu"),
     ("README.md", "C promises nothing about time, so this is no error of the compiler.", "docs/sources.md, Compilers"),
     ("README.md", "The codes also ran on two cores without such a mode, Ibex `small` and Hazard3 (results).",
      "docs/method.md, The system, docs/promises.md, The promises in short"),
-    ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds of {EXPOSED['functions']} functions, "
+    ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds, "
      f"and {FUNCTIONS['ct_cmovznz_u64']['exposed']} of the {MAIN['exposed']} belong to `ct_cmovznz_u64`. The "
      f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128` (all "
      "functions).",
      f"{NUMBERS}, main result in builds and functions, main result by function, docs/settings.md, The functions"),
-    ("README.md", "clang can turn a select into a branch over one move.", "docs/rule.md, One function, step by step"),
+    ("README.md", "clang can turn a select into a branch over one move, as Frank Denis showed for 32-bit RISC-V.",
+     "docs/rule.md, One function, step by step, docs/sources.md, Compilers"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
     ("README.md", "The equal times are a coincidence of this core and this memory.",
      "docs/settings.md, Memory speed and core, results/differences.tsv"),
-    ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence, too. It ends at another address, with slower memory and no "
-     "cache, or if the C code is written a little differently. It is no coincidence if both arms hold the same instructions, under "
-     "conditions that docs/rule.md names. No code here has such arms.",
+    ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence, too, and it ends in other settings. It is no "
+     "coincidence if both arms hold the same instructions, under conditions that docs/rule.md names. No code here has such arms.",
      "docs/rule.md, When the mode hides a branch, results/arms/, tests/test_bench.py, WrittenInAnotherWay, tests/test_trace.py"),
     ("README.md", "In the setting of the figure, a call that "
      "divides by a secret takes {} cycles for zero and {} otherwise, and with the mode on always {} (controls).".format(
@@ -572,8 +574,8 @@ CLAIMS = [Claim(*c) for c in (
      "their time depends on the secret again. In 32-bit halves the function needs no such comparison.",
      f"results/repairs.tsv, results/origin.tsv, {NUMBERS}, ct_add128 with a barrier"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep "
-     "to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs.",
-     "docs/repairs.md, A rule for firmware"),
+     "to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs, "
+     "with inputs that reach both sides of every branch.", "docs/repairs.md, A rule for firmware, docs/method.md, Paths and secrets"),
     ("README.md", "Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.",
      "ctcycles/bench.py, ctcycles/measure.py, tests/test_bench.py"),
     ("README.md", "Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the "
@@ -585,7 +587,7 @@ CLAIMS = [Claim(*c) for c in (
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
-    ("README.md", "On Ubuntu 24.04 (in a container without `sudo`). No compiler for RISC-V is needed:", "Makefile, demo"),
+    ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:", "Makefile, demo"),
     ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about "
      "half an hour).", "tools/demo.py, Makefile"),
@@ -599,25 +601,27 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every "
      f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
      "docs/method.md, Threat model and limits, docs/sources.md, What constant time means, tests/test_trace.py"),
-    ("README.md", "OpenTitan is an open design for a security chip. It keeps the code in slower memory. Its library guards a select against such "
-     "a branch, and it can switch the mode on together with a jittery clock and random dummy instructions, which are not simulated here "
-     "(sources).", "ctcycles/cores.py, docs/sources.md, Documents, Ways out that are not measured here"),
+    ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has other memory than the one "
+     "simulated here. Its library guards a select against such a branch, and it sets the mode only together with other protections "
+     "(sources).",
+     "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/sources.md, Documents, Compilers"),
     ("README.md", f"{OLDEST['of no other compiler']} of the {MAIN['codes']} codes come from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong "
      "in wolfSSL).", f"{NUMBERS}, docs/settings.md, The compiler, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the "
      "timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own "
      "`dit_test` measures a branch with two equal arms with the mode off and on. Two tests of OpenTitan compare the cycles of whole "
-     "calls, each in one state of the mode. Chroniton, a tool of Athalye and others, verifies one padded branch on Ibex without the "
+     "calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core "
+     "that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the "
      "mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
     ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and "
      "others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
-     "NEORV32, another open core, can be built with such branches. Ghaniyoun and others run compiled code on the simulated source "
-     "code of a processor, as here, and look for the secret in its internal state.",
+     "NEORV32, another open core, can be built with such branches. Ghaniyoun and others also run compiled code on the simulated "
+     "source code of a processor, and look for the secret in its internal state.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "
-     "and others, and the works on GCC named under Limits).", "docs/sources.md, Compilers"),
+     "and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).", "docs/sources.md, Compilers"),
     ("README.md", "None was found that measures what switching such a mode on does to a branch with unequal arms.",
      "docs/sources.md, the end"),
     ("README.md", "The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).",
@@ -637,7 +641,7 @@ CLAIMS = [Claim(*c) for c in (
      "to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off. With it on, the one that falls "
      "through takes 6 and the other one 5.",
      "tests/test_rule.py, AsAFormula"),
-    ("docs/rule.md", f"{ONCE['codes']} of the {MAIN['exposed']} execute one branch on the secret and end "
+    ("docs/rule.md", f"Of the {MAIN['exposed']}, {ONCE['codes']} execute one branch on the secret and end "
      f"{ONCE['differences'][0]} cycle apart. The other {OFTEN['codes']} execute {often} and end {OFTEN['differences'][0]} "
      "cycles apart.", f"{NUMBERS}, exposed codes by executed branches on the secret"),
     ("docs/rule.md", "That cancels as long as both paths execute the same number of branches, which is the case for every "
