@@ -418,6 +418,7 @@ BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 PATHS = Counter(r["program"] for r in rows("corpus/ibex-opentitan.tsv") if r["start"] == "0")
 MORE_PATHS = sum(paths > 2 for paths in PATHS.values())
+RANDOM_WITH_SECRET_BRANCH = {r["program"] for r in rows("random/ibex-opentitan.tsv") if r["path"] != "0"}
 # The largest difference between any two paths of a code in the main setting, with the mode off and on.
 COUNTED = defaultdict(list)
 for r in rows("corpus/ibex-opentitan.tsv"):
@@ -529,7 +530,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", "The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
-     f"hardening, a protection against injected faults that is on after reset, changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
+     f"hardening guards against injected faults, is on after reset and changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
      "hides this many, over all settings of that page:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
     ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting, start 2 by setting"),
@@ -600,7 +601,7 @@ CLAIMS = [Claim(*c) for c in (
      "theirs, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, "
      "their time depends on the secret again. In 32-bit halves the function needs no such comparison."
      if not EXPOSED_WITH_BARRIER else "NOT TRUE",
-     f"results/repairs.tsv, results/origin.tsv, {NUMBERS}, ct_add128 with a barrier"),
+     f"results/repairs.tsv, results/origin.tsv, {NUMBERS}, ct_add128 with a barrier, by extra cycles per fetch"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep "
      "to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs, "
      "with inputs that reach both sides of every branch.", "docs/repairs.md, A rule for firmware, docs/method.md, Paths and secrets"),
@@ -646,7 +647,7 @@ CLAIMS = [Claim(*c) for c in (
      "mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
     ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers "
-     "pad arms to the same time on purpose, with the cost of the taken branch counted in, such as GhostRider for a RISC-V processor "
+     "pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor "
      "(2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
      "NEORV32, another open core, can be built with such branches.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
@@ -728,7 +729,7 @@ CLAIMS = [Claim(*c) for c in (
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
     ("docs/rule.md", "The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how "
      "Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random "
-     "programs here, which were drawn (31dcc26) after the last correction (cc385bc).",
+     "programs here, which were drawn (31dcc26 and 262a6d2) after the last correction (cc385bc).",
      "the history of ctcycles/rule.py, ctcycles/fetch.py and programs/assembly.json"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", "Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex "
@@ -874,7 +875,7 @@ CLAIMS = [Claim(*c) for c in (
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
      "at start address 2, and in {} with slower instruction memory.".format(
          all_of(one(on for wait, (_, on) in WITH_BARRIER.items() if wait != "0"), BARRIER["still branch"])),
-     f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier"),
+     f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier, by extra cycles per fetch"),
     ("docs/repairs.md", "begin at the same address modulo 4 and end with a jump", "results/arms/, docs/rule.md"),
     ("docs/repairs.md", "All four compilers turn this into code without a branch at all five levels. It is "
      f"{-REPAIRED['halves']['cycles'][2]} cycles faster than the slower path of the original and never larger.",
@@ -883,8 +884,8 @@ CLAIMS = [Claim(*c) for c in (
      "slightly larger.", "results/repairs.tsv"),
 
     # ---- docs/promises.md
-    ("docs/promises.md", "In copies of 19 of them, in which a secret decides the direction of a branch, every branch leads to the next "
-     "instruction.", "tests/test_bench.py, BranchToNext"),
+    ("docs/promises.md", f"In {len(RANDOM_WITH_SECRET_BRANCH)} of the {assembly.RANDOM_PROGRAMS} programs a secret decides the "
+     "direction of a branch. In copies of 19 of these every branch leads to the next instruction.", "results/random/ibex-opentitan.tsv, tests/test_bench.py, BranchToNext"),
     ("docs/promises.md", f"{S['instructions tried']} instructions on {S['operand pairs']} pairs of operands each: all pairs of "
      f"{len(assembly.EXTREMES)} structured values and {assembly.RANDOM_PAIRS} random pairs from a fixed seed.",
      "ctcycles/assembly.py"),
@@ -947,7 +948,7 @@ CLAIMS = [Claim(*c) for c in (
      "`ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the "
      "count for index 0.", "ctcycles/pairs.py"),
     ("docs/method.md", "In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at "
-     "`O2`, where it gives {}→{} and the largest is {}→{}.".format(*FIGURE["ct_table_scan.clang15-O2"], *LARGEST["ct_table_scan.clang15-O2"])
+     "`O2` and `O3`, where it gives {}→{} and the largest is {}→{}.".format(*FIGURE["ct_table_scan.clang15-O2"], *LARGEST["ct_table_scan.clang15-O2"])
      if {name for name in FIGURE if tuple(map(abs, FIGURE[name])) != LARGEST[name]} == {"ct_table_scan.clang15-O2"} else "NOT TRUE",
      "results/corpus/ibex-opentitan.tsv, results/differences.tsv"),
     ("docs/method.md", f"By that rule each of the {MAIN['codes']} codes fails in both states of the mode",
@@ -1052,8 +1053,8 @@ def list_of_claims():
     lines = ["# Claims and their evidence", "",
              "Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. "
              "`python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in "
-             "names, in versions and in units. The script also writes this list. After the name of a file comes the heading, the key or the "
-             "test in it that is meant.", ""]
+             "names, in versions and in units. The script also writes this list. After the name of a file comes the place in "
+             "it that is meant, such as a heading, a key, a test or a function.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):
         lines += [f"## {name}", ""]
         lines += [f"- {flat(without_links(c.text)).replace('**', '')}\n  - Evidence: {linked(c.evidence)}"

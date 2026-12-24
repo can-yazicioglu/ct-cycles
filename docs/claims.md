@@ -1,6 +1,6 @@
 # Claims and their evidence
 
-Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list. After the name of a file comes the heading, the key or the test in it that is meant.
+Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list. After the name of a file comes the place in it that is meant, such as a heading, a key, a test or a function.
 
 ## README.md
 
@@ -18,7 +18,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
-- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening, a protection against injected faults that is on after reset, changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
+- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
   - Evidence: [docs/settings.md](settings.md), [docs/method.md](method.md), The system, [docs/rule.md](rule.md), The costs
 - On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting, start 2 by setting
@@ -69,7 +69,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 - The 82 builds with a branch on the secret, in the setting of the figure (38 exposed, 20 hidden, 21 with a difference in both states, 3 in neither):
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), main result in builds and functions
 - A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. With it all 38 exposed builds lose the branch. The 20 builds of `ct_add128` keep theirs, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, their time depends on the secret again. In 32-bit halves the function needs no such comparison.
-  - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
+  - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier, by extra cycles per fetch
 - treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs, with inputs that reach both sides of every branch.
   - Evidence: [docs/repairs.md](repairs.md), A rule for firmware, [docs/method.md](method.md), Paths and secrets
 - Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.
@@ -96,7 +96,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a branch with two equal arms with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.
   - Evidence: [docs/sources.md](sources.md), Branches and the timing mode of these cores, Balanced branches, What hardware can promise
-- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as GhostRider for a RISC-V processor (2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches.
+- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor (2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches.
   - Evidence: [docs/sources.md](sources.md), Balanced branches, Branches and the timing mode of these cores, What hardware can promise
 - Compilers. That they put branches on secrets into constant-time code is well known (Schneider and others, Liu and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).
   - Evidence: [docs/sources.md](sources.md), Compilers
@@ -165,7 +165,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
 - These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
-- The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn (31dcc26) after the last correction (cc385bc).
+- The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn (31dcc26 and 262a6d2) after the last correction (cc385bc).
   - Evidence: the history of [ctcycles/rule.py](../ctcycles/rule.py), [ctcycles/fetch.py](../ctcycles/fetch.py) and [programs/assembly.json](../programs/assembly.json)
 - They are 300 sequences
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), random_programs
@@ -296,7 +296,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 - clang 18.1.3 does the same with an addition or subtraction of 96 or 128 bits in one type (`_BitInt`), and with a 64-bit shift by a variable amount.
   - Evidence: [tests/test_programs.py](../tests/test_programs.py), WiderThanARegister
 - With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory.
-  - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
+  - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier, by extra cycles per fetch
 - begin at the same address modulo 4 and end with a jump
   - Evidence: [results/arms/](../results/arms), [docs/rule.md](rule.md)
 - All four compilers turn this into code without a branch at all five levels. It is 4 cycles faster than the slower path of the original and never larger.
@@ -310,8 +310,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## docs/promises.md
 
-- In copies of 19 of them, in which a secret decides the direction of a branch, every branch leads to the next instruction.
-  - Evidence: [tests/test_bench.py](../tests/test_bench.py), BranchToNext
+- In 206 of the 300 programs a secret decides the direction of a branch. In copies of 19 of these every branch leads to the next instruction.
+  - Evidence: [results/random/ibex-opentitan.tsv](../results/random/ibex-opentitan.tsv), [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - 50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - at start address 0 modulo 4 and with memory that answers at once.
@@ -377,7 +377,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
 - index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of `ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the count for index 0.
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py)
-- In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at `O2`, where it gives 4→5 and the largest is 5→5.
+- In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at `O2` and `O3`, where it gives 4→5 and the largest is 5→5.
   - Evidence: [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv), [results/differences.tsv](../results/differences.tsv)
 - By that rule each of the 31 codes fails in both states of the mode
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
