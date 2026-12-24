@@ -16,13 +16,11 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
-- In other settings the numbers change (docs/settings.md).
+- In other settings the numbers change (docs/settings.md). Of the 31 codes the mode exposes and hides this many:
   - Evidence: [docs/settings.md](settings.md)
-- The 14 and 3 come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. With fast memory they also come back on CV32E40S, the other core here with such a mode, if its other protections are set as after reset.
-  - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, main result elsewhere, [docs/promises.md](promises.md), The promises in short
-- In the settings measured with slower instruction memory and no cache the mode exposes at most 6 codes, and in one of them it exposes 1 and hides 9.
-  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
-- In every setting on that page at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
+- The first two rows hold on Ibex and on CV32E40S, the other core here with such a mode, if its other protections are set as after reset. With a warm cache they also hold for slower memory, up to two extra cycles per fetch.
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, counts with a warm cache, [docs/promises.md](promises.md), The promises in short
+- In every setting measured at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, machine codes, [docs/settings.md](settings.md), Path and time, [results/verdicts.tsv](../results/verdicts.tsv)
 - With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path (exact rule).
   - Evidence: [docs/rule.md](rule.md), The costs, [results/summary.json](../results/summary.json), way of the mode
@@ -98,6 +96,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/sources.md](sources.md), the end
 - The cores and compilers are downloaded and keep their own licences (THIRD_PARTY.md).
   - Evidence: [THIRD_PARTY.md](../THIRD_PARTY.md)
+- The table "other settings"
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
 - The table "branch plus move"
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/cost/](../results/cost)
 - The table "what removes the difference"

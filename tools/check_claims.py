@@ -299,11 +299,21 @@ def predictions():
                     [[text, wrong(f"costs {group}"), wrong(f"fetch {group}")] for group, text in PROGRAM_GROUPS.items()])
 
 
+def settings_in_short():
+    """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S. The last one is over all settings of the page."""
+    fast = [("ibex-opentitan", 0), ("cv32e40s", 0), *(("ibex-opentitan-warm-cache", wait) for wait in range(3))]
+    body = [[name, *one((found["exposed"], found["hidden"]) for found in (setting(*place, start) for place in fast))]
+            for name, start in (("Fast memory", 0), ("Fast memory, functions that begin in the middle of a word", 2))]
+    body.append(["Slower instruction memory, no cache",
+                 *("{} to {}".format(*ends_of(found[word] for found in SLOWER_FETCHES)) for word in ("exposed", "hidden"))])
+    return markdown(["Setting", "Exposed", "Hidden"], body)
+
+
 TABLES = {
     ("docs/rule.md", "one function, step by step"): one_function, ("docs/rule.md", "cost of a branch"): branch_costs,
     ("docs/rule.md", "cost of the other instructions"): other_costs, ("docs/rule.md", "place of the arms"): equal_arms,
     ("docs/rule.md", "how well they predict"): predictions,
-    ("README.md", "branch plus move"): branch_plus_move,
+    ("README.md", "other settings"): settings_in_short, ("README.md", "branch plus move"): branch_plus_move,
     ("README.md", "what removes the difference"): partial(effects, {
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
     **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
@@ -471,16 +481,12 @@ CLAIMS = [Claim(*c) for c in (
      "states) and functions on a word boundary.", "ctcycles/cores.py, docs/method.md, The system"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
-    ("README.md", "**In other settings the numbers change** (docs/settings.md).", "docs/settings.md"),
-    ("README.md", "The {} and {} come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. With fast "
-     "memory they also come back on CV32E40S, the other core here with such a mode, if its other protections are set as after reset.".format(
-         elsewhere("cv32e40s", 0, "exposed", "exposed"), elsewhere("cv32e40s", 0, "hidden", "hidden"))
-     if SAME_WHEN_WARM else "NOT TRUE",
-     f"{NUMBERS}, counts with a warm cache, main result elsewhere, docs/promises.md, The promises in short"),
-    ("README.md", "In the settings measured with slower instruction memory and no cache the mode exposes at most {} codes, and in one of "
-     "them it exposes {} and hides {}.".format(max(found["exposed"] for found in SLOWER_FETCHES), EXTREME["exposed"], EXTREME["hidden"])
-     if EXTREME in SLOWER_FETCHES else "NOT TRUE", f"{NUMBERS}, start 0 by setting, start 2 by setting"),
-    ("README.md", f"In every setting on that page at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode on. The "
+    ("README.md", f"**In other settings the numbers change** (docs/settings.md). Of the {MAIN['codes']} codes the mode exposes and hides this "
+     "many:", "docs/settings.md"),
+    ("README.md", "The first two rows hold on Ibex and on CV32E40S, the other core here with such a mode, if its other protections are set as "
+     "after reset. With a warm cache they also hold for slower memory, up to two extra cycles per fetch." if SAME_WHEN_WARM else "NOT TRUE",
+     f"{NUMBERS}, start 0 by setting, start 2 by setting, counts with a warm cache, docs/promises.md, The promises in short"),
+    ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode on. The "
      f"other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
      f"{NUMBERS}, start 0 by setting, start 2 by setting, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
@@ -979,6 +985,7 @@ TABLE_EVIDENCE = {
     ("docs/rule.md", "cost of a branch"): "ctcycles/rule.py, results/cost/, results/sweep/",
     ("docs/rule.md", "place of the arms"): "results/arms/",
     ("docs/rule.md", "how well they predict"): "results/predictions.tsv",
+    ("README.md", "other settings"): "results/summary.json, start 0 by setting, start 2 by setting",
     ("README.md", "branch plus move"): "ctcycles/rule.py, results/cost/",
     ("README.md", "what removes the difference"): "results/repairs.tsv",
     **{("docs/settings.md", name): "results/corpus/" for name in GRIDS},

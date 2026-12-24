@@ -15,7 +15,15 @@ This is a simulation of the core, not of OpenTitan firmware, with the cache off,
 
 Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)). No line goes down.
 
-**In other settings the numbers change** ([docs/settings.md](docs/settings.md)). The 14 and 3 come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. With fast memory they also come back on [CV32E40S](https://github.com/openhwgroup/cv32e40s), the other core here with such a mode, if its other protections are set as after reset. In the settings measured with slower instruction memory and no cache the mode exposes at most 6 codes, and in one of them it exposes 1 and hides 9. In every setting on that page at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
+**In other settings the numbers change** ([docs/settings.md](docs/settings.md)). Of the 31 codes the mode exposes and hides this many:
+
+| Setting | Exposed | Hidden |
+| --- | --- | --- |
+| Fast memory | 14 | 3 |
+| Fast memory, functions that begin in the middle of a word | 12 | 1 |
+| Slower instruction memory, no cache | 0 to 6 | 0 to 9 |
+
+The first two rows hold on Ibex and on [CV32E40S](https://github.com/openhwgroup/cv32e40s), the other core here with such a mode, if its other protections are set as after reset. With a warm cache they also hold for slower memory, up to two extra cycles per fetch. In every setting measured at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
 
 ## When and why
 
@@ -91,7 +99,7 @@ The demo builds Ibex and measures the codes of the figure again, in one to two m
 
 ## Layout
 
-- `docs/`: explanations
+- `docs/`: explanations, best begun with [rule.md](docs/rule.md)
 - `bench/`, `rtl/`: test bench
 - `ctcycles/`: model, rules, evaluation
 - `programs/`: machine code
