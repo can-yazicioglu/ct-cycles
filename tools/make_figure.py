@@ -101,9 +101,6 @@ def draw(theme):
         text(LEFT, HEADS, "mode off", 16, c["ink"], "middle", "600"),
         text(RIGHT, HEADS, "mode on", 16, c["ink"], "middle", "600"),
     ]
-    # Zero is marked outside only, because the codes that never differ are flat lines at this height.
-    parts += [f'<line x1="{x}" x2="{x + 6}" y1="{height_of(0)}" y2="{height_of(0)}" stroke="{c["ink"]}" stroke-width="1"/>'
-              for x in (LEFT - 8, RIGHT + 2)]
     # The two groups of the story lie on top.
     for key in sorted(found, key=lambda k: STORY.index(k[2]) + 1 if k[2] in STORY else 0):
         colour = c.get(key[2], c["rest"])
