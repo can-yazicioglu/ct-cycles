@@ -66,6 +66,8 @@ def compared_paths(cell, traces):
         a, b = first_with.values()
     else:
         raise RuntimeError(f"{cell.program}: {len(first_with)} paths and no rule to pick two")
+    if traces[a].path == traces[b].path:
+        raise RuntimeError(f"{cell.program}: the two extreme secrets share one path")
     difference = traces[a].branches_not_taken - traces[b].branches_not_taken
     if difference == 0 and cell.function not in EXTREMES:
         raise RuntimeError(f"{cell.program}: the branches do not tell which path comes first")

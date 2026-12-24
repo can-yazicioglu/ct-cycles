@@ -192,6 +192,13 @@ class Pairs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not tell which"):
             pairs.pair_of(cell._replace(paths=cell.paths[:1] * 2))
 
+    def test_two_extreme_secrets_with_one_path_are_refused(self):
+        cell = next(c for c in measure.cells_of("corpus") if c.program.function == "ct_table_scan" and len(c.paths) > 1)
+        one, other = cell.paths[:2]
+        everything = one._replace(inputs=tuple(i.name for i in cell.function.inputs))
+        with self.assertRaisesRegex(ValueError, "no two paths"):
+            pairs.pair_of(cell._replace(paths=(everything, other._replace(inputs=()))))
+
 
 if __name__ == "__main__":
     unittest.main()

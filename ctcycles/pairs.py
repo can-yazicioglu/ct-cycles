@@ -6,7 +6,7 @@ the largest secret are compared: index 0 against index 15, a message of zeros ag
 
 The difference is always counted in one direction: the path on which more branches fall through, minus
 the other one. If the same number falls through on both, it is the path of the larger secret minus that
-of the smaller one, and a program without such a pair of secrets is refused.
+of the smaller one. A program for which this does not name two paths is refused.
 """
 from typing import NamedTuple
 
@@ -43,6 +43,6 @@ def pair_of(cell):
         kinds = {extreme(i): i.name for i in cell.function.inputs}
         paths = [cell.path_of(kinds["smallest"]), cell.path_of(kinds["largest"])]
     low, high = sorted(paths, key=not_taken)  # keeps the order of two equal ones
-    if not_taken(low) == not_taken(high) and not extreme:
-        raise ValueError(f"{cell.program.name}: the branches do not tell which of the two paths comes first")
+    if low is high or not_taken(low) == not_taken(high) and not extreme:
+        raise ValueError(f"{cell.program.name}: no two paths, or the branches do not tell which one comes first")
     return Pair(falls_through=high, jumps=low)
