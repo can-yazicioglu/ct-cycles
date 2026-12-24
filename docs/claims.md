@@ -173,6 +173,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [tools/plant_faults.py](../tools/plant_faults.py) and [results/faults.tsv](../results/faults.tsv), line-freed-early
 - Of the 260 pairs of a barrier program and a start address, 18 have the machine code of a plain build.
   - Evidence: [results/summary.json](../results/summary.json)
+- On CV32E40S a jump right after one of them can also cost less than the list says.
+  - Evidence: [results/control/](../results/control), control.multiply-high
 - The table "one function, step by step"
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv)
 - The table "cost of the other instructions"
@@ -326,12 +328,16 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), instructions with more than one count
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
   - Evidence: [tests/test_report.py](../tests/test_report.py)
+- With two bits per cycle the manual gives them 18 or 19 cycles (`instruction_timings.adoc`), and the simulation 19 or 20.
+  - Evidence: [results/operand/hazard3-default.tsv](../results/operand/hazard3-default.tsv), the manual at the pinned commit
 - The manual of Ibex gives a division 2 cycles for the divisor zero and 37 otherwise (`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall cycles says 1 and 37, where 1 and 36 would fit (`pipeline_details.rst`).
   - Evidence: [results/operand/](../results/operand), the manual at the pinned commit
 - 300 pairs are a sample.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40.
   - Evidence: [results/control/](../results/control)
+- On CV32E40S without PC hardening it takes 7 cycles either way, because the `ret` right after the longer load takes one cycle less.
+  - Evidence: [results/control/](../results/control), control.misaligned-load
 - The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.
   - Evidence: [results/control/](../results/control), control.equal-arms
 - `mul` and `mulhu`: proved for runs of any length, by induction, for one and for two bits per cycle.

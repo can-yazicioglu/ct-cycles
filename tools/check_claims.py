@@ -357,7 +357,6 @@ UNSEEN = {name: [PREDICTED[f"{name} {group}"] for group in ("barrier", "repair",
 ALL_OF_UNSEEN = "all" if not any(missed for found in UNSEEN.values() for _, missed in found) else "NOT ALL"
 WITH_PREDICTOR = [sum(PREDICTED[f"costs {group} with a branch predictor"][n] for group in ("barrier", "repair", "arms", "random"))
                   for n in range(2)]
-DIVISION = {target: rows(f"control/{target}.tsv") for target in ("ibex-opentitan", "cv32e40s")}
 NUMBERS = "results/summary.json"
 UNHARDENED = "cv32e40s-unhardened-pc"
 # Overlapping fetches with fast memory are the same setting as one fetch at a time.
@@ -443,19 +442,24 @@ def ends(word, side):
     return " or ".join(map(str, sorted(found)))
 
 
-def division(target, mode):
-    row = next(r for r in DIVISION[target] if r["program"] == "control.divide" and r["start"] == "0")
+def one_call(control, target, mode):
+    """The cycles of a call for all its inputs, for example "8 to 40"."""
+    row = next(r for r in rows(f"control/{target}.tsv") if (r["program"], r["start"]) == (f"control.{control}", "0"))
     counts = [int(n) for n in row[f"{mode}.0"].split(",")]
     return {1: "{0}", 2: "{0} or {1}"}.get(len(counts), "{0} to {1}").format(min(counts), max(counts))
 
 
-def cycles_of_a_division():
-    """On both configurations of Ibex with the mode off, for the divisor zero and for others. An addition takes one cycle."""
+def cycles_of_a_division(*settings):
+    """The least and the most cycles of `div`, the same in all these settings. An addition takes one cycle."""
     found = set()
-    for target, column in ("ibex-small", "none.0"), ("ibex-opentitan", "off.0"):
+    for target, column in settings:
         counts = {r["program"]: r[column] for r in rows(f"operand/{target}.tsv") if r["start"] == "0"}
         found.add(tuple(int(n) - int(counts["operand.add"]) + 1 for n in counts["operand.div"].split(",")))
     return one(found)
+
+
+ON_IBEX = cycles_of_a_division(("ibex-small", "none.0"), ("ibex-opentitan", "off.0"))
+ON_HAZARD3 = cycles_of_a_division(("hazard3-default", "none.0"))
 
 
 def elsewhere(target, wait, codes, word):
@@ -588,7 +592,7 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, When the mode hides a branch, results/arms/, tests/test_bench.py, WrittenInAnotherWay, tests/test_trace.py"),
     ("README.md", "In the setting of the figure, a call that "
      "divides by a secret takes {} cycles for zero and {} otherwise, and with the mode on always {} (controls).".format(
-         *division("ibex-opentitan", "off").split(" or "), division("ibex-opentitan", "on")),
+         *one_call("divide", "ibex-opentitan", "off").split(" or "), one_call("divide", "ibex-opentitan", "on")),
      "results/control/ibex-opentitan.tsv, control.divide"),
     ("README.md", f"The {S['builds that branch on a secret']} builds with a branch on the secret, in the setting of the figure "
      "({} exposed, {} hidden, {} with a difference in both states, {} in neither):".format(
@@ -736,6 +740,10 @@ CLAIMS = [Claim(*c) for c in (
      "tools/plant_faults.py and results/faults.tsv, line-freed-early"),
     ("docs/rule.md", f"Of the {S['barrier cells']} pairs of a barrier program and a start address, "
      f"{S['barrier cells'] - S['barrier cells that the corpus does not have']} have the machine code of a plain build.", NUMBERS),
+    # `mulh` and `ret`: the same costs in both configurations, and other counts.
+    ("docs/rule.md", "On CV32E40S a jump right after one of them can also cost less than the list says."
+     if all(int(one_call("multiply-high", UNHARDENED, mode)) < int(one_call("multiply-high", "cv32e40s", mode)) for mode in ("off", "on"))
+     else "NOT TRUE", "results/control/, control.multiply-high"),
 
     # ---- docs/settings.md
     ("docs/settings.md", "functions at an address that is 0 modulo 4.", "docs/method.md"),
@@ -893,15 +901,20 @@ CLAIMS = [Claim(*c) for c in (
      "`opentitan` and on CV32E40S.", f"{NUMBERS}, instructions with more than one count"),
     ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
      "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
+    ("docs/promises.md", "With two bits per cycle the manual gives them 18 or 19 cycles (`instruction_timings.adoc`), and the "
+     "simulation {} or {}.".format(*ON_HAZARD3), "results/operand/hazard3-default.tsv, the manual at the pinned commit"),
     ("docs/promises.md", "The manual of Ibex gives a division {0} cycles for the divisor zero and {1} otherwise "
      "(`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall "
      "cycles says 1 and 37, where {2} and {3} would fit (`pipeline_details.rst`).".format(
-         *cycles_of_a_division(), *(n - 1 for n in cycles_of_a_division())), "results/operand/, the manual at the pinned commit"),
+         *ON_IBEX, *(n - 1 for n in ON_IBEX)), "results/operand/, the manual at the pinned commit"),
     ("docs/promises.md", f"{S['operand pairs']} pairs are a sample.", "ctcycles/assembly.py"),
     ("docs/promises.md", "With memory that answers at once and at start address 0 modulo 4, a call takes "
-     f"{division('ibex-opentitan', 'off')} cycles on Ibex `opentitan` with the mode off and always "
-     f"{division('ibex-opentitan', 'on')} with it on, on CV32E40S "
-     f"with PC hardening {division('cv32e40s', 'off')} and always {division('cv32e40s', 'on')}.", "results/control/"),
+     f"{one_call('divide', 'ibex-opentitan', 'off')} cycles on Ibex `opentitan` with the mode off and always "
+     f"{one_call('divide', 'ibex-opentitan', 'on')} with it on, on CV32E40S "
+     f"with PC hardening {one_call('divide', 'cv32e40s', 'off')} and always {one_call('divide', 'cv32e40s', 'on')}.", "results/control/"),
+    ("docs/promises.md", "On CV32E40S without PC hardening it takes "
+     f"{one(one_call('misaligned-load', UNHARDENED, mode) for mode in ('off', 'on'))} cycles either way, because the `ret` right after "
+     "the longer load takes one cycle less.", "results/control/, control.misaligned-load"),
     ("docs/promises.md", f"The second goes to {with_slower_memory('equal-arms')} cycles for one, two and three extra cycles "
      "per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.", "results/control/, control.equal-arms"),
     ("docs/promises.md", "**`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per "

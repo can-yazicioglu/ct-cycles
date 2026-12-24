@@ -32,7 +32,7 @@ RV32IMC has no conditional move, so clang can turn a select into a branch over a
 
 ## The costs
 
-With memory that answers at once and without a branch predictor, every instruction has a fixed cost, except division, `mulh` and `mulhsu` on Hazard3 without its fast multiplier, and a load or store at an address that is not aligned. Only the sequence of instructions matters. The numbers are cycles, and an arrow leads from the mode off to the mode on.
+With memory that answers at once and without a branch predictor, every instruction has a fixed cost, and only the sequence of instructions matters. Not covered are division and the upper half of a product, which the rule refuses, and a load or store at an address that is not aligned. The numbers are cycles, and an arrow leads from the mode off to the mode on.
 
 | Cost of a branch | Taken | Falls through |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ This is Ibex `opentitan` with the cache off and CV32E40S as after reset, on a me
 
 With slower memory that serves one fetch at a time it also counts what a core fetches ahead. Ibex `opentitan` fetches lines of eight bytes. CV32E40S decides by the number of whole instructions that wait whether it asks for the next word, so there the words after an arm matter as well.
 
-Other registers can be enough to break it. If one arm stores the value that it has just loaded and the other one an older value, only the first one has to wait, and with memory that answers at once it takes one cycle more on both cores. Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower instruction memory and no cache ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees more than the total time can tell them apart ([sources](sources.md#balanced-branches)).
+Other registers can be enough to break it. If one arm stores the value that it has just loaded and the other one an older value, only the first one has to wait, and with memory that answers at once it takes one cycle more on both cores. Arms that do the same work in another way are not enough either. Two nops and a jump cost the same while memory answers at once, and not with slower instruction memory and no cache ([controls](promises.md#controls)). And an equal total is all that the mode gives. The two paths still execute instructions at different addresses, and whoever sees the addresses can tell them apart. The [sources](sources.md#balanced-branches) list more ways to tell balanced arms apart.
 
 ## Slower memory
 
@@ -140,4 +140,4 @@ Of the 260 pairs of a barrier program and a start address, 18 have the machine c
 
 **The only misses in the table** are those of `control.misaligned-load`. It reads a word from an address that may not be aligned. The core then makes two accesses, and the rule does not look at addresses. The manuals of Ibex and CV32E40S name this.
 
-Both rules refuse division and the upper half of a product, because on some of these cores their time depends on the operands. Programs with such an instruction are not in the table. Neither rule knows fetches that overlap, slower data memory or a cache.
+Both rules refuse division and the upper half of a product, because on some of these cores their time depends on the operands. On CV32E40S a jump right after one of them can also cost less than the list says. Programs with such an instruction are not in the table. Neither rule knows fetches that overlap, slower data memory or a cache.

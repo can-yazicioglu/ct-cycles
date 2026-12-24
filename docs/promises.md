@@ -39,7 +39,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 - With the mode on, each of the 50 instructions has one count on Ibex `opentitan` and on CV32E40S.
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
-- The one cycle of `div` and `rem` on Hazard3 corrects a sign, as its manual says.
+- The one cycle of `div` and `rem` on Hazard3 corrects a sign, as its manual says. With two bits per cycle the manual gives them 18 or 19 cycles (`instruction_timings.adoc`), and the simulation 19 or 20.
 - The manual of Ibex gives a division 2 cycles for the divisor zero and 37 otherwise (`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall cycles says 1 and 37, where 1 and 36 would fit (`pipeline_details.rst`).
 - 300 pairs are a sample. For one circuit there is a proof, see below.
 
@@ -69,7 +69,7 @@ The first row is a branch with nothing to skip. In the second the two arms do th
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The compilers of GhostRider, for a RISC-V processor, and of SecDivCon, for a Cortex-M0, pad arms like this on purpose ([sources](sources.md#balanced-branches)). The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off, this works on both configurations of Ibex. With the mode on, the paths are two cycles apart.
 
-`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more while memory answers at once, with the mode off and on. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
+`control.divide` is a function that divides by a secret. Ibex ends early only if the divisor is zero. With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40. `control.misaligned-load` reads a word at a secret address that may not be aligned. On Ibex, and on CV32E40S with PC hardening, the call then takes one cycle more while memory answers at once, with the mode off and on. On CV32E40S without PC hardening it takes 7 cycles either way, because the `ret` right after the longer load takes one cycle less. Deutschmann and others proved this dependence for Ibex, and both manuals name it as a limit.
 
 ## A proof for Hazard3's sequential circuit
 
