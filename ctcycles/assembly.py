@@ -83,7 +83,7 @@ PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": comp
          "D": full("divu a5, a2, a1"), "H": full("mulhu a5, a2, a1")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
           "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
-          # These hold most cores up, so that they fetch far ahead of the instruction they execute.
+          # These hold a core up. With some of them Ibex opentitan fetches further ahead than with the others.
           "Lluu", "lulululululua", "DAA", "DH", "Da", "HHaH")
 AHEAD = 16  # half-words, more than any core here fetches ahead
 
@@ -124,7 +124,8 @@ def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
     """Pieces of arithmetic, loads and stores, with a branch, a jump, a call or nothing after each. All of them lead forward.
     About half of the programs have a loop around some pieces. Its counter ends it, unless a branch or a jump leaves it earlier.
     The programs come in 27 styles: how long the pieces are, how many of the instructions are narrow, and how often a loaded value
-    is needed at once. While memory is fast, long narrow pieces with many stalls let a core fetch far ahead."""
+    is needed at once. With up to one extra cycle per fetch, long narrow pieces with many stalls let Ibex opentitan fetch far
+    ahead."""
     r = random.Random(seed)
 
     def body(name):

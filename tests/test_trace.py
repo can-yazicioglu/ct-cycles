@@ -12,10 +12,12 @@ def secret_steps(cell, *kinds):
 
 
 def arms(cell):
-    """What runs between each branch on a secret and the place where its two ways meet again, as the names of the instructions.
-    For every such branch two sets: what was seen after it fell through, and what after it was taken."""
+    """For code without calls: what runs between each branch on a secret and the place where its two ways meet again, as the
+    names of the instructions. For every such branch two sets: what was seen after it fell through, and what after it was
+    taken. If only one way was ever seen, its set holds an empty arm and the other set nothing."""
     following = defaultdict(set)
     for step in (step for path in cell.paths for step in path.steps):
+        assert step.instruction.kind != "jump" or not step.instruction.rd, "a call"
         following[step.instruction.address].add(step.next)
     passed = {address: {*following, trace.RETURN_ADDRESS} for address in following}  # by every way from there to the end
     passed[trace.RETURN_ADDRESS] = {trace.RETURN_ADDRESS}
@@ -65,8 +67,8 @@ class Secrets(unittest.TestCase):
             self.assertEqual(bool(secret_steps(cell, "mul")), cell.program.function == "ct_ghash_halve", cell.program.name)
 
     def test_no_code_has_two_equal_arms(self):
-        """Behind no branch on a secret do both arms hold the same instructions in the same order, even
-        if only their names are compared. The programs made for this do have such arms."""
+        """Behind no branch on a secret that was seen to go both ways do both arms hold the same instructions in the same
+        order, even if only their names are compared. The programs made for this do have such arms."""
         for cell in self.cells + self.repaired:
             for falls_through, taken in arms(cell):
                 self.assertEqual(falls_through & taken, set(), cell.program.name)
@@ -136,8 +138,8 @@ class Secrets(unittest.TestCase):
 class Registers(unittest.TestCase):
     def test_no_program_uses_a_register_that_nothing_has_set(self):
         """`hazard3-parameters` keeps what a register held before the reset, so an output or a time could depend on it. The mark
-        of a secret, put on every register that a call does not set, shows that none does. To save one and restore it is no
-        use."""
+        of a secret, put on every register that a call does not set, shows that none does. Saving one and restoring it does not
+        count as a use."""
         given = {0, 1, 2, 10, 11, 12, 13}  # zero, ra, sp and a0 to a3
         for cell in itertools.chain(*map(measure.cells_of, programs.GROUPS)):
             code, inputs = cell.program.code[cell.start], {case.name: case for case in cell.function.inputs}

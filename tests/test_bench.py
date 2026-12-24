@@ -327,7 +327,7 @@ class WrittenInAnotherWay(unittest.TestCase):
 
 
 class Sample(unittest.TestCase):
-    """Six small programs at start address 0, in every mode, on every target that measures their group."""
+    """A few small programs at start address 0."""
     PROGRAMS = (("corpus", "ct_sel_and_or.clang15-O1"), ("corpus", "ct_add128.clang17-O1"),
                 ("barrier", "ct_sel_and_or+asm_barrier.clang15-O1"), ("control", "control.divide"),
                 ("arms", "arms.DH.2.6"), ("random", "random.0"))

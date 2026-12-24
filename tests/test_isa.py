@@ -142,7 +142,8 @@ class DecoderAgreesWithLlvm(unittest.TestCase):
         self.assertEqual(known, 28_822)
 
     def test_random_full_width_encodings(self):
-        """Random words with the nine opcodes that the model knows. It takes exactly those that LLVM takes."""
+        """Random words with the nine opcodes that the model knows, for arithmetic with one of the upper function codes of RV32IM.
+        Of these the model takes exactly those that LLVM takes."""
         generator = random.Random(1)
         opcodes = (0x37, 0x17, 0x6F, 0x67, 0x63, 0x03, 0x23, 0x13, 0x33)
         words = [generator.getrandbits(25) << 7 | generator.choice(opcodes) for _ in range(20_000)]

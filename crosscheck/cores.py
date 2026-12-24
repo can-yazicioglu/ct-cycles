@@ -91,7 +91,7 @@ CV32E40S = Core(
 )
 
 # Without the checks of the program counter. With the mode off and fast memory they add a cycle to a
-# branch that is not taken.
+# branch that is not taken, unless a jump right after it has to wait for a loaded register anyway.
 CV32E40S_UNHARDENED_PC = replace(CV32E40S, name="cv32e40s-unhardened-pc", simulator="cv32e40s",
                                  mode_values={"off": 0x10, "on": 0x11})
 
