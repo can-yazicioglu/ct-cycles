@@ -46,10 +46,11 @@ def main():
     jobs = [(cell.program, 0, bench.repeat(
         [next(i for i in cell.function.inputs if i.name == path.inputs[0]) for path in pair], target))
             for cell, pair in compared]
-    counted = {mode: iter(bench.run(target, mode, 0, jobs)) for mode in ("off", "on")}
+    cells = [cell for cell, _ in compared]
+    counted = {mode: measure.counts(cells, jobs, bench.run(target, mode, 0, jobs)) for mode in ("off", "on")}
     words, shown, differences = Counter(), {}, {}
-    for cell, _ in compared:
-        found = {mode: [next(runs).calls[-1].cycles for _ in range(2)] for mode, runs in counted.items()}
+    for cell, pair in compared:
+        found = {mode: [min(cycles[cell.program.name, 0, path.number]) for path in pair] for mode, cycles in counted.items()}
         off, on = (found[mode][0] - found[mode][1] for mode in ("off", "on"))
         differences[cell.program.name] = off, on
         words[report.word(off, on)] += 1
