@@ -222,6 +222,29 @@ class BranchToNext(unittest.TestCase):
                         self.assertGreater(differ, len(some) / 2)
 
 
+class InFrontOfTheCall(unittest.TestCase):
+    def test_other_code_there_moves_every_count_alike(self):
+        """The start program runs a nop right before the clock starts. While a division runs there, the core fetches ahead. On
+        slower memory every call is then shorter by the same number of cycles, so no difference between two paths changes."""
+        nop, divide = "13000000", "b3439402"  # div t2, s0, s1
+        guests = bench.load_guests()
+        for guest in guests.values():
+            at = 2 * (int(guest["call_site"], 16) - int(guest["address"], 16) - 8)
+            self.assertEqual(guest["image"][at:at + 8], nop)
+            guest["image"] = guest["image"][:at] + divide + guest["image"][at + 8:]
+        listing, functions = programs.load_group("corpus")
+        chosen = "ct_add128", "ct_sel_and_or", "ct_decompose_wrap", "ct_xts_double"
+        cells = [c for c in measure.cells_from([p for p in listing if p.function in chosen], functions) if len(c.paths) > 1]
+        self.assertEqual(len({c.program.name for c in cells}), 8)
+        for target, shift in (("ibex-opentitan", {0: 0, 1: 2, 3: 6}), ("cv32e40s", {0: 0, 1: 1, 3: 3})):
+            table = measure.load("corpus", target)
+            with mock.patch.object(bench, "load_guests", lambda: guests):
+                measured = measure.measure(cells, target, tuple(shift), 2)
+            for (mode, wait), found in measured.items():
+                self.assertEqual({min(table[key][mode, wait]) - min(cycles) for key, cycles in found.items()}, {shift[wait]},
+                                 (target, mode, wait))
+
+
 class Address(unittest.TestCase):
     def test_four_bytes_further_a_count_can_change(self):
         """Ibex fetches lines of eight bytes, and the tables hold functions at 0 and 2 modulo 8 only."""

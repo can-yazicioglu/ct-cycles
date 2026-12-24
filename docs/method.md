@@ -10,7 +10,7 @@ A core sits in a test bench with one memory, which has a port for instructions a
 - In some settings fetches can overlap. The port then accepts one in every cycle and answers each of them 1 + N cycles later. With N = 0 both are the same.
 - The port for data answers in the next cycle, whatever the address is. In some settings it takes one cycle more.
 - There are no interrupts, no debugger and no second master on the bus.
-- After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count.
+- After the last instruction of a function the memory holds zeros. A core fetches ahead, so other words there can change a count. On slower memory the code in front of the call counts, too. Eight codes were tried with a division there in place of a `nop`. Every count was lower by the same number, so no difference changed ([tests/test_bench.py](../tests/test_bench.py)).
 - Ibex `opentitan` and CV32E40S can insert dummy instructions at random moments. This is switched off, because a call has no single time then. On Ibex the next one comes after a random number of instructions (`security.rst`), so a path that executes more instructions gets more of them on average. CHERIoT, another mode of Ibex `opentitan`, is off as well. The instruction cache of Ibex `opentitan` is on only in the settings with a warm cache.
 
 The results name the cores and their configurations like this:
@@ -25,7 +25,7 @@ The results name the cores and their configurations like this:
 - `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode. An older version of this core is in the chip RP2350 (`csr.adoc`). No chip was measured here.
 - `hazard3-parameters`: Hazard3 with the defaults of its parameters, that is without a fast multiplier and without a branch predictor.
 
-CV32E40S has its mode on after reset. Here every run sets the mode, reads the register back and fails if the core reports another value.
+CV32E40S has its mode on after reset, and Ibex has it off. Here every run sets the mode, reads the register back and fails if the core reports another value.
 
 ## One run
 
