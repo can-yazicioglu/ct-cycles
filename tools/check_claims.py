@@ -390,6 +390,11 @@ FIGURE = DIFFERENCES["ibex-opentitan", "0", "0"]
 # least. Each of them has two paths, so the one difference decides.
 STILL_DIFFER = min(sum(found[name][0] != 0 for name, (off, on) in FIGURE.items() if off == 0 != on)
                    for (target, wait, _), found in DIFFERENCES.items() if wait != "0" and "warm-cache" not in target)
+# The builds of the exposed codes that still branch on a secret with one of the value barriers.
+EXPOSED_BUILDS = {(r["function"], r["compiler"], r["level"]) for r in rows("repairs.tsv")
+                  if (r["variant"], r["start"], r["differs off"], r["differs on"]) == ("plain", "0", "0", "1")}
+EXPOSED_WITH_BARRIER = [r for r in rows("repairs.tsv") if r["variant"].endswith("_barrier") and int(r["paths"]) > 1
+                        and (r["function"], r["compiler"], r["level"]) in EXPOSED_BUILDS]
 # How large the differences are in the mean over the codes, with the mode off and with it on.
 MEANS = {key: [sum(map(abs, side)) / len(side) for side in zip(*found.values())] for key, found in DIFFERENCES.items()}
 LARGER_IN_THE_MEAN = all(on > off for off, on in MEANS.values())
@@ -486,26 +491,31 @@ def second_counts():
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
     ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here that branch on a "
-     "secret. In these, one side of the branch has more work, and without the mode a branch that is not taken is cheaper by exactly as "
-     f"much. The mode hides the branch in {MAIN['hidden']} codes, whose two sides take equally long.",
-     f"{NUMBERS}, main result, docs/rule.md, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
+     f"secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
+     f"{in_words(S['functions that branch on a secret']).lower()} small functions.",
+     f"{NUMBERS}, main result, main result in builds and functions"),
+    ("README.md", f"Without the mode a branch that is taken costs extra. In the {MAIN['exposed']}, the other side of the branch has extra "
+     "work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the "
+     f"{MAIN['hidden']}, the work on both sides takes equally long.",
+     "docs/rule.md, The costs, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
     ("README.md", f"The core is the open Ibex in its `opentitan` configuration. In the {MAIN['exposed']} the total time of a call depends on "
      f"the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is off. In {MAIN['both']} it "
-     f"depends on the secret in both states, and in {MAIN['none']} in neither. So a timing test in one state does not cover the other.",
+     f"depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one state does not cover the other.",
      f"{NUMBERS}, main result"),
-    ("README.md", "The mode is not at fault. With it a branch costs the same, taken or not, and what shows is the difference between the "
-     "work on its two sides.", "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, "
-     "BranchToNext"),
-    ("README.md", f"A machine code is one compiled form of a function. The {MAIN['codes']} come from "
-     f"{in_words(S['functions that branch on a secret']).lower()} small functions modelled on code that compilers are known to break, and "
-     f"the {MAIN['exposed']} from {in_words(EXPOSED['functions']).lower()} of these. So {MAIN['exposed']} of {MAIN['codes']} does not say "
-     "how often this happens in a library.",
-     f"{NUMBERS}, main result in builds and functions, docs/method.md, The programs, docs/sources.md, Compilers"),
-    ("README.md", "This is a simulation of the core, not of OpenTitan firmware, with the cache and the dummy instructions off, memory that "
-     "answers at once (no wait states) and functions on a word boundary.", "ctcycles/cores.py, docs/method.md, The system"),
+    ("README.md", "The mode is not at fault. What shows is the difference between the work on the two sides of the branch.",
+     "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, BranchToNext"),
+    ("README.md", f"The {in_words(S['functions that branch on a secret']).lower()} functions are modelled on code that compilers are "
+     f"known to break, and the {MAIN['exposed']} codes come from {in_words(EXPOSED['functions']).lower()} of them. "
+     "They were compiled without value barriers, a common repair that removes the branch from all of the "
+     f"{MAIN['exposed']}. So {MAIN['exposed']} of {MAIN['codes']} does not say how often "
+     "this happens in a library." if not EXPOSED_WITH_BARRIER else "NOT TRUE",
+     f"{NUMBERS}, main result in builds and functions, results/repairs.tsv, docs/method.md, The programs, docs/sources.md, Compilers"),
+    ("README.md", "This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy "
+     "instructions, memory answers at once (no wait states), and functions begin on a word boundary.",
+     "ctcycles/cores.py, docs/method.md, The system"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
-    ("README.md", "**In other settings the numbers change** (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
+    ("README.md", "The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
      f"hardening, a protection against injected faults, changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
      "hides this many, over all settings of that page:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
     ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
@@ -514,7 +524,7 @@ CLAIMS = [Claim(*c) for c in (
      f"on. In every one of them the mode also raises the mean size of the {MAIN['codes']} differences, taken without their sign (from "
      "{:.1f} to {:.1f} cycles in the setting of the figure).".format(*MEANS["ibex-opentitan", "0", "0"]) if LARGER_IN_THE_MEAN else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
-    ("README.md", f"The other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
+    ("README.md", f"Another {S['machine codes'] - MAIN['codes']} codes have no branch on a secret and take the same time for every secret.",
      f"{NUMBERS}, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
      "removes this advantage, so the path on which more branches fall through gets slower, compared with the other path (exact rule).",
@@ -554,6 +564,9 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, main result in builds and functions, main result by function, docs/settings.md, The functions"),
     ("README.md", "clang can turn a select into a branch over one move, as Frank Denis showed for 32-bit RISC-V.",
      "docs/rule.md, One function, step by step, docs/sources.md, Compilers"),
+    ("README.md", f"In {SKIPS['one instruction']} of the {SKIPS['codes']} exposed codes every branch on the secret skips exactly one "
+     f"instruction, {'mostly' if 2 * SKIPS['one move'] > SKIPS['one instruction'] else 'seldom'} a move.",
+     f"{NUMBERS}, codes whose branches skip"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
     ("README.md", "Here the equal times are a coincidence of this core and this memory.",
      "docs/settings.md, Memory speed and core, results/differences.tsv"),
@@ -572,9 +585,10 @@ CLAIMS = [Claim(*c) for c in (
          EXPOSED["builds"], HIDDEN["builds"], IN_BOTH, S["main result in builds and functions"]["none"]["builds"]),
      f"results/repairs.tsv, {NUMBERS}, main result in builds and functions"),
     ("README.md", f"A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. "
-     f"The {BARRIER['still branch']} builds of `ct_add128` keep "
-     "their branch, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, "
-     "their time depends on the secret again. In 32-bit halves the function needs no such comparison.",
+     f"With it all {len(EXPOSED_BUILDS)} exposed builds lose the branch. The {BARRIER['still branch']} builds of `ct_add128` keep "
+     "theirs, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, "
+     "their time depends on the secret again. In 32-bit halves the function needs no such comparison."
+     if not EXPOSED_WITH_BARRIER else "NOT TRUE",
      f"results/repairs.tsv, results/origin.tsv, {NUMBERS}, ct_add128 with a barrier"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep "
      "to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs, "
@@ -592,8 +606,8 @@ CLAIMS = [Claim(*c) for c in (
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
     ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:", "Makefile, demo"),
     ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
-     "the tests and compares this page with the results (about six minutes). `make verify` measures everything again (about "
-     "half an hour).", "tools/demo.py, Makefile"),
+     "the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only "
+     "Python. `make verify` measures everything again (about half an hour).", "tools/demo.py, Makefile"),
     ("README.md", "This simulates published source code with a simple model of the memory. It says "
      "nothing about a cold cache, finished chips, power, contention or fault attacks.",
      "bench/bench.cpp, ctcycles/cores.py, docs/method.md, The system, Threat model and limits"),
@@ -605,9 +619,10 @@ CLAIMS = [Claim(*c) for c in (
      f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
      "docs/method.md, Threat model and limits, docs/sources.md, What constant time means, tests/test_trace.py"),
     ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
-     "not simulated here (more). Its library guards a select against such a branch, and it sets the mode only together with other protections "
-     "(sources).",
-     "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/sources.md, Documents, Compilers"),
+     "not simulated here (more). Its library guards a select against such a branch (sources). It sets the mode together "
+     "with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
+     "more dummy instructions on average (more).",
+     "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/method.md, The system, docs/sources.md, Documents, Compilers"),
     ("README.md", f"{OLDEST['of no other compiler']} of the {MAIN['codes']} codes come from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong "
      "in wolfSSL).", f"{NUMBERS}, docs/settings.md, The compiler, docs/method.md, The programs, docs/sources.md, Compilers"),
