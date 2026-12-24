@@ -110,7 +110,7 @@ class DecoderAgreesWithLlvm(unittest.TestCase):
         return seen
 
     def test_every_program(self):
-        """All code in programs/, with the helpers that a compiler calls, in one piece for each file.
+        """The code of every measured program, with the helpers that a compiler calls, in one piece for each file.
         Every part ends with a whole instruction, so the next one begins at the right place."""
         for name, least in (("corpus", 10_000), ("assembly", 10_000)):
             code = b"".join(data for program in programs.load_programs(name) for c in program.code.values()
@@ -142,7 +142,7 @@ class DecoderAgreesWithLlvm(unittest.TestCase):
         self.assertEqual(known, 28_822)
 
     def test_random_full_width_encodings(self):
-        """Random words with the opcodes of RV32IM. The model knows exactly those that LLVM knows."""
+        """Random words with the nine opcodes that the model knows. It takes exactly those that LLVM takes."""
         generator = random.Random(1)
         opcodes = (0x37, 0x17, 0x6F, 0x67, 0x63, 0x03, 0x23, 0x13, 0x33)
         words = [generator.getrandbits(25) << 7 | generator.choice(opcodes) for _ in range(20_000)]

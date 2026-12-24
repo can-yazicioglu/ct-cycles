@@ -48,7 +48,7 @@ class Alarms(unittest.TestCase):
             run(c, (case._replace(want=((address, bytes([data[0] ^ 1]) + data[1:]),)),))
 
     def test_a_trap_ends_the_run(self):
-        """Hazard3 shows an illegal instruction at its trace port, CV32E40S only by jumping to the trap handler."""
+        """Hazard3 shows an illegal instruction at its trace port. On CV32E40S the bench sees only a jump to the trap handler."""
         c = cell("cost", "cost.empty")
         entry = c.program.code[0].entry
         broken = c.program._replace(code={0: programs.Code(entry, ((entry, bytes(4)),))})  # an illegal instruction
@@ -93,7 +93,7 @@ class Alarms(unittest.TestCase):
 
     def test_two_calls_that_take_different_times_are_noticed(self):
         """The function leaves a word below the stack pointer. The next call finds it there, and its branch to the next
-        instruction, so to the same path, goes the other way."""
+        instruction goes the other way."""
         code = bytes.fromhex("032601ff"   # lw   a2, -16(sp)
                              "8546"       # li   a3, 1
                              "2328d1fe"   # sw   a3, -16(sp)
@@ -144,7 +144,7 @@ class Turns(unittest.TestCase):
         self.assertEqual([call.cycles for call in outcome.calls], [15, 14] * 3)
 
     def test_there_the_mode_can_push_the_other_way(self):
-        """In the settings with a table no difference goes down. Here one goes from -1 to -3."""
+        """In the settings with a table no difference of the corpus goes down. Here one goes from -1 to -3."""
         target, c = "cv32e40s-overlap", cell("corpus", "ct_cmovznz_u64.clang17-Oz")
         falls_through, jumps = (path.number for path in pairs.pair_of(c))
         with mock.patch.dict(cores.TARGETS, {target: cores.TARGETS["cv32e40s"]._replace(overlap=True)}):
@@ -165,7 +165,8 @@ class Turns(unittest.TestCase):
 class Arms(unittest.TestCase):
     def test_the_same_instructions_on_other_registers(self):
         """Both arms load two words and store one of them. The one that stores the word loaded last has to wait for it, so with
-        the mode on it takes one cycle more. The programs with two equal arms use copies, down to the registers."""
+        the mode on and memory that answers at once it takes one cycle more. The programs with two equal arms use copies, down to
+        the registers."""
         first, second = "9441" "d841" "94c5", "9441" "d841" "98c5"  # lw a3, 0(a1); lw a4, 4(a1); sw a3, 8(a1) or sw a4, 8(a1)
         prototype = next(p for p in programs.load_programs("assembly") if p.group == "arms")
         for taken, later in ((second, 1), (first, 0)):
@@ -224,31 +225,47 @@ class BranchToNext(unittest.TestCase):
 
 
 class InFrontOfTheCall(unittest.TestCase):
-    def test_other_code_there_moves_every_count_alike(self):
-        """The start program runs a nop right before the clock starts. While a division runs there, the core fetches ahead. On
-        slower memory every call is then shorter by the same number of cycles, so no difference between two paths changes."""
-        nop, divide = "13000000", "b3439402"  # div t2, s0, s1
+    """The start program runs a nop right before the clock starts. While another instruction runs there, a core can fetch more or
+    less ahead."""
+
+    @staticmethod
+    def with_another_instruction(word):
         guests = bench.load_guests()
         for guest in guests.values():
             at = 2 * (int(guest["call_site"], 16) - int(guest["address"], 16) - 8)
-            self.assertEqual(guest["image"][at:at + 8], nop)
-            guest["image"] = guest["image"][:at] + divide + guest["image"][at + 8:]
+            assert guest["image"][at:at + 8] == "13000000"  # nop
+            guest["image"] = guest["image"][:at] + word + guest["image"][at + 8:]
+        return mock.patch.object(bench, "load_guests", lambda: guests)
+
+    def test_a_division_there_moves_every_count_alike(self):
+        """On slower memory that serves one fetch at a time every call is then shorter by the same number of cycles, so no
+        difference between two paths changes."""
         listing, functions = programs.load_group("corpus")
         chosen = "ct_add128", "ct_sel_and_or", "ct_decompose_wrap", "ct_xts_double"
         cells = [c for c in measure.cells_from([p for p in listing if p.function in chosen], functions) if len(c.paths) > 1]
         self.assertEqual(len({c.program.name for c in cells}), 8)
         for target, shift in (("ibex-opentitan", {0: 0, 1: 2, 3: 6}), ("cv32e40s", {0: 0, 1: 1, 3: 3})):
             table = measure.load("corpus", target)
-            with mock.patch.object(bench, "load_guests", lambda: guests):
+            with self.with_another_instruction("b3439402"):  # div t2, s0, s1
                 measured = measure.measure(cells, target, tuple(shift), 2)
             for (mode, wait), found in measured.items():
                 self.assertEqual({min(table[key][mode, wait]) - min(cycles) for key, cycles in found.items()}, {shift[wait]},
                                  (target, mode, wait))
 
+    def test_with_overlapping_fetches_a_jump_there_can_change_a_difference(self):
+        target, c = "ibex-opentitan-overlap", cell("corpus", "ct_cmovznz_u64.clang17-O3", 2)
+        key = c.program.name, 2
+        table = measure.load("corpus", target)
+        with self.with_another_instruction("6f004000"):  # j to the next instruction
+            found = measure.measure([c], target, (1,), 1)["off", 1]
+        order = [path.number for path in pairs.pair_of(c)]
+        self.assertEqual([table[*key, n]["off", 1] for n in order], [[25], [27]])
+        self.assertEqual([found[*key, n] for n in order], [{26}, {27}])
+
 
 class Address(unittest.TestCase):
     def test_four_bytes_further_a_count_can_change(self):
-        """Ibex fetches lines of eight bytes, and the tables hold functions at 0 and 2 modulo 8 only."""
+        """Ibex opentitan fetches lines of eight bytes, and the tables hold functions at 0 and 2 modulo 8 only."""
         target, name = "ibex-opentitan-slow-data", "ct_cmovznz_u64.clang17-O3"
         c = cell("corpus", name)
         (entry, code), = c.program.code[0].segments
@@ -261,7 +278,8 @@ class Address(unittest.TestCase):
 class LongerBranch(unittest.TestCase):
     def test_a_wait_that_disappears(self):
         """On CV32E40S without PC hardening `ret` waits for its register if a load wrote it right before the branch. With the
-        mode on the branch is longer, and the wait is gone. So the mode adds one cycle here and not two."""
+        mode on the branch is longer, and the wait is gone. So with memory that answers at once the mode adds one cycle here and
+        not two."""
         code = bytes.fromhex("232e11fe"   # sw   ra, -4(sp)
                              "93771500"   # andi a5, a0, 1
                              "8320c1ff"   # lw   ra, -4(sp)
@@ -286,7 +304,7 @@ class LongerBranch(unittest.TestCase):
 class WrittenInAnotherWay(unittest.TestCase):
     def test_the_hidden_branch_depends_on_one_load(self):
         """The two pointers of ct_add128 may overlap, so clang loads y[0] again after it has stored x[0]. If they may not, it
-        does without this load, and the mode exposes the branch that it hides otherwise."""
+        does without this load, and in the main setting the mode exposes the branch that it hides otherwise."""
         c = cell("corpus", "ct_add128.clang17-O1")  # clang 18 makes the same code at every level
         (entry, stored), = c.program.code[0].segments
         for word, same_code, expected in (("", True, [-1, 0]), ("restrict", False, [0, 2])):
@@ -309,7 +327,7 @@ class WrittenInAnotherWay(unittest.TestCase):
 
 
 class Sample(unittest.TestCase):
-    """One small program of every kind, on every target, in every mode, at every memory speed."""
+    """Six small programs at start address 0, in every mode, on every target that measures their group."""
     PROGRAMS = (("corpus", "ct_sel_and_or.clang15-O1"), ("corpus", "ct_add128.clang17-O1"),
                 ("barrier", "ct_sel_and_or+asm_barrier.clang15-O1"), ("control", "control.divide"),
                 ("arms", "arms.DH.2.6"), ("random", "random.0"))
@@ -338,7 +356,7 @@ class Sample(unittest.TestCase):
         self.compare((0,), seed=2)
 
     def test_the_random_values_are_there(self):
-        """The reset leaves the register file of Hazard3 alone, so a function can return what a register started with."""
+        """The reset leaves the registers of this configuration alone, so a function can return what a register started with."""
         c, = cells_made_of("control.start-value", bytes.fromhex("6a85"    # mv   a0, s10
                                                                 "8280"))  # ret
         jobs = job(c, [c.function.inputs[0]._replace(result=0)])

@@ -38,7 +38,7 @@ class OnePath(unittest.TestCase):
                       path((4, "bne", True), (2, "beq", False), (2, "jalr", False))):
             self.assertEqual(rule.change(steps, OFF, ON), rule.predict(steps, ON) - rule.predict(steps, OFF))
 
-    def test_a_jump_to_a_register_waits_for_it_on_cv32e40s_only(self):
+    def test_a_jump_to_a_register_waits_one_cycle_longer_on_cv32e40s(self):
         load = isa.Instruction(0, 2, "lw", 1, 2, 0, 12)
         for between, late in ((0, 2), (1, 1), (2, 0)):
             others = [isa.Instruction(2 + 2 * n, 2, "addi", 2, 2, 0, 16) for n in range(between)]
@@ -141,7 +141,7 @@ class FreshPrograms(unittest.TestCase):
 
 
 class Tables(unittest.TestCase):
-    """These use the committed tables in results/."""
+    """The last two use the committed tables in results/."""
 
     def test_the_rule_and_the_replay_agree_when_memory_answers_at_once(self):
         guests = bench.load_guests()

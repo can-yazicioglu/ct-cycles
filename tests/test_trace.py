@@ -1,8 +1,9 @@
 """What the functional model says about paths and secrets."""
 import itertools
 import unittest
+from collections import defaultdict
 
-from ctcycles import measure, pairs, programs, trace
+from ctcycles import assembly, layout, measure, pairs, programs, trace
 from ctcycles.isa import Machine
 
 
@@ -10,19 +11,28 @@ def secret_steps(cell, *kinds):
     return [s for p in cell.paths for s in p.steps if s.secret and s.instruction.kind in kinds]
 
 
-def arms(first, second):
-    """The two arms of every branch at which two paths part, as the names of the instructions up to the
-    next address that both execute."""
-    a, b = 0, 0
-    while a < len(first) and b < len(second):
-        if first[a].taken == second[b].taken:
-            a, b = a + 1, b + 1
-            continue
-        behind = {step.instruction.address: n for n, step in reversed([*enumerate(second)][b + 1:])}
-        end = next((n for n in range(a + 1, len(first)) if first[n].instruction.address in behind), len(first))
-        other_end = behind[first[end].instruction.address] if end < len(first) else len(second)
-        yield tuple([step.instruction.name for step in arm] for arm in (first[a + 1:end], second[b + 1:other_end]))
-        a, b = end, other_end
+def arms(cell):
+    """What runs between each branch on a secret and the place where its two ways meet again, as the names of the instructions.
+    For every such branch two sets: what was seen after it fell through, and what after it was taken."""
+    following = defaultdict(set)
+    for step in (step for path in cell.paths for step in path.steps):
+        following[step.instruction.address].add(step.next)
+    passed = {address: {*following, trace.RETURN_ADDRESS} for address in following}  # by every way from there to the end
+    passed[trace.RETURN_ADDRESS] = {trace.RETURN_ADDRESS}
+    before = None
+    while passed != before:
+        before = dict(passed)
+        for address, after in following.items():
+            passed[address] = {address}.union(set.intersection(*(passed[n] for n in after)))
+    out = {}
+    for path in cell.paths:
+        for n, step in enumerate(path.steps):
+            if step.secret and step.instruction.kind == "branch":
+                address = step.instruction.address
+                meet = max(passed[address] - {address}, key=lambda other: len(passed[other]))
+                arm = itertools.takewhile(lambda s: s.instruction.address != meet, path.steps[n + 1:])
+                out.setdefault(address, (set(), set()))[step.taken].add(tuple(s.instruction.name for s in arm))
+    return list(out.values())
 
 
 class Secrets(unittest.TestCase):
@@ -57,13 +67,26 @@ class Secrets(unittest.TestCase):
     def test_no_code_has_two_equal_arms(self):
         """Behind no branch on a secret do both arms hold the same instructions in the same order, even
         if only their names are compared. The programs made for this do have such arms."""
-        for cell in self.cells:
-            for p, q in itertools.combinations(cell.paths, 2):
-                for one, other in arms(p.steps, q.steps):
-                    self.assertNotEqual(one, other, cell.program.name)
+        for cell in self.cells + self.repaired:
+            for falls_through, taken in arms(cell):
+                self.assertEqual(falls_through & taken, set(), cell.program.name)
         for cell in measure.cells_of("arms"):
-            ((one, other),) = arms(*(p.steps for p in cell.paths))
-            self.assertEqual(one, other, cell.program.name)
+            ((falls_through, taken),) = arms(cell)
+            self.assertEqual((len(taken), falls_through), (1, taken), cell.program.name)
+
+    def test_equal_arms_in_a_loop_are_found(self):
+        code = bytes.fromhex("8d47"   # li   a5, 3
+                             "13771500" "0581"  # 1: andi a4, a0, 1; srli a0, a0, 1
+                             "19c3"   # beqz a4, 2f
+                             "0506" "19a0"      # addi a2, a2, 1; j 3f
+                             "0506" "09a0"      # 2: addi a2, a2, 1; j 3f
+                             "fd17" "fdf7"      # 3: addi a5, a5, -1; bnez a5, 1b
+                             "8280")  # ret
+        program = programs.Program("loop", "decision", "control", (), (), len(code), {
+            0: programs.Code(layout.CODE_BASE, ((layout.CODE_BASE, code),))})
+        cell, = measure.cells_from([program], assembly.functions())
+        self.assertEqual(len(cell.paths), 2)
+        self.assertEqual(arms(cell), [({("addi", "jal")}, {("addi", "jal")})])
 
     def test_a_branch_on_a_secret_can_choose_an_address(self):
         """The compiler turns the choice between two words into one between two pointers. Then the
@@ -112,8 +135,9 @@ class Secrets(unittest.TestCase):
 
 class Registers(unittest.TestCase):
     def test_no_program_uses_a_register_that_nothing_has_set(self):
-        """Hazard3 keeps what a register held before the reset, so a result or a time could depend on it. The mark of a
-        secret, put on every register that a call does not set, finds each use. To save one and restore it is none."""
+        """`hazard3-parameters` keeps what a register held before the reset, so an output or a time could depend on it. The mark
+        of a secret, put on every register that a call does not set, shows that none does. To save one and restore it is no
+        use."""
         given = {0, 1, 2, 10, 11, 12, 13}  # zero, ra, sp and a0 to a3
         for cell in itertools.chain(*map(measure.cells_of, programs.GROUPS)):
             code, inputs = cell.program.code[cell.start], {case.name: case for case in cell.function.inputs}
@@ -122,7 +146,9 @@ class Registers(unittest.TestCase):
                 machine = Machine(code.segments + case.fill)
                 machine.secret_registers = [n not in given for n in range(32)]
                 steps = machine.call(code.entry, case.arguments, trace.RETURN_ADDRESS)
-                self.assertFalse(any(s.secret for s in steps) or machine.secret_registers[10], cell.program.name)
+                buffers = {address + n for address, data in case.fill for n in range(len(data))}
+                self.assertFalse(any(s.secret for s in steps) or machine.secret_registers[10] or machine.secret_bytes & buffers,
+                                 cell.program.name)
 
 
 class Pairs(unittest.TestCase):

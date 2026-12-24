@@ -70,11 +70,11 @@ class Summary(unittest.TestCase):
                         for cell in report.cells("corpus"))
             self.assertEqual(found, int(r["path and cycles"]), (r["target"], r["mode"], r["wait"]))
 
-    def test_without_a_branch_on_a_secret_no_count_depends_on_it(self):
+    def test_in_the_corpus_no_count_depends_on_a_secret_without_a_branch_on_it(self):
         self.assertEqual({r["only cycles"] for r in rows("verdicts.tsv")}, {"0"})
 
     def test_ibex_and_cv32e40s_give_the_same_differences(self):
-        """Where a taken branch costs one cycle more on both: CV32E40S with PC hardening."""
+        """While memory answers at once, and where a taken branch costs one cycle more on both: CV32E40S with PC hardening."""
         def of(target):
             return {(r["program"], r["start"]): (r["off"], r["on"]) for r in self.differences
                     if r["target"] == target and r["wait"] == "0"}
@@ -115,7 +115,8 @@ class EqualArms(unittest.TestCase):
                     others += a["on.0"] != b["on.0"]
             self.assertGreater(others, 0, target)
 
-    def test_slower_memory_also_asks_for_the_same_lines_and_the_same_words_after(self):
+    def test_with_slower_memory_the_same_address_modulo_4_is_not_enough(self):
+        """The same address modulo 8 is, if the same words stand after both arms, too."""
         for target in self.TARGETS:
             others = 0
             for program, distance, alike, a, b in self.pairs(target):
@@ -135,22 +136,26 @@ class EqualArms(unittest.TestCase):
 
 
 class OneWay(unittest.TestCase):
-    """In the corpus the mode slows the path on which more of the branches fall through, compared with the other one."""
+    """In the corpus the mode never makes the path on which more branches fall through faster, compared with the other one."""
 
     def test_no_difference_goes_down(self):
-        """In every setting the mode raises it, except in three codes, where it stays at zero. Two of these are different at
-        2 modulo 4 with one extra cycle per fetch. There the mode raises it to zero."""
-        still, others = Counter(), {}
+        """At 0 modulo 4 the mode raises it in every setting, except in three codes, where it stays at zero. At 2 modulo 4 two of
+        these are different with one extra cycle per fetch, and there the mode raises it to zero. One difference of another code
+        stays where it is."""
+        still, others, stays = Counter(), {}, []
         for row in rows("differences.tsv"):
             off, on = int(row["off"]), int(row["on"])
             self.assertGreaterEqual(on, off, row)
             still[row["program"], row["start"]] += on == off == 0
+            if on == off != 0:
+                stays.append((row["program"], row["start"], row["target"], row["wait"]))
             if row["program"] in ("ct_table_scan.clang15-Os", "ct_table_scan.clang15-Oz") and on != off:
                 others[row["program"], row["start"], row["target"], row["wait"]] = (off, on)
         name, every = "ct_table_scan.clang15-{}".format, len(report.MEASURED)
         self.assertEqual({key: settings for key, settings in still.items() if settings}, {
             **{(name(level), "0"): every for level in ("O1", "Os", "Oz")}, (name("O1"), "2"): every,
             (name("Os"), "2"): every - 2, (name("Oz"), "2"): every - 2})
+        self.assertEqual(stays, [("ct_cmovznz_u64.clang18-Os", "2", "cv32e40s", "1")])
         self.assertEqual(others, {(name(level), "2", target, "1"): (-2, 0) for level in ("Os", "Oz")
                                   for target in ("ibex-opentitan", "ibex-opentitan-slow-data")})
 
@@ -210,7 +215,7 @@ class SameDifferences(unittest.TestCase):
         found = report.warm_cache()
         self.assertEqual(found["as in the main setting"], {wait: found["counts"] for wait in ("0", "1", "2")})
 
-    def test_slower_data_memory_adds_at_most_one_cycle_to_a_load_or_store(self):
+    def test_slower_data_memory_alone_adds_at_most_one_cycle_to_a_load_or_store(self):
         usual, slower = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-slow-data"))
         for cell in measure.cells_of("corpus"):
             for path in cell.paths:

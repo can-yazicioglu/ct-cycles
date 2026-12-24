@@ -47,7 +47,7 @@ class SecondBench(unittest.TestCase):
         self.assertEqual(self.measure(*call(), *call(), (DONE, 0)), [2])
         self.assertEqual(self.measure(*call("wait"), *call("wait"), (DONE, 0)), [3])
 
-    def test_every_fault_ends_the_run(self):
+    def test_these_faults_end_the_run(self):
         good, end = call(), (DONE, 0)
         for reason, words in {
                 "wrong result": (*good, *call(result=8), end),

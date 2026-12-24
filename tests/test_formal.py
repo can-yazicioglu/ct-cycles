@@ -6,7 +6,7 @@ from ctcycles import bench, measure, programs, trace
 
 
 def counts_of(name, pairs):
-    """The cycles of one instruction on pairs of operands, on the core with the sequential circuit."""
+    """The cycles of a call with one instruction, for pairs of operands, on the core with the sequential circuit."""
     listing, functions = programs.load_group("operand")
     program = next(p for p in listing if p.name == f"operand.{name}")
     function = functions["operands"]._replace(inputs=tuple(
