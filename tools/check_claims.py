@@ -634,9 +634,9 @@ CLAIMS = [Claim(*c) for c in (
      "that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the "
      "mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
-    ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Tsoupidi "
-     "and others built a compiler that pads arms to the same time on a Cortex-M0, with the cost of the taken branch counted in. "
-     "Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
+    ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers "
+     "pad arms to the same time on purpose, with the cost of the taken branch counted in, such as GhostRider for a RISC-V processor "
+     "(2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
      "NEORV32, another open core, can be built with such branches.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "

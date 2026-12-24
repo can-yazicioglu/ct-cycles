@@ -72,7 +72,7 @@ mode on     w + c
 - `w` is what the rest of the first path takes longer, with the extra cycle wherever a taken branch leads to a wide instruction that is not aligned.
 - `c` counts the cycles that the mode adds where a branch falls through to a wide instruction that is not aligned, again the first path minus the other.
 
-So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code if `w + c` is zero and `w` is not `k*m`. With such memory this gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4. For a single branch without `c` its two halves were known: Dewald and others have the one with the mode off as a rule for AVR, and Pouyanrad and others the one with it on for MSP430. Tsoupidi and others let a compiler choose instructions for a Cortex-M0 so that the first one holds ([sources](sources.md#balanced-branches)).
+So the mode exposes a code if `w = k*m` and `w + c` is not zero. It hides a code if `w + c` is zero and `w` is not `k*m`. With such memory this gives the measured differences of all 31 codes, at both start addresses, on Ibex `opentitan` and on CV32E40S with PC hardening and without. In the 14 exposed codes of the main result `w` and `m` are both 1 or both 4. For a single branch without `c` its two halves were known: Dewald and others have the one with the mode off as a rule for AVR, and Pouyanrad and others the one with it on for MSP430. The compilers GhostRider and SecDivCon pad the two sides so that the first one holds ([sources](sources.md#balanced-branches)).
 
 ### Where the costs are documented
 
