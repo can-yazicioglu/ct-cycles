@@ -595,7 +595,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "When two arms take the same time was known (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and others built a "
      "branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, "
      "can be built with such branches. Ghaniyoun and others run compiled code on the simulated source code of a processor, as here, and "
-     "look for the secret in all of its state.",
+     "look for the secret in its internal state.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "
      "and others, and the works on GCC named under Limits).", "docs/sources.md, Compilers"),
