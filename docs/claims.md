@@ -54,8 +54,10 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), One function, step by step, [docs/sources.md](sources.md), Compilers
 - On Ibex, in the setting of the figure, branch and move take this many cycles:
   - Evidence: [docs/rule.md](rule.md), The costs
-- The equal times are a coincidence of this core and this memory.
+- Here the equal times are a coincidence of this core and this memory.
   - Evidence: [docs/settings.md](settings.md), Memory speed and core, [results/differences.tsv](../results/differences.tsv)
+- Arms that are padded on purpose to make up for the taken branch are exposed as well (controls).
+  - Evidence: [docs/promises.md](promises.md), Controls, [results/control/](../results/control)
 - In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that docs/rule.md names. No code here has such arms.
   - Evidence: [docs/rule.md](rule.md), When the mode hides a branch, [results/arms/](../results/arms), [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay, [tests/test_trace.py](../tests/test_trace.py)
 - In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 (controls).
@@ -90,7 +92,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a branch with two equal arms with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.
   - Evidence: [docs/sources.md](sources.md), Branches and the timing mode of these cores, Balanced branches, What hardware can promise
-- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches. Ghaniyoun and others also run compiled code on the simulated source code of a processor, and look for the secret in its internal state.
+- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Tsoupidi and others built a compiler that pads arms to the same time on a Cortex-M0, with the cost of the taken branch counted in. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches.
   - Evidence: [docs/sources.md](sources.md), Balanced branches, Branches and the timing mode of these cores, What hardware can promise
 - Compilers. That they put branches on secrets into constant-time code is well known (Schneider and others, Liu and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).
   - Evidence: [docs/sources.md](sources.md), Compilers
@@ -137,7 +139,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [programs/corpus.json](../programs/corpus.json), [ctcycles/rule.py](../ctcycles/rule.py)
 - With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay
-- The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower data memory, or with slower instruction memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
+- The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower data memory, or with slower instruction memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, and a data memory that is one cycle slower makes them equal.
   - Evidence: [results/differences.tsv](../results/differences.tsv), [tests/test_report.py](../tests/test_report.py)
 - No code of the corpus has two such arms.
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
@@ -159,7 +161,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
 - These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
-- The rules as first committed (008b7ad) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn after the last correction (31dcc26).
+- The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn after the last correction (31dcc26).
   - Evidence: the history of [ctcycles/rule.py](../ctcycles/rule.py), [ctcycles/fetch.py](../ctcycles/fetch.py) and [programs/assembly.json](../programs/assembly.json)
 - They are 300 sequences
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), random_programs
@@ -304,6 +306,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## docs/promises.md
 
+- In copies of 24 of them every branch leads to the next instruction.
+  - Evidence: [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - 50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - at start address 0 modulo 4 and with memory that answers at once.

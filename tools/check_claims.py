@@ -555,8 +555,11 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "clang can turn a select into a branch over one move, as Frank Denis showed for 32-bit RISC-V.",
      "docs/rule.md, One function, step by step, docs/sources.md, Compilers"),
     ("README.md", "On Ibex, in the setting of the figure, branch and move take this many cycles:", "docs/rule.md, The costs"),
-    ("README.md", "The equal times are a coincidence of this core and this memory.",
+    ("README.md", "Here the equal times are a coincidence of this core and this memory.",
      "docs/settings.md, Memory speed and core, results/differences.tsv"),
+    ("README.md", "Arms that are padded on purpose to make up for the taken branch are exposed as well (controls)."
+     if control_difference("ibex-opentitan", "padded-for-one", "off.0") == "0" != control_difference(
+        "ibex-opentitan", "padded-for-one", "on.0") else "NOT TRUE", "docs/promises.md, Controls, results/control/"),
     ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence, too, and it ends in other settings. It is no "
      "coincidence if both arms hold the same instructions, under conditions that docs/rule.md names. No code here has such arms.",
      "docs/rule.md, When the mode hides a branch, results/arms/, tests/test_bench.py, WrittenInAnotherWay, tests/test_trace.py"),
@@ -615,10 +618,10 @@ CLAIMS = [Claim(*c) for c in (
      "that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the "
      "mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
-    ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and "
-     "others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
-     "NEORV32, another open core, can be built with such branches. Ghaniyoun and others also run compiled code on the simulated "
-     "source code of a processor, and look for the secret in its internal state.",
+    ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Tsoupidi "
+     "and others built a compiler that pads arms to the same time on a Cortex-M0, with the cost of the taken branch counted in. "
+     "Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
+     "NEORV32, another open core, can be built with such branches.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "
      "and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).", "docs/sources.md, Compilers"),
@@ -669,7 +672,7 @@ CLAIMS = [Claim(*c) for c in (
      "it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.", "tests/test_bench.py, WrittenInAnotherWay"),
     ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower data "
      "memory, or with slower instruction memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, "
-     "and slower data memory alone makes them equal.",
+     "and a data memory that is one cycle slower makes them equal.",
      "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
     ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this, with two copies of an arm, down to the "
@@ -696,7 +699,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"These four groups are {sum(n for n, _ in UNSEEN['costs']):,} counts of the simple rule and "
      f"{sum(n for n, _ in UNSEEN['fetch']):,} of the replay, and "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
-    ("docs/rule.md", "The rules as first committed (008b7ad) lacked two waits, that of a jump on CV32E40S for its register and one in how "
+    ("docs/rule.md", "The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how "
      "Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random "
      "programs here, which were drawn after the last correction (31dcc26).",
      "the history of ctcycles/rule.py, ctcycles/fetch.py and programs/assembly.json"),
@@ -850,6 +853,7 @@ CLAIMS = [Claim(*c) for c in (
      "slightly larger.", "results/repairs.tsv"),
 
     # ---- docs/promises.md
+    ("docs/promises.md", "In copies of 24 of them every branch leads to the next instruction.", "tests/test_bench.py, BranchToNext"),
     ("docs/promises.md", f"{S['instructions tried']} instructions on {S['operand pairs']} pairs of operands each: all pairs of "
      f"{len(assembly.EXTREMES)} structured values and {assembly.RANDOM_PAIRS} random pairs from a fixed seed.",
      "ctcycles/assembly.py"),
