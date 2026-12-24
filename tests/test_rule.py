@@ -1,4 +1,5 @@
 """The rule and its version for slower memory, on paths of a few instructions and on the measured tables."""
+import itertools
 import shutil
 import sys
 import unittest
@@ -76,22 +77,28 @@ class AsAFormula(unittest.TestCase):
     def wide_after(self, path):
         return sum(not taken and rule.crosses_a_word(following) for taken, following in self.branches(path))
 
-    def test_it_gives_every_code_that_branches_on_a_secret(self):
+    def test_it_gives_every_two_paths_of_every_code_that_branches_on_a_secret(self):
         parts = Counter()
         for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
             costs = rule.COSTS[target, "off"]
             k = costs.taken - costs.untaken
             for cell in report.branching(0) + report.branching(2):
-                first, other = pairs.pair_of(cell)
-                m = pairs.not_taken(first) - pairs.not_taken(other)
-                w = self.rest(first, costs) - self.rest(other, costs)
-                c = self.wide_after(first) - self.wide_after(other)
-                found = [report.difference("corpus", target, cell, mode, 0) for mode in ("off", "on")]
-                self.assertEqual(found, [w - k * m, w + c], (target, cell.program.name, cell.start))
-                self.assertGreaterEqual(min(m, c), 0, (target, cell.program.name, cell.start))
-                if (target, cell.start) == (report.MAIN, 0) and report.word(*found) in ("exposed", "hidden"):
-                    parts[report.word(*found), w, m, c] += 1
-        self.assertEqual(parts, {("exposed", 1, 1, 0): 7, ("exposed", 4, 4, 0): 7, ("hidden", 0, 1, 0): 3})
+                off, on = (report.counts("corpus", target, cell, mode, 0) for mode in ("off", "on"))
+                of_path = {path.number: (pairs.not_taken(path), self.rest(path, costs), self.wide_after(path))
+                           for path in cell.paths}
+                compared = tuple(path.number for path in pairs.pair_of(cell))
+                for first, other in itertools.permutations(of_path, 2):
+                    m, w, c = (a - b for a, b in zip(of_path[first], of_path[other]))
+                    if m < 0:
+                        continue  # the same two paths the other way round
+                    found = [off[first] - off[other], on[first] - on[other]]
+                    self.assertEqual(found, [w - k * m, w + c], (target, cell.program.name, cell.start, first, other))
+                    if m:
+                        self.assertGreaterEqual(c + k * m, 0, (target, cell.program.name, cell.start, first, other))
+                    if (target, cell.start, first, other) == (report.MAIN, 0, *compared):
+                        parts[report.word(*found), w, m, c] += 1
+        self.assertEqual({key: n for key, n in parts.items() if key[0] in ("exposed", "hidden")},
+                         {("exposed", 1, 1, 0): 7, ("exposed", 4, 4, 0): 7, ("hidden", 0, 1, 0): 3})
 
     def test_the_exposed_code_whose_branches_skip_more_than_one_instruction(self):
         cell = next(c for c in report.branching(0) if c.program.name == "ct_cmovznz_u64.clang15-O2")

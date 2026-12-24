@@ -693,6 +693,8 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"{'No' if not any(S['way of the mode'][start]['down'] for start in ('start 0', 'start 2')) else 'SOME'} two "
      f"paths in the corpus go the other way, in any of the {len(SETTINGS)} settings of settings.md.",
      f"{NUMBERS}, way of the mode, tests/test_report.py, OneWay"),
+    ("docs/rule.md", "With memory that answers at once the mode adds `c + k*m` to the difference between them, by the two expressions "
+     "above, and this sum is never negative in the corpus.", "tests/test_rule.py, AsAFormula"),
     ("docs/rule.md", "In the random programs below, the mode moves up to {down at most} of {pairs of paths} pairs of paths the other "
      "way in one setting.".format_map(S["way of the mode"]["random programs"]), f"{NUMBERS}, way of the mode"),
     ("docs/rule.md", f"The {MAIN['hidden']} hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` "
