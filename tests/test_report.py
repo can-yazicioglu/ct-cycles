@@ -189,9 +189,16 @@ class SameDifferences(unittest.TestCase):
         return {(c.program.name, c.start): report.difference("corpus", target, c, mode, wait)
                 for c in report.cells("corpus") if len(c.paths) > 1}
 
+    @staticmethod
+    def of_all_paths(target, mode, wait):
+        """How much longer each path takes than the first one."""
+        table = measure.load("corpus", target)
+        first = {key[:2]: counts[mode, wait][0] for key, counts in table.items() if key[2] == 0}
+        return {key: counts[mode, wait][0] - first[key[:2]] for key, counts in table.items()}
+
     def test_hazard3_without_its_predictor_and_ibex_opentitan_with_the_mode_off(self):
         for wait in measure.WAITS:
-            self.assertEqual(self.of("hazard3-parameters", "none", wait), self.of("ibex-opentitan", "off", wait))
+            self.assertEqual(self.of_all_paths("hazard3-parameters", "none", wait), self.of_all_paths("ibex-opentitan", "off", wait))
 
     def test_overlapping_fetches_change_nothing_while_memory_answers_at_once(self):
         alone, overlapping = (measure.load("corpus", target) for target in (report.MAIN, "ibex-opentitan-overlap"))
@@ -220,9 +227,9 @@ class SameDifferences(unittest.TestCase):
             self.assertEqual({key: d == 0 for key, d in found.items()}, {key: key[1] == start for key in found}, target)
 
     def test_with_the_mode_on_all_settings_with_a_mode_agree_at_full_speed(self):
-        main = self.of("ibex-opentitan", "on", 0)
-        self.assertEqual(self.of("cv32e40s", "on", 0), main)
-        self.assertEqual(self.of("cv32e40s-unhardened-pc", "on", 0), main)
+        main = self.of_all_paths("ibex-opentitan", "on", 0)
+        self.assertEqual(self.of_all_paths("cv32e40s", "on", 0), main)
+        self.assertEqual(self.of_all_paths("cv32e40s-unhardened-pc", "on", 0), main)
 
     def test_three_codes_never_differ_in_total_without_a_predictor(self):
         """At 0 modulo 4. At 2 only one of them does not."""

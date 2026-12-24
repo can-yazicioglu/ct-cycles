@@ -8,7 +8,7 @@ This page compares what the manuals of the three cores say about timing with wha
 - **CV32E40S** (`xsecure.rst`): with `dataindtiming` set, the execution times of all instructions do not depend on the input data. Division, remainder and branches are named, which then have a fixed latency. Zkt holds always (`intro.rst`).
 - **Hazard3** (`introduction.adoc`): Zkt if it has no M extension, or if `MUL_FAST` and `MULH_FAST` are both set. Otherwise all of Zkt except `mulh` and `mulhsu`.
 
-Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are the arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list. This repository looks at time only, not at power. The manuals of Ibex and CV32E40S add what such a mode is good for: it becomes harder for an observer to infer secret data from the time. What it does for a branch on a secret that the compiler made is a question of its own. The [README](../README.md) answers it for one corpus.
+Zkt is a part of the RISC-V scalar cryptography extensions. It lists instructions whose time must not depend on their data. For RV32 with M and C these are nearly all arithmetic and logic instructions and the four multiplications. Loads, stores and conditional branches are excluded, and division is not on the list. This repository looks at time only, not at power. The manuals of Ibex and CV32E40S add what such a mode is good for: it becomes harder for an observer to infer secret data from the time. What it does for a branch on a secret that the compiler made is a question of its own. The [README](../README.md) answers it for one corpus.
 
 **What the manuals leave open, and say so**
 - Ibex: data addresses that are not aligned, the instruction cache, the memory from which it fetches, and the optional branch predictor.
@@ -25,7 +25,7 @@ Zkt is a part of the RISC-V scalar cryptography extensions. It lists instruction
 
 ## What was measured
 
-50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. Where there is a result, the next instruction uses it. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4 and with memory that answers at once. The store that starts the clock, the call and the return are included. CV32E40S has PC hardening on, as after reset.
+50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed. Where there is a result, the next instruction uses it. The table shows the least and the most cycles for the instructions with more than one count, at start address 0 modulo 4 and with memory that answers at once. The store that starts the clock, the call, the next instruction and the return are included. CV32E40S has PC hardening on, as after reset.
 
 | Core | Instructions with more than one count |
 | --- | --- |
@@ -47,7 +47,7 @@ The branches in this test lead to the next instruction. Nothing is skipped, and 
 
 ## Controls
 
-Small programs whose answer follows from the rule. The tables show how many cycles longer the path takes on which the branch falls through, with memory that answers at once and at both start addresses. An arrow leads from the mode off to the mode on.
+Small programs. The tables show how many cycles longer the path takes on which the branch falls through, with memory that answers at once and at both start addresses. The rule gives the same numbers. An arrow leads from the mode off to the mode on.
 
 | Control on Ibex | `small` | `opentitan` |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Small programs whose answer follows from the rule. The tables show how many cycl
 | padded for two cycles more | +1→+2 | 0→+2 |
 | padded with a branch that is always taken | +1→+2 | 0→+2 |
 
-The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on, both rows are zero. With slower instruction memory and no cache only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
+The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on, both rows are zero. With slower instruction memory and no cache only the first one stays so. If fetches do not overlap, the second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The compilers of GhostRider, for a RISC-V processor, and of SecDivCon, for a Cortex-M0, pad arms like this on purpose ([sources](sources.md#balanced-branches)). The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off, this works on both configurations of Ibex. With the mode on, the paths are two cycles apart.
 
@@ -73,7 +73,7 @@ The other three rows are padded so that the arms make up for a taken branch that
 
 ## A proof for Hazard3's sequential circuit
 
-This proof has nothing to do with branches. It is about the one promise in this page that names single instructions and leaves out others. Without the fast multiplier Hazard3 multiplies and divides in one sequential circuit, `hazard3_muldiv_seq`. By the manual `mul` and `mulhu` still take a fixed time there, and `mulh` and `mulhsu` do not. A sample of operands cannot settle that.
+This proof has nothing to do with branches. It is about Hazard3's promise, which leaves out `mulh` and `mulhsu`. Without the fast multiplier Hazard3 multiplies and divides in one sequential circuit, `hazard3_muldiv_seq`. By the manual `mul` and `mulhu` still take a fixed time there, and `mulh` and `mulhsu` do not. A sample of operands cannot show that a time is fixed.
 
 [formal/pair.sv](../formal/pair.sv) puts two copies of the circuit side by side, as Iodine, Xenon and UPEC-DIT do with whole designs ([sources](sources.md#what-hardware-can-promise)). They get the same operations in the same cycles, any sequence, with interruptions, and only the operands of `mul` and `mulhu` may differ. The claim is that both copies are ready in the same cycles. The Ibex repository holds assertions on the number of cycles of its own multiplier and divider ([sources](sources.md#branches-and-the-timing-mode-of-these-cores)).
 

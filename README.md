@@ -6,7 +6,7 @@
 
 **Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. Without the mode a branch that is taken costs extra. In the 14, the other side of the branch has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
 
-The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states. The mode is not at fault, and none of this is a reason to leave it off. What shows is the difference between the work on the two sides of the branch.
+The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states. The mode is not at fault, and none of this is a reason to leave it off. What shows is that the two sides of the branch take different times.
 
 The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that [removes the branch](#what-removes-the-difference) from all of the 14. So 14 of 31 does not say how often this happens in a library. This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy instructions, memory answers at once (no wait states), and functions begin on a word boundary. No other setting measured here exposes more codes.
 
@@ -19,7 +19,7 @@ Each line is one machine code, and lines with the same values lie side by side. 
 
 ## When and why
 
-clang can turn a select into a branch over one move, as [Frank Denis](https://www.00f.net/2026/10/09/llvm-compiles-branch-free-code-into-branches-on-risc-v/) showed for 32-bit RISC-V. In 13 of the 14 exposed codes every branch on the secret skips exactly one instruction, mostly a move. On Ibex, in the setting of the figure, branch and move take this many cycles:
+clang can turn a select into a branch over one move, as [Frank Denis](https://www.00f.net/2026/10/09/llvm-compiles-branch-free-code-into-branches-on-risc-v/) showed for 32-bit RISC-V. In 13 of the 14 exposed codes every branch on the secret skips exactly one instruction, mostly a move. In these 13, branch and skipped instruction take this many cycles in the setting of the figure:
 
 ```
 mode           off    on
@@ -27,7 +27,7 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
-With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
+With the mode off, a branch costs at least one cycle less if it is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
 
 - **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. Arms that are padded on purpose to make up for the taken branch are exposed as well ([controls](docs/promises.md#controls)).
 - **If that path was ahead by exactly what it loses, the branch is now hidden.** In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that [docs/rule.md](docs/rule.md#when-the-mode-hides-a-branch) names. No code here has such arms.
@@ -62,13 +62,13 @@ The 82 builds with a branch on the secret, in the setting of the figure (38 expo
 | value barrier in the source | 20 of 82 | 20→0 |
 | `ct_add128` in 32-bit halves | 0 of 20 | 0→0 |
 
-A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. With it all 38 exposed builds lose the branch. The 20 builds of `ct_add128` keep theirs, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, their time depends on the secret again. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
+A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. With it all 38 exposed builds lose the branch. The 20 builds of `ct_add128` keep theirs, which comes from a 64-bit comparison. With the mode on, their time depends on the secret again if they begin in the middle of a word, or with slower instruction memory and no cache. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep to pieces no wider than a register, then read the machine code ([more](docs/repairs.md#a-rule-for-firmware)). Run timing tests in the state in which the product runs, with inputs that reach both sides of every branch.
 
 ## How it was checked
 
-- Every run of the test bench gives the right output and executes exactly the instructions that a separate model expects.
+- Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
 - Each of 40 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
@@ -86,7 +86,7 @@ cd ct-cycles
 make demo
 ```
 
-The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures everything again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
+The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
 
 ## Limits
 

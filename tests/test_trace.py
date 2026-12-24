@@ -79,15 +79,22 @@ class Secrets(unittest.TestCase):
         self.assertNotEqual(*read)
 
     def test_every_branch_on_a_secret_was_seen_in_both_directions(self):
-        """Random inputs miss rare directions, see extra_inputs.py. In one program some branches can
-        go only one way, because an earlier branch already decided: there, all 16 secrets were run."""
+        """Random inputs miss rare directions, see extra_inputs.py. In one program 14 branches can go only one way. Each of them
+        is fixed by another branch, the one before it. There all 16 secrets were run."""
         for cell in self.cells + self.repaired:
-            seen = {}
-            for step in secret_steps(cell, "branch"):
-                seen.setdefault(step.instruction.address, set()).add(step.taken)
+            seen, before = {}, {}
+            for path in cell.paths:
+                last = None
+                for step in path.steps:
+                    if step.instruction.kind == "branch" and step.secret:
+                        seen.setdefault(step.instruction.address, set()).add(step.taken)
+                        before.setdefault(step.instruction.address, set()).add(last)
+                        last = step.instruction.address, step.taken
             one_way = [a for a, directions in seen.items() if len(directions) == 1]
             if cell.program.name == "ct_table_scan.clang15-O2":
                 self.assertEqual(len(one_way), 14)
+                self.assertEqual([len(before[a]) for a in one_way], [1] * 14)
+                self.assertEqual(len({min(before[a]) for a in one_way}), 14)
                 self.assertEqual({i.arguments[1] for i in cell.function.inputs}, set(range(16)))
             else:
                 self.assertEqual(one_way, [], cell.program.name)

@@ -1,6 +1,6 @@
 # How stable are the answers?
 
-"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. The example system in the Ibex repository has such memory by default (`examples/simple_system`), and lowRISC runs its test of the mode there on this configuration ([`dit_test`](sources.md#branches-and-the-timing-mode-of-these-cores)). For a chip it is an ideal. The design of OpenTitan's chip keeps the code in slower memory ([sources](sources.md#documents)).
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. The example system in the Ibex repository has such memory by default (`examples/simple_system`), and lowRISC runs its test of the mode there on this configuration ([`dit_test`](sources.md#branches-and-the-timing-mode-of-these-cores)). The design of OpenTitan's chip keeps the code in slower memory ([sources](sources.md#documents)).
 
 ## Memory speed and core
 
@@ -26,7 +26,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 
 **Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
 
-**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
+**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off and fast memory, it makes a branch that falls through one cycle slower.
 
 | Extra | With PC hardening | Without it |
 | --- | --- | --- |
@@ -38,16 +38,16 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 These tables, and the warm cache with up to two extra cycles, are the 22 settings of this page. Without an extra cycle both columns of the first table are the same one.
 
 - **In every setting the mode pushes the same way.** The difference is the time of the path on which more of the branches fall through, minus that of the other path ([exact definition](method.md#the-difference-between-two-paths)). In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
-- **With the mode on, the difference belongs to the code.** With fast memory each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it. What is left is the work on the two sides.
-- **With the mode off, it also belongs to the core.** With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same. The memory counts, too. With one to three extra cycles per fetch and no cache, at least 12 of the 14 differ with the mode off, on both cores and at both start addresses.
+- **With the mode on and fast memory, the core does not matter.** Each of the 31 codes has the same difference on Ibex `opentitan` and on CV32E40S, with PC hardening and without it.
+- **With the mode off it does.** With fast memory the 14 exposed codes need a core on which a branch that is not taken is exactly one cycle cheaper than a taken one. On CV32E40S without PC hardening it is two cycles cheaper. There all 14 differ in both states, and the mode exposes two others, `ct_csubq` and `ct_ghash_halve`. The 3 hidden codes are the same. The memory counts, too. With one to three extra cycles per fetch and no cache, at least 12 of the 14 differ with the mode off, on both cores and at both start addresses.
 - **What one sees depends on the difference with the mode off.** Ibex with fast memory and the mode off is faster on the path that falls through in 4 codes, and equally fast on both in 17. With the cache off and one to three extra cycles per fetch that path is the faster one in 16 to 22 codes, on both cores, because a taken branch waits for a new fetch. In 13 to 22 codes the mode then turns the difference round, so that the other path is the faster one.
 - **In no setting does the mode bring the number to zero**, and no manual promises that. At least 23 of the 31 codes differ with the mode on.
 - **In the mean the mode makes the difference larger**, in every setting and at both start addresses. This is about its size, without the sign. In the main setting the mean size over the 31 codes goes from 1.7 to 3.8 cycles. The size grows in 25 of them, shrinks in 3 and stays in 3. 15 of the 31 codes belong to one function. If each of the nine functions counts once, the mean size goes from 1.3 to 2.6 cycles, and it grows in every setting as well. A mean over other code can look different.
 - **Exposing is not the rule.** The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Four of the 9 repeat the main result: the warm cache, and CV32E40S with PC hardening.
 - **The same code can change sides.** In the first table, one by one, Ibex hides 2 codes with one extra cycle per fetch. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there. On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
-- **Three codes show no difference in total time** without a branch predictor. They are `ct_table_scan` of clang 15.0.6 at `O1`, `Os` and `Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
+- **Three codes show no difference in total time** in any of the 22 settings. They are `ct_table_scan` of clang 15.0.6 at `O1`, `Os` and `Oz`. Every secret index executes the same number of instructions of each kind, only in another order. This study compares totals only.
 
-Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. Among those that have one, the mode can also push the other way, as in `ct_cmovznz_u64` of clang 17.0.6 at `Oz` with one extra cycle per fetch. A cold cache was not measured. With it the time of a call also depends on what ran before.
+Slower data memory was measured on Ibex only. If fetches overlap, the time of a call on CV32E40S can depend on the call before it. Some codes then have no single count, so this page has no table for it. Among those that have one, the mode can also push the other way, as in `ct_cmovznz_u64` of clang 17.0.6 at `Oz` with PC hardening and one extra cycle per fetch. A cold cache was not measured. With it the time of a call also depends on what ran before.
 
 ## Cores without a mode
 
@@ -59,7 +59,7 @@ A cell is one code at one start address. In how many of the 62 cells that branch
 | Hazard3 without a branch predictor | 30 | 55 | 50 | 50 |
 | Hazard3 with a branch predictor | 34 | 55 | 50 | 50 |
 
-On Hazard3 a taken branch costs one cycle more, as on Ibex `opentitan` with the mode off. Without its branch predictor all differences are the same as there, at every memory speed. With it, the count is that of the third call with the same secret. On Ibex `small` a taken branch costs two cycles more.
+With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. All differences of this Hazard3 are those of this Ibex, at every memory speed. With the predictor, the count is that of the third call with the same secret.
 
 ## The start address
 
@@ -97,7 +97,7 @@ CV32E40S:
 - With a warm cache the field is 16→27 (12/1) for up to two extra cycles per fetch, as with fast memory.
 - In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
 - With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes. The most are 9 against 1, on Ibex `opentitan` with one extra cycle.
-- Two of the three codes that never differ at 0 without a branch predictor do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
+- Two of the three codes that differ in none of the 22 settings at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
 
 ## The functions
 
@@ -110,7 +110,7 @@ Nine of the 17 functions branch on a secret. The second column says in how many 
 | `ct_sel_and_or` selects one of two words with a mask | 15 | 3 (3/0) |
 | `ct_table_scan` reads one word of a table by reading all of them | 5 | 4 (0/0) |
 | `ct_csubq` subtracts a constant if the result is not negative | 5 | 1 (0/0) |
-| `ct_decompose_wrap` turns one value into zero and leaves the others | 5 | 1 (1/0) |
+| `ct_decompose_wrap` turns 44 into zero and leaves 0 to 43 | 5 | 1 (1/0) |
 | `ct_ghash_halve` gives the upper half of a 128-bit number shifted right, with the lost bit worked back in | 5 | 1 (0/0) |
 | `ct_xts_double` shifts a 128-bit number left and works the lost bit back in | 5 | 1 (1/0) |
 | `ct_frommsg_bits` turns every bit of a message into zero or a constant | 2 | 2 (0/0) |

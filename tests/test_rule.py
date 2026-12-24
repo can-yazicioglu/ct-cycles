@@ -93,12 +93,28 @@ class AsAFormula(unittest.TestCase):
                         continue  # the same two paths the other way round
                     found = [off[first] - off[other], on[first] - on[other]]
                     self.assertEqual(found, [w - k * m, w + c], (target, cell.program.name, cell.start, first, other))
-                    if m:
-                        self.assertGreaterEqual(c + k * m, 0, (target, cell.program.name, cell.start, first, other))
+                    if m:  # the mode never makes the first path faster, and in the main setting always slower
+                        least = 1 if (target, cell.start) == (report.MAIN, 0) else 0
+                        self.assertGreaterEqual(c + k * m, least, (target, cell.program.name, cell.start, first, other))
                     if (target, cell.start, first, other) == (report.MAIN, 0, *compared):
                         parts[report.word(*found), w, m, c] += 1
         self.assertEqual({key: n for key, n in parts.items() if key[0] in ("exposed", "hidden")},
                          {("exposed", 1, 1, 0): 7, ("exposed", 4, 4, 0): 7, ("hidden", 0, 1, 0): 3})
+
+    def test_branch_and_skipped_instruction_in_the_other_exposed_codes(self):
+        """The numbers of the README, for every executed branch on the secret."""
+        codes = [cell for cell, word, _ in report.main_words() if word == "exposed"
+                 and all(len(skipped) == 1 for skipped in report.skipped_by_secret_branches(cell).values())]
+        self.assertEqual(len(codes), 13)
+        for mode, expected in (("off", {True: 2, False: 2}), ("on", {True: 3, False: 4})):
+            costs = rule.COSTS[report.MAIN, mode]
+            for steps in (path.steps for cell in codes for path in cell.paths):
+                for branch, second, third in zip(steps, steps[1:], steps[2:]):
+                    if branch.instruction.kind == "branch" and branch.secret:
+                        cycles = rule.cost(branch, second.instruction, costs)
+                        if not branch.taken:
+                            cycles += rule.cost(second, third.instruction, costs)
+                        self.assertEqual(cycles, expected[branch.taken])
 
     def test_the_exposed_code_whose_branches_skip_more_than_one_instruction(self):
         cell = next(c for c in report.branching(0) if c.program.name == "ct_cmovznz_u64.clang15-O2")
