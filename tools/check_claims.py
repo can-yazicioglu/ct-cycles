@@ -244,16 +244,24 @@ def branch_plus_move():
     return "\n".join(lines)
 
 
+# The example of docs/rule.md. Path 0 of this code is the one that takes the branch.
+WORKED = {r["path"]: r for r in rows("corpus/ibex-opentitan.tsv") if (r["program"], r["start"]) == ("ct_sel_and_or.clang18-O1", "0")}
+
+
+def adds_up(mode):
+    """The whole call is the store that starts the clock, the call, two instructions, the branch with what follows, and the return."""
+    cost = rule.COSTS["ibex-opentitan", mode]
+    around = cost.store + 2 * cost.jump + 2 * cost.alu
+    return [int(WORKED[path][f"{mode}.0"]) for path in "01"] == [around + cost.taken, around + cost.untaken + cost.alu]
+
+
 def one_function():
-    """The example of docs/rule.md. Path 0 of this code is the one that takes the branch."""
-    program = "ct_sel_and_or.clang18-O1"
-    counts = {r["path"]: r for r in rows("corpus/ibex-opentitan.tsv") if (r["program"], r["start"]) == (program, "0")}
     costs = {mode: rule.COSTS["ibex-opentitan", mode] for mode in ("off", "on")}
     return markdown(
         ["Cycles", "bit 0, taken", "bit 1, falls through"],
         [[f"Branch, mode {mode}", cost.taken, cost.untaken] for mode, cost in costs.items()]
         + [["Second `mv`", "skipped", costs["on"].alu]]
-        + [[f"Whole call, mode {mode}", counts["0"][f"{mode}.0"], counts["1"][f"{mode}.0"]] for mode in costs])
+        + [[f"Whole call, mode {mode}", WORKED["0"][f"{mode}.0"], WORKED["1"][f"{mode}.0"]] for mode in costs])
 
 
 def arms(target, places, speed, field):
@@ -600,6 +608,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", "with memory that answers at once, at start address 0 modulo 4:", "results/corpus/ibex-opentitan.tsv"),
     ("docs/rule.md", "If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the "
      "`mv` runs.", "programs/corpus.json, ct_sel_and_or.clang18-O1"),
+    ("docs/rule.md", "The whole call begins with the store that starts the clock ({0.store} cycle) and also holds the call ({0.jump}), the "
+     "`andi` and the first `mv` ({0.alu} each) and the return ({0.jump}).".format(rule.COSTS["ibex-opentitan", "off"])
+     if adds_up("off") and adds_up("on") else "NOT TRUE", "ctcycles/rule.py, results/corpus/ibex-opentitan.tsv"),
     ("docs/rule.md", f"In {SKIPS['one instruction']} of the {SKIPS['codes']} codes whose difference appears with the mode, "
      f"every branch on the secret skips exactly one instruction, and in {SKIPS['one move']} of these it is a move.",
      f"{NUMBERS}, codes whose branches skip"),

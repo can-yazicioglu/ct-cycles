@@ -109,6 +109,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv)
 - If the bit is 0, the branch is taken and skips one `mv`. If it is 1, the branch falls through and the `mv` runs.
   - Evidence: [programs/corpus.json](../programs/corpus.json), ct_sel_and_or.clang18-O1
+- The whole call begins with the store that starts the clock (1 cycle) and also holds the call (2), the `andi` and the first `mv` (1 each) and the return (2).
+  - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv)
 - In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move.
   - Evidence: [results/summary.json](../results/summary.json), codes whose branches skip
 - In the last one, `ct_cmovznz_u64` of clang 15.0.6 at `O2`, three of the four branches skip an `addi` and a jump, and lead to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off, and 6 and 5 with it on.
