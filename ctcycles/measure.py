@@ -1,7 +1,8 @@
 """Measure groups of programs on every target, in every mode and with every memory speed.
 
 For each group and target this writes one table to results/. A row is one path of one program,
-that is one sequence of executed instructions, and a cell holds the cycles that this path takes.
+that is the executed instructions with the direction of every branch, and a cell holds the cycles
+that this path takes.
 Before a count is written, three things are checked: every run gave the right outputs, the core
 retired exactly the path of the functional model, and all inputs with the same path took the same
 number of cycles. The last one does not hold for the groups `control` and `operand`, which have

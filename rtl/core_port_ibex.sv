@@ -31,7 +31,7 @@ module core_port
   output logic        retire_o,
   output logic [31:0] retire_pc_o,
 
-  // High when the core reports that one of its own checks failed.
+  // High when one of the core's own checks fails, or when an instruction traps.
   output logic        alert_o
 );
 
@@ -54,7 +54,7 @@ module core_port
   logic alert_minor, alert_major_internal, alert_major_bus, rvfi_trap;
   assign alert_o = alert_minor | alert_major_internal | alert_major_bus | (retire_o & rvfi_trap);
 
-  // Ports that are left open belong to features that no program here uses.
+  // Ports that are left open are outputs that the bench does not read.
   /* verilator lint_off PINMISSING */
   ibex_top #(
     `IBEX_CONFIG

@@ -78,8 +78,8 @@ class Queue:
         self.memory = memory
 
     def take(self, instruction, now):
-        """The decoder takes the next instruction. A word leaves the queue with the first instruction
-        that holds a part of it, and what it holds of the next one waits in the decoder."""
+        """The decoder takes the next instruction. In Ibex opentitan a word leaves the queue with the first
+        instruction that holds a part of it, in the others with the last."""
         for word in range(instruction.address // 4, last_word(instruction) + 1):
             self.left.setdefault(word, now)
         self.head = instruction.end
@@ -179,8 +179,8 @@ class Prediction(NamedTuple):
 
 
 def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
-    """The same for Hazard3, which executes out of a register of three half-words. Whole words move
-    into it from a queue of two. Returns the cycles and the last state of the predictor."""
+    """The same for Hazard3, which executes out of a register of three half-words. Words move into it
+    from a queue of two. Returns the cycles and the last state of the predictor."""
     bus, registers = Bus(wait), Registers(costs)
     redirect = 0, steps[0].instruction.address
     queue, register = [], 0   # half-words of the waiting words, and half-words in the register

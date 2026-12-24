@@ -1,9 +1,9 @@
 # make demo        the main result, measured in one to two minutes
-# make check       the tests, and every published number against the tables in results/ (6 minutes)
+# make check       the tests, and the claims of docs/claims.md against the tables in results/ (6 minutes)
 # make tests       only the first half of that
 # make numbers     only the second half, without a simulator or a download (1 minute)
 # make verify      measure everything again and compare it with the tables (half an hour)
-# make sample      like verify, but with fast memory only. TARGETS=ibex-small takes one core
+# make sample      like verify, but without extra cycles per fetch. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (15 minutes)
 # make faults      plant every fault and see it caught (20 minutes)

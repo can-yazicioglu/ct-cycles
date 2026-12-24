@@ -122,10 +122,10 @@ RANDOM_SEED = 20261223
 
 
 def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
-    """Programs that nobody chose. Pieces of additions, loads, stores and multiplications, with a
+    """Random programs. Pieces of additions, loads, stores and multiplications, with a
     branch, a jump, a call or nothing after each. All of them lead forward. Half of the programs have
     a loop around some pieces. Its counter ends it, unless a branch leaves it earlier.
-    Each program has a style of its own: how long its pieces are, how many of its instructions are
+    The programs come in 27 styles: how long the pieces are, how many of the instructions are
     narrow, and how often a loaded value is needed at once. Long narrow pieces with many stalls let a
     core fetch as far ahead as it can."""
     r = random.Random(seed)

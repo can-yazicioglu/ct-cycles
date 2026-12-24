@@ -1,15 +1,16 @@
-"""The rule: a cycle count from an instruction trace and a short list of costs.
+"""The rule: a cycle count from a path and a short list of costs.
 
 Nothing here can see a measured count. The input is a path of the functional model, that is a list
-of executed instructions, and the costs of the core, which come from its documentation and are
-checked on programs of a few lines (docs/rule.md). With memory that answers at once, every
-instruction in the list has a fixed cost, with two additions. Where the core fetches anew, it loses one more
-cycle if the instruction it goes on with is 32 bits wide and not word aligned, because that
-instruction lies in two words. And an instruction waits for a register that was written just before.
+of executed instructions with the direction of every branch, and the costs of the core, which come
+from its documentation or from programs of a few lines (docs/rule.md). With memory that answers at
+once, every instruction in the list has a fixed cost, with two additions. Where the core fetches
+anew, it loses one more cycle if the instruction it goes on with is 32 bits wide and not word
+aligned, because that instruction lies in two words. And some instructions have to wait for a
+register that was written just before.
 
-The timing mode changes two things. A branch that is not taken costs as much as a taken one, and it
-fetches anew too, at the instruction right after it. It also gives every division its longest time, but
-this rule refuses divisions.
+The timing mode makes every branch cost the same and fetch anew, one that is not taken at the
+instruction right after it. On Ibex a taken one gets a cycle longer, too. The mode also gives every
+division its longest time, but this rule refuses divisions.
 """
 from typing import NamedTuple
 
@@ -61,7 +62,7 @@ class NoFixedCost(Exception):
 
 
 def duration(instruction, costs):
-    """The cycles of an instruction after which the core goes on fetching."""
+    """The cycles of an instruction after which the core does not fetch anew."""
     if instruction.kind in ("mul", "div") and instruction.name != "mul":
         raise NoFixedCost(instruction.name)
     return {"alu": costs.alu, "mul": costs.multiply, "load": costs.load, "store": costs.store,
@@ -119,8 +120,8 @@ def predict(steps, costs):
 
 
 def change(steps, off, on):
-    """The part of the rule that the mode adds: how much longer a path takes with the mode on. This leaves out that a wait
-    right after a branch can disappear when the branch gets longer. docs/rule.md says where."""
+    """The part of the rule that the mode adds: how much longer a path without a division takes with the mode on. This leaves
+    out that a wait right after a branch can disappear when the branch gets longer. docs/rule.md says where."""
     total = 0
     for step, following in zip(steps, [s.instruction for s in steps[1:]] + [None]):
         if step.instruction.kind == "branch":

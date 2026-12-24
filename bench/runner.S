@@ -2,11 +2,11 @@
 #
 # The bench writes the call block and the buffers into memory before each call, so the program
 # holds no test data, and it is byte for byte the same for all functions and all inputs of a core.
-# TIMING_CSR is the control register that holds the timing mode. Cores without one leave it out.
+# TIMING_CSR is the control register that holds the timing mode. Hazard3 has none, and its build leaves it out.
 
 #include "layout.h"
 
-  .option norvc          # keeps the marked section at one address on every core
+  .option norvc          # every instruction here is one word wide
   .option norelax
 
   .section .vectors, "ax"
