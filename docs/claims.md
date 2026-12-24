@@ -155,8 +155,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
 - These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
-- Without them the numbers are 11,824 and 53,208.
-  - Evidence: [results/predictions.tsv](../results/predictions.tsv)
+- The rules as first committed (008b7ad) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn after the last correction (31dcc26).
+  - Evidence: the history of [ctcycles/rule.py](../ctcycles/rule.py), [ctcycles/fetch.py](../ctcycles/fetch.py) and [programs/assembly.json](../programs/assembly.json)
 - They are 300 sequences
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), random_programs
 - Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex `opentitan` use a line buffer again one cycle too early, it is wrong for 4 of the 300, and only with one extra cycle per fetch.

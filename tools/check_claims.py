@@ -661,8 +661,10 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"These four groups are {sum(n for n, _ in UNSEEN['costs']):,} counts of the simple rule and "
      f"{sum(n for n, _ in UNSEEN['fetch']):,} of the replay, and "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
-    ("docs/rule.md", "Without them the numbers are {:,} and {:,}.".format(
-        *(sum(n for n, _ in UNSEEN[name]) - PREDICTED[f"{name} arms"][0] for name in ("costs", "fetch"))), "results/predictions.tsv"),
+    ("docs/rule.md", "The rules as first committed (008b7ad) lacked two waits, that of a jump on CV32E40S for its register and one in how "
+     "Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random "
+     "programs here, which were drawn after the last correction (31dcc26).",
+     "the history of ctcycles/rule.py, ctcycles/fetch.py and programs/assembly.json"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", "Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex "
      f"`opentitan` use a line buffer again one cycle too early, it is wrong for {LINE_FREED_EARLY} of the {assembly.RANDOM_PROGRAMS}, "
