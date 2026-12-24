@@ -69,12 +69,21 @@ Ibex `opentitan` fetches lines of eight bytes, so on slower memory a count can a
 
 The tables from above again, for functions that begin at 2. Ibex `opentitan`:
 
-| Extra | One by one | Overlap | Slower data |
-| --- | --- | --- | --- |
-| 0 | 16→27 (12/1) | 16→27 (12/1) | 16→24 (12/4) |
-| 1 | 29→21 (1/9) | 26→27 (2/1) | 27→23 (3/7) |
-| 2 | 27→21 (1/7) | 28→27 (0/1) | 22→21 (6/7) |
-| 3 | 27→21 (1/7) | 25→27 (3/1) | 27→21 (1/7) |
+| Extra | One by one | Overlap |
+| --- | --- | --- |
+| 0 | 16→27 (12/1) | 16→27 (12/1) |
+| 1 | 29→21 (1/9) | 26→27 (2/1) |
+| 2 | 27→21 (1/7) | 28→27 (0/1) |
+| 3 | 27→21 (1/7) | 25→27 (3/1) |
+
+Ibex `opentitan` with slower data memory:
+
+| Extra | Slower data |
+| --- | --- |
+| 0 | 16→24 (12/4) |
+| 1 | 27→23 (3/7) |
+| 2 | 22→21 (6/7) |
+| 3 | 27→21 (1/7) |
 
 CV32E40S:
 

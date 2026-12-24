@@ -70,7 +70,6 @@ GRIDS = {
     "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap")),
     "Ibex with slower data memory": (("Slower data", "ibex-opentitan-slow-data"),),
     "CV32E40S": (("With PC hardening", "cv32e40s"), ("Without it", "cv32e40s-unhardened-pc"))}
-GRIDS_AT_2 = {"Ibex": (*GRIDS["Ibex"], *GRIDS["Ibex with slower data memory"]), "CV32E40S": GRIDS["CV32E40S"]}
 
 
 SPEEDS = ["Extra cycles per fetch", "0", "1", "2", "3"]
@@ -333,7 +332,7 @@ TABLES = {
     ("README.md", "what removes the difference"): partial(effects, {
         "plain": "none", "asm_barrier": "value barrier in the source", "halves": "`ct_add128` in 32-bit halves"}),
     **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
-    **{("docs/settings.md", f"{name}, code at 2"): partial(grid, columns, start=2) for name, columns in GRIDS_AT_2.items()},
+    **{("docs/settings.md", f"{name}, code at 2"): partial(grid, columns, start=2) for name, columns in GRIDS.items()},
     ("docs/settings.md", "cores without a mode"): cores_without_a_mode,
     ("docs/settings.md", "the functions"): by_function,
     ("docs/settings.md", "the compiler"): by_compiler,
@@ -418,7 +417,6 @@ BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 PATHS = Counter(r["program"] for r in rows("corpus/ibex-opentitan.tsv") if r["start"] == "0")
 MORE_PATHS = sum(paths > 2 for paths in PATHS.values())
-RANDOM_WITH_SECRET_BRANCH = {r["program"] for r in rows("random/ibex-opentitan.tsv") if r["path"] != "0"}
 # The largest difference between any two paths of a code in the main setting, with the mode off and on.
 COUNTED = defaultdict(list)
 for r in rows("corpus/ibex-opentitan.tsv"):
@@ -884,8 +882,9 @@ CLAIMS = [Claim(*c) for c in (
      "slightly larger.", "results/repairs.tsv"),
 
     # ---- docs/promises.md
-    ("docs/promises.md", f"In {len(RANDOM_WITH_SECRET_BRANCH)} of the {assembly.RANDOM_PROGRAMS} programs a secret decides the "
-     "direction of a branch. In copies of 19 of these every branch leads to the next instruction.", "results/random/ibex-opentitan.tsv, tests/test_bench.py, BranchToNext"),
+    ("docs/promises.md", "Copies of 19 of these programs have every branch leading to the next instruction, and a secret still decides "
+     "directions.",
+     "tests/test_bench.py, BranchToNext"),
     ("docs/promises.md", f"{S['instructions tried']} instructions on {S['operand pairs']} pairs of operands each: all pairs of "
      f"{len(assembly.EXTREMES)} structured values and {assembly.RANDOM_PAIRS} random pairs from a fixed seed.",
      "ctcycles/assembly.py"),
@@ -1074,7 +1073,7 @@ TABLE_EVIDENCE = {
     ("README.md", "other settings"): "results/summary.json, start 0 by setting, start 2 by setting",
     ("README.md", "branch plus move"): "ctcycles/rule.py, results/cost/",
     ("README.md", "what removes the difference"): "results/repairs.tsv",
-    **{("docs/settings.md", name): "results/corpus/" for name in GRIDS},
+    **{("docs/settings.md", f"{name}{start}"): "results/corpus/" for start in ("", ", code at 2") for name in GRIDS},
     ("docs/settings.md", "cores without a mode"): "results/verdicts.tsv",
     ("docs/settings.md", "the functions"): "results/summary.json, main result by function",
     ("docs/settings.md", "the compiler"): "results/summary.json, main result by compiler",

@@ -266,6 +266,12 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/corpus/](../results/corpus)
 - The table "CV32E40S"
   - Evidence: [results/corpus/](../results/corpus)
+- The table "Ibex, code at 2"
+  - Evidence: [results/corpus/](../results/corpus)
+- The table "Ibex with slower data memory, code at 2"
+  - Evidence: [results/corpus/](../results/corpus)
+- The table "CV32E40S, code at 2"
+  - Evidence: [results/corpus/](../results/corpus)
 - The table "cores without a mode"
   - Evidence: [results/verdicts.tsv](../results/verdicts.tsv)
 - The table "the functions"
@@ -310,8 +316,8 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## docs/promises.md
 
-- In 206 of the 300 programs a secret decides the direction of a branch. In copies of 19 of these every branch leads to the next instruction.
-  - Evidence: [results/random/ibex-opentitan.tsv](../results/random/ibex-opentitan.tsv), [tests/test_bench.py](../tests/test_bench.py), BranchToNext
+- Copies of 19 of these programs have every branch leading to the next instruction, and a secret still decides directions.
+  - Evidence: [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - 50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - at start address 0 modulo 4 and with memory that answers at once.
