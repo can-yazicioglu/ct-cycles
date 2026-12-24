@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from unittest import mock
 
-from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, programs, rule
+from ctcycles import assembly, bench, cores, fetch, layout, measure, pairs, programs, report, rule
 
 TARGET = "hazard3-parameters"  # the smallest model
 
@@ -180,6 +180,46 @@ class Arms(unittest.TestCase):
                 costs = rule.COSTS[target, "on"]
                 self.assertEqual(jumped - fell, later, target)
                 self.assertEqual(rule.predict(jumps.steps, costs) - rule.predict(falls_through.steps, costs), later, target)
+
+
+def to_the_next_instruction(code):
+    """The same machine code, but every branch leads to the instruction right after it. The code holds no data."""
+    out, at = b"", 0
+    while at < len(code):
+        size = 4 if code[at] & 3 == 3 else 2
+        word = int.from_bytes(code[at:at + size], "little")
+        if word & 0x7F == 0x63:                                # beq and the like, 4 bytes further
+            word = word & ~0xFE000F80 | 1 << 9
+        elif size == 2 and word & 3 == 1 and word >> 14 == 3:  # c.beqz and c.bnez, 2 bytes further
+            word = word & ~0x1C7C | 1 << 3
+        out += word.to_bytes(size, "little")
+        at += size
+    return out
+
+
+class BranchToNext(unittest.TestCase):
+    """The random programs, with every branch leading to the next instruction. So every secret executes the same instructions, and
+    only the direction of the branches is left to tell the secrets apart."""
+
+    def test_the_mode_hides_the_direction_in_every_setting(self):
+        listing = [p for p in programs.load_programs("assembly") if p.group == "random"][:24]
+        cells = [c for c in measure.cells_from([p._replace(code={start: code._replace(segments=tuple(
+            (address, to_the_next_instruction(data)) for address, data in code.segments)) for start, code in p.code.items()})
+            for p in listing], assembly.functions()) if len(c.paths) > 1]
+        for c in cells:
+            self.assertEqual(len({tuple(s.instruction.address for s in path.steps) for path in c.paths}), 1, c.program.name)
+        for target in report.WITH_MODE:
+            some = cells[:4] if cores.TARGETS[target].warm_up else cells  # a run with a warm cache is long
+            for (mode, wait), found in measure.measure(some, target, cores.TARGETS[target].waits, 2).items():
+                times = {}
+                for (program, start, _), cycles in found.items():
+                    times.setdefault((program, start), set()).update(cycles)
+                differ = sum(len(cycles) > 1 for cycles in times.values())
+                with self.subTest(target=target, mode=mode, wait=wait):
+                    if mode == "on":
+                        self.assertEqual(differ, 0)
+                    else:
+                        self.assertGreater(differ, len(some) / 2)
 
 
 class Address(unittest.TestCase):
