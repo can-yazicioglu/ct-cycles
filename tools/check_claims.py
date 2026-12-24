@@ -490,8 +490,8 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here that branch on a "
-     f"secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
+    ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here in which clang "
+     f"put a branch on a secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
      f"{in_words(S['functions that branch on a secret']).lower()} small functions.",
      f"{NUMBERS}, main result, main result in builds and functions"),
     ("README.md", f"Without the mode a branch that is taken costs extra. In the {MAIN['exposed']}, the other side of the branch has extra "
@@ -620,8 +620,8 @@ CLAIMS = [Claim(*c) for c in (
      f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
      "docs/method.md, Threat model and limits, docs/sources.md, What constant time means, tests/test_trace.py"),
     ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
-     "not simulated here (more). Its library guards a select against such a branch (sources). It sets the mode together "
-     "with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
+     "not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security "
+     "level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
      "more dummy instructions on average (more).",
      "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/method.md, The system, docs/sources.md, Documents, Compilers"),
     ("README.md", f"{OLDEST['of no other compiler']} of the {MAIN['codes']} codes come from clang {next(iter(COMPILERS.values()))} "
@@ -869,7 +869,8 @@ CLAIMS = [Claim(*c) for c in (
      "slightly larger.", "results/repairs.tsv"),
 
     # ---- docs/promises.md
-    ("docs/promises.md", "In copies of 24 of them every branch leads to the next instruction.", "tests/test_bench.py, BranchToNext"),
+    ("docs/promises.md", "In copies of 19 of them, in which a secret decides the direction of a branch, every branch leads to the next "
+     "instruction.", "tests/test_bench.py, BranchToNext"),
     ("docs/promises.md", f"{S['instructions tried']} instructions on {S['operand pairs']} pairs of operands each: all pairs of "
      f"{len(assembly.EXTREMES)} structured values and {assembly.RANDOM_PAIRS} random pairs from a fixed seed.",
      "ctcycles/assembly.py"),
@@ -1033,8 +1034,8 @@ def list_of_claims():
     lines = ["# Claims and their evidence", "",
              "Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. "
              "`python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in "
-             "names, in versions and in units. The script "
-             "also writes this list.", ""]
+             "names, in versions and in units. The script also writes this list. After the name of a file comes the heading, the key or the "
+             "test in it that is meant.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):
         lines += [f"## {name}", ""]
         lines += [f"- {flat(without_links(c.text)).replace('**', '')}\n  - Evidence: {linked(c.evidence)}"

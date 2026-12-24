@@ -206,6 +206,7 @@ class BranchToNext(unittest.TestCase):
         cells = [c for c in measure.cells_from([p._replace(code={start: code._replace(segments=tuple(
             (address, to_the_next_instruction(data)) for address, data in code.segments)) for start, code in p.code.items()})
             for p in listing], assembly.functions()) if len(c.paths) > 1]
+        self.assertEqual(len({c.program.name for c in cells}), 19)  # in the others no secret decides a branch
         for c in cells:
             self.assertEqual(len({tuple(s.instruction.address for s in path.steps) for path in c.paths}), 1, c.program.name)
         for target in report.WITH_MODE:

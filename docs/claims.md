@@ -1,10 +1,10 @@
 # Claims and their evidence
 
-Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list.
+Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list. After the name of a file comes the heading, the key or the test in it that is meant.
 
 ## README.md
 
-- The mode exposes the branch in 14 of the 31 machine codes here that branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions.
+- The mode exposes the branch in 14 of the 31 machine codes here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions.
   - Evidence: [results/summary.json](../results/summary.json), main result, main result in builds and functions
 - Without the mode a branch that is taken costs extra. In the 14, the other side of the branch has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
   - Evidence: [docs/rule.md](rule.md), The costs, The rule as a formula, When the mode hides a branch, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
@@ -90,7 +90,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), Compilers, Balanced branches
 - The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
-- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here (more). Its library guards a select against such a branch (sources). It sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets more dummy instructions on average (more).
+- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets more dummy instructions on average (more).
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, [docs/method.md](method.md), The system, [docs/sources.md](sources.md), Documents, Compilers
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
@@ -310,7 +310,7 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## docs/promises.md
 
-- In copies of 24 of them every branch leads to the next instruction.
+- In copies of 19 of them, in which a secret decides the direction of a branch, every branch leads to the next instruction.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - 50 instructions on 300 pairs of operands each: all pairs of 14 structured values and 104 random pairs from a fixed seed.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
