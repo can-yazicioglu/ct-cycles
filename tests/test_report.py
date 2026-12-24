@@ -154,11 +154,15 @@ class OneWay(unittest.TestCase):
         self.assertEqual(others, {(name(level), "2", target, "1"): (-2, 0) for level in ("Os", "Oz")
                                   for target in ("ibex-opentitan", "ibex-opentitan-slow-data")})
 
-    def test_a_line_stays_at_zero_exactly_where_every_path_falls_through_equally_often(self):
+    def test_a_line_stays_at_zero_exactly_where_all_paths_have_the_same_instructions_in_another_order(self):
         level = {row["program"] for row in rows("differences.tsv")
                  if (row["target"], row["wait"], row["start"], row["off"], row["on"]) == (report.MAIN, "0", "0", "0", "0")}
-        self.assertEqual(level, {cell.program.name for cell in report.branching(0)
-                                 if len({pairs.not_taken(path) for path in cell.paths}) == 1})
+
+        def kinds(path):
+            return frozenset(Counter((s.instruction.name, s.instruction.size) for s in path.steps).items())
+
+        for what in (kinds, pairs.not_taken):
+            self.assertEqual(level, {cell.program.name for cell in report.branching(0) if len({what(p) for p in cell.paths}) == 1})
 
     def test_it_holds_for_every_two_paths_and_not_only_for_the_two_that_are_compared(self):
         for target in report.WITH_MODE:

@@ -77,7 +77,7 @@ class AsAFormula(unittest.TestCase):
         return sum(not taken and rule.crosses_a_word(following) for taken, following in self.branches(path))
 
     def test_it_gives_every_code_that_branches_on_a_secret(self):
-        exposed = Counter()
+        parts = Counter()
         for target in ("ibex-opentitan", "cv32e40s", "cv32e40s-unhardened-pc"):
             costs = rule.COSTS[target, "off"]
             k = costs.taken - costs.untaken
@@ -89,9 +89,9 @@ class AsAFormula(unittest.TestCase):
                 found = [report.difference("corpus", target, cell, mode, 0) for mode in ("off", "on")]
                 self.assertEqual(found, [w - k * m, w + c], (target, cell.program.name, cell.start))
                 self.assertGreaterEqual(min(m, c), 0, (target, cell.program.name, cell.start))
-                if (target, cell.start, report.word(*found)) == (report.MAIN, 0, "exposed"):
-                    exposed[w, m] += 1
-        self.assertEqual(exposed, {(1, 1): 7, (4, 4): 7})
+                if (target, cell.start) == (report.MAIN, 0) and report.word(*found) in ("exposed", "hidden"):
+                    parts[report.word(*found), w, m, c] += 1
+        self.assertEqual(parts, {("exposed", 1, 1, 0): 7, ("exposed", 4, 4, 0): 7, ("hidden", 0, 1, 0): 3})
 
     def test_the_exposed_code_whose_branches_skip_more_than_one_instruction(self):
         cell = next(c for c in report.branching(0) if c.program.name == "ct_cmovznz_u64.clang15-O2")

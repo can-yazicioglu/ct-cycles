@@ -212,7 +212,7 @@ FAULTS = (
     Fault("count-edited", "results", "One count in a table is changed by one.", "results/corpus/hazard3-parameters.tsv",
           one_more(r"ct_csubq\.clang15-O1\t0\t0\t"), measured("corpus", SMALL), "DIFFERENT"),
     Fault("readme-number", "results", "The README names one code too many.", "README.md",
-          swap("exposes this branch in 14 of the 31", "exposes this branch in 15 of the 31"),
+          swap("exposes the branch in 14 of the 31", "exposes the branch in 15 of the 31"),
           CLAIMED, "README.md: not found"),
     Fault("second-count-edited", "results", "One count of the second simulator is changed by one.",
           "crosscheck/results/counts.tsv", one_more(r"ct_csubq\.clang15-O1\t0\ti0\t"),
