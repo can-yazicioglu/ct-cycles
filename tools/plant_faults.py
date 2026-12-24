@@ -146,7 +146,7 @@ FAULTS = (
     # ---- the functional model
     Fault("offset-misread", "model", "A bit in the offset of a compressed branch lands in the wrong place.",
           "ctcycles/isa.py", swap("(12, 12, 8), (6, 5, 6), (2, 2, 5)", "(12, 12, 8), (6, 5, 6), (2, 2, 4)"),
-          tested("test_isa"), "FAIL: test_"),
+          tested("test_isa"), "FAIL: test_every_compressed_encoding"),
     Fault("signed-comparison", "model", "sltu compares its operands as signed numbers.", "ctcycles/isa.py",
           swap('"sltu": lambda a, b: a < b,', '"sltu": lambda a, b: signed(a) < signed(b),'),
           tested("test_trace.Secrets"), "WrongOutput"),
