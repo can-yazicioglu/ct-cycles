@@ -84,7 +84,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), Compilers, Balanced branches
 - The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
-- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has other memory than the one simulated here. Its library guards a select against such a branch, and it sets the mode only together with other protections (sources).
+- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here (more). Its library guards a select against such a branch, and it sets the mode only together with other protections (sources).
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, [docs/sources.md](sources.md), Documents, Compilers
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers

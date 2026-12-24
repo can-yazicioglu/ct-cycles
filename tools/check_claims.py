@@ -601,8 +601,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every "
      f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
      "docs/method.md, Threat model and limits, docs/sources.md, What constant time means, tests/test_trace.py"),
-    ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has other memory than the one "
-     "simulated here. Its library guards a select against such a branch, and it sets the mode only together with other protections "
+    ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
+     "not simulated here (more). Its library guards a select against such a branch, and it sets the mode only together with other protections "
      "(sources).",
      "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/sources.md, Documents, Compilers"),
     ("README.md", f"{OLDEST['of no other compiler']} of the {MAIN['codes']} codes come from clang {next(iter(COMPILERS.values()))} "
