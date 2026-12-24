@@ -6,6 +6,7 @@ This folder measures and evaluates the corpus again, in the 22 settings of [docs
 | --- | --- | --- |
 | Core runs in | Verilator | CXXRTL |
 | Read with | Verilator | `read_slang` |
+| CV32E40S built | without its debug support | with it, as by default |
 | Start code | `runner.S` | `start.S` |
 | Model | `isa.py` | `rv32.py` |
 | Verdicts | `ctcycles/` | `paths.py` |

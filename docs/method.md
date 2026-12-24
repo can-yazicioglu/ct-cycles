@@ -20,7 +20,7 @@ The results name the cores and their configurations like this:
 - `ibex-opentitan-warm-cache`: `ibex-opentitan` with its instruction cache on and warm, for the corpus only.
 - `ibex-opentitan-overlap`: `ibex-opentitan` with fetches that overlap, for the corpus only.
 - `ibex-opentitan-slow-data`: `ibex-opentitan` with a data memory that takes one cycle more, for the corpus only.
-- `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
+- `cv32e40s`: CV32E40S with PC hardening and integrity checks, as after reset. It is built without its debug support (the parameter `DEBUG`). PC hardening checks the program counter and the decision of every branch against injected faults. The mode is bit 0 of `cpuctrl`.
 - `cv32e40s-unhardened-pc`: the same without PC hardening.
 - `hazard3-default`: Hazard3 with `config_default.vh` of its own test bench. It has no mode. An older version of this core is in the chip RP2350 (`csr.adoc`). No chip was measured here.
 - `hazard3-parameters`: Hazard3 with the defaults of its parameters, that is without a fast multiplier and without a branch predictor.
