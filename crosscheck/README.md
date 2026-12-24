@@ -1,6 +1,6 @@
 # The second way
 
-This folder measures and evaluates the corpus again, in the 22 settings of [docs/settings.md](../docs/settings.md) on Ibex `opentitan` and on CV32E40S. With memory that answers at once it also measures the variants with a value barrier, the programs with two equal arms and the random programs. With the rest of the repository it shares the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, with and without a warm cache, how the memory behaves, and which path a difference subtracts from which. It shares no other code, except that `compare.py` reads the tables of both ways.
+This folder measures and evaluates the corpus again, in the 22 settings of [docs/settings.md](../docs/settings.md) on Ibex `opentitan` and on CV32E40S. With memory that answers at once it also measures the variants with a value barrier, the programs with two equal arms and the random programs. With the rest of the repository it shares the source code of the cores, the programs with their inputs and expected outputs, and three definitions: what a count is, with and without a warm cache, how the memory behaves, and which two paths a difference compares, in which order. It shares no other code, except that `compare.py` reads the tables of both ways.
 
 | | First way | Second way |
 | --- | --- | --- |
