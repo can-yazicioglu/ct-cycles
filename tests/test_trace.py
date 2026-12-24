@@ -50,6 +50,10 @@ class Secrets(unittest.TestCase):
             kinds = {s.instruction.kind for p in cell.paths for s in p.steps}
             self.assertLessEqual(kinds, {"alu", "load", "store", "branch", "jump"}, cell.program.name)
 
+    def test_with_a_barrier_one_function_multiplies_by_the_secret(self):
+        for cell in self.repaired:
+            self.assertEqual(bool(secret_steps(cell, "mul")), cell.program.function == "ct_ghash_halve", cell.program.name)
+
     def test_no_code_has_two_equal_arms(self):
         """Behind no branch on a secret do both arms hold the same instructions in the same order, even
         if only their names are compared. The programs made for this do have such arms."""
