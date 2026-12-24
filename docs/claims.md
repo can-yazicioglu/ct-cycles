@@ -10,8 +10,10 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), The costs, The rule as a formula, When the mode hides a branch, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - The core is the open Ibex in its `opentitan` configuration. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other.
   - Evidence: [results/summary.json](../results/summary.json), main result
-- The mode is not at fault. What shows is the difference between the work on the two sides of the branch.
-  - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls, [tests/test_bench.py](../tests/test_bench.py), BranchToNext
+- By the usual rule, which forbids every branch on a secret, all 31 fail in both states.
+  - Evidence: [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
+- The mode is not at fault, and none of this is a reason to leave it off. What shows is the difference between the work on the two sides of the branch.
+  - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls, [docs/repairs.md](repairs.md), A rule for firmware, [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that removes the branch from all of the 14. So 14 of 31 does not say how often this happens in a library.
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, [results/repairs.tsv](../results/repairs.tsv), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy instructions, memory answers at once (no wait states), and functions begin on a word boundary.
@@ -34,8 +36,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - If that path was ahead by exactly what it loses, the branch is now hidden.
   - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
-- None of this is a reason to leave the mode off. The manual makes its promises for single instructions (docs/promises.md), and they help.
-  - Evidence: [docs/promises.md](promises.md), The promises in short, [docs/repairs.md](repairs.md), A rule for firmware
+- The manual makes its promises for single instructions (docs/promises.md), and they help.
+  - Evidence: [docs/promises.md](promises.md), The promises in short
 - Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, in cycles, of the path on which more branches fall through, that is, are not taken (exact definition, also for the 6 codes with more than two paths).
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py), [tools/make_figure.py](../tools/make_figure.py), [docs/method.md](method.md), The difference between two paths
 - Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on.
@@ -80,16 +82,16 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
 - Each of 40 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
-- On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:
-  - Evidence: [Makefile](../Makefile), demo
+- On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
+  - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
 - The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures everything again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system, Threat model and limits
 - A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles that runs many times in a call was enough, for keys on an Xtensa microcontroller (A. Cinal) and for the password of the boot loader on MSP430 (T. Goodspeed, 2008).
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), Compilers, Balanced branches
-- The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
-  - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
+- The observer here sees only the total time of a call (start-to-end timing).
+  - Evidence: [docs/method.md](method.md), Threat model and limits
 - `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets more dummy instructions on average (more).
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, [docs/method.md](method.md), The system, [docs/sources.md](sources.md), Documents, Compilers
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).

@@ -6,7 +6,7 @@
 
 **Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. Without the mode a branch that is taken costs extra. In the 14, the other side of the branch has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
 
-The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. The mode is not at fault. What shows is the difference between the work on the two sides of the branch.
+The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states. The mode is not at fault, and none of this is a reason to leave it off. What shows is the difference between the work on the two sides of the branch.
 
 The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that [removes the branch](#what-removes-the-difference) from all of the 14. So 14 of 31 does not say how often this happens in a library. This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy instructions, memory answers at once (no wait states), and functions begin on a word boundary. No other setting measured here exposes more codes.
 
@@ -32,7 +32,7 @@ With the mode off, a branch costs one cycle less if it is not taken. The mode re
 - **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. Arms that are padded on purpose to make up for the taken branch are exposed as well ([controls](docs/promises.md#controls)).
 - **If that path was ahead by exactly what it loses, the branch is now hidden.** In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that [docs/rule.md](docs/rule.md#when-the-mode-hides-a-branch) names. No code here has such arms.
 
-None of this is a reason to leave the mode off. The manual makes its promises for single instructions ([docs/promises.md](docs/promises.md)), and they help. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([controls](docs/promises.md#controls)).
+The manual makes its promises for single instructions ([docs/promises.md](docs/promises.md)), and they help. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([controls](docs/promises.md#controls)).
 
 ## Other settings
 
@@ -76,7 +76,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 
 ## Try it
 
-On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:
+On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
 
 ```
 sudo apt-get update
@@ -91,7 +91,7 @@ The demo builds Ibex, measures the codes of the figure again and compares them w
 ## Limits
 
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
-- A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles that runs many times in a call was enough, for keys on an Xtensa microcontroller ([A. Cinal](https://link.springer.com/article/10.1007/s13389-026-00394-y)) and for the password of the boot loader on MSP430 ([T. Goodspeed, 2008](docs/sources.md#balanced-branches)). The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every branch on a secret, all 31 codes fail in both states.
+- A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles that runs many times in a call was enough, for keys on an Xtensa microcontroller ([A. Cinal](https://link.springer.com/article/10.1007/s13389-026-00394-y)) and for the password of the boot loader on MSP430 ([T. Goodspeed, 2008](docs/sources.md#balanced-branches)). The observer here sees only the total time of a call (start-to-end timing).
 - `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here ([more](docs/settings.md#memory-speed-and-core)). Its library guards a select against such a branch ([sources](docs/sources.md#compilers)). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock ([sources](docs/sources.md#documents)), which are not measured here. A path with more instructions gets more dummy instructions on average ([more](docs/method.md#the-system)).
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well ([Frank Denis](https://www.00f.net/2026/10/09/llvm-compiles-branch-free-code-into-branches-on-risc-v/), [Van Dijck and others](https://lirias.kuleuven.be/retrieve/09afb6a8-949c-4c10-a923-8afc1fb6be3b), [W. Wong in wolfSSL](docs/sources.md#compilers)).
 

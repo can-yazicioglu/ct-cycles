@@ -518,8 +518,12 @@ CLAIMS = [Claim(*c) for c in (
      f"the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is off. In {MAIN['both']} it "
      f"depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one state does not cover the other.",
      f"{NUMBERS}, main result"),
-    ("README.md", "The mode is not at fault. What shows is the difference between the work on the two sides of the branch.",
-     "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, BranchToNext"),
+    ("README.md", f"By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} fail in both states.",
+     "docs/sources.md, What constant time means, tests/test_trace.py"),
+    ("README.md", "The mode is not at fault, and none of this is a reason to leave it off. What shows is the difference between the work on "
+     "the two sides of the branch.",
+     "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, docs/repairs.md, A rule for firmware, "
+     "tests/test_bench.py, BranchToNext"),
     ("README.md", f"The {in_words(S['functions that branch on a secret']).lower()} functions are modelled on code that compilers are "
      f"known to break, and the {MAIN['exposed']} codes come from {in_words(EXPOSED['functions']).lower()} of them. "
      "They were compiled without value barriers, a common repair that removes the branch from all of the "
@@ -549,9 +553,8 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", "If that path was ahead by exactly what it loses, the branch is now hidden.",
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
-    ("README.md", "None of this is a reason to leave the mode off. The manual makes its promises for single instructions "
-     "(docs/promises.md), and they help.",
-     "docs/promises.md, The promises in short, docs/repairs.md, A rule for firmware"),
+    ("README.md", "The manual makes its promises for single instructions (docs/promises.md), and they help.",
+     "docs/promises.md, The promises in short"),
     ("README.md", "Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, "
      "in cycles, of the path on which more branches fall through, that is, are not taken (exact definition, also for the "
      f"{MORE_PATHS} codes with more than two paths).",
@@ -618,7 +621,9 @@ CLAIMS = [Claim(*c) for c in (
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
-    ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:", "Makefile, demo"),
+    ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the "
+     "installation asks for a time zone. No compiler for RISC-V is needed:",
+     "Makefile, demo, the packages python3.12 and tzdata of Ubuntu 24.04"),
     ("README.md", "The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
      "minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only "
@@ -630,9 +635,7 @@ CLAIMS = [Claim(*c) for c in (
      "times in a call was enough, for keys on an Xtensa microcontroller (A. Cinal) and for the password of the boot loader on MSP430 "
      "(T. Goodspeed, 2008).",
      "docs/method.md, Threat model and limits, docs/sources.md, Compilers, Balanced branches"),
-    ("README.md", "The observer here sees only the total time of a call (start-to-end timing). By the usual rule, which forbids every "
-     f"branch on a secret, all {MAIN['codes']} codes fail in both states.",
-     "docs/method.md, Threat model and limits, docs/sources.md, What constant time means, tests/test_trace.py"),
+    ("README.md", "The observer here sees only the total time of a call (start-to-end timing).", "docs/method.md, Threat model and limits"),
     ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
      "not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security "
      "level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
