@@ -3,10 +3,11 @@
 
 Simulation can only try some operands. Here a solver compares two copies of the circuit for all
 operands and for every sequence of operations (see pair.sv):
-  always     mul and mulhu always take the same time. Proved by induction, for runs of any length.
+  always     With one or two bits per cycle mul and mulhu always take the same time. Proved by induction, for runs of any length.
   reached    A mul or mulhu does get to its last step. Otherwise the proof above would be empty.
-  differs    mulh and mulhsu, in the first cycles after a reset. The solver answers with two pairs of
-             operands that take different times. tests/test_formal.py shows the same in simulation.
+  one        One operation after a reset, with one bit per cycle, followed for 45 cycles. For mul and mulhu no two pairs of
+             operands take different times. For mulh and mulhsu the solver answers with two that do, and
+             tests/test_formal.py shows the same in simulation.
 The solver reads the source file of the pinned commit. This script only adds output ports to a copy
 of it, so that pair.sv can speak about the state. Writes results/formal.json.
 
@@ -20,7 +21,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-HAZARD3 = ROOT / "third_party/hazard3/hdl"
+sys.path.insert(0, str(ROOT))
+from ctcycles import cores  # noqa: E402
+
+HAZARD3 = cores.HAZARD3 / "hdl"
 OUTPUT = ROOT / "results/formal.json"
 
 MUL, MULH, MULHSU, MULHU = 0b000, 0b001, 0b010, 0b011   # M_OP_* in hazard3_ops.vh
@@ -105,7 +109,7 @@ def operands_that_differ(operation):
 def answers():
     unsigned = MUL, MULHU
     out = {"source": "hazard3_muldiv_seq.v"}
-    for unroll in (1, 2):  # the two values that Hazard3's own configurations use
+    for unroll in (1, 2):  # the values in the files config_*.vh of Hazard3
         out[f"always, {unroll} bit per cycle"] = run(f"always{unroll}", "prove", 3, unsigned, unroll,
                                                      ("INVARIANTS",))[0]
         out[f"reached, {unroll} bit per cycle"] = run(f"reached{unroll}", "cover", 45, unsigned, unroll,
@@ -120,8 +124,7 @@ def answers():
 
 
 def main():
-    if not HAZARD3.exists():
-        raise SystemExit("The source code of hazard3 is missing. Run: make cores")
+    cores.check_source("hazard3", json.loads((ROOT / "config/sources.json").read_text())["hazard3"]["commit"])
     print("asking the solver eight questions, which takes one to three minutes", flush=True)
     text = json.dumps(answers(), indent=1) + "\n"
     if "--check" not in sys.argv:
