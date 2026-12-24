@@ -59,7 +59,7 @@ A cell is one code at one start address. In how many of the 62 cells that branch
 | Hazard3 without a branch predictor | 30 | 55 | 50 | 50 |
 | Hazard3 with a branch predictor | 34 | 55 | 50 | 50 |
 
-With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. All differences of this Hazard3 are those of this Ibex, at every memory speed. With the predictor, the count is that of the third call with the same secret.
+With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. All differences of this Hazard3 are those of Ibex `opentitan` with the mode off, at every memory speed. With the predictor, the count is that of the third call with the same secret.
 
 ## The start address
 

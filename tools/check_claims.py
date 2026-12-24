@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Compare the README and the pages in docs/ with the results they speak about.
+"""Compare the README and five pages in docs/ with the results they speak about.
 
-A claim is a piece of text that has to be in a file, word for word. Its numbers are filled in
-from results/, so a sentence with an old number is not found any more. Three things are checked:
+A claim is a piece of text that has to be in a file, word for word. Most of its measured numbers are
+filled in from results/, so a sentence with an old one is not found any more. Four things are checked:
   1. every claim and every table below is found in its file,
-  2. every number in these files lies inside a claim or is in the list of names and versions,
-  3. every sentence of the README lies inside a claim.
-docs/claims.md is the list of all claims with the place of their evidence. This script writes it.
+  2. every number in digits in these files, except in code, lies inside a claim or a table, or is in the
+     list of names and versions,
+  3. every sentence in the text of the README, without the section Layout, lies inside a claim or only
+     points to a place,
+  4. docs/claims.md is up to date. It lists all claims with the place of their evidence, and this
+     script writes it.
 
 Usage: python3 tools/check_claims.py            check
        python3 tools/check_claims.py --write    write docs/claims.md
@@ -158,7 +161,7 @@ OPERAND_TARGETS = {"ibex-small none": "Ibex `small`", "ibex-opentitan off": "Ibe
 
 
 def operands():
-    """Instructions with the same range share a cell."""
+    """Instructions with the same range stand together."""
     body = []
     for key, name in OPERAND_TARGETS.items():
         by_range = {}
@@ -313,7 +316,8 @@ def least_and_most(settings, word):
 
 
 def settings_in_short():
-    """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S. The others are over all such settings."""
+    """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S with PC hardening. The others are over all
+    such settings."""
     fast = [("ibex-opentitan", 0), ("cv32e40s", 0), *(("ibex-opentitan-warm-cache", wait) for wait in range(3))]
     body = [[name, *one((found["exposed"], found["hidden"]) for found in (setting(*place, start) for place in fast))]
             for name, start in (("Fast memory, both cores", 0), ("Fast memory, functions that begin in the middle of a word", 2))]
@@ -517,7 +521,7 @@ def with_slower_memory(name):
 
 
 def second_counts():
-    """The number of counts in the tables of the second way: one per line, core and mode."""
+    """The number of counts in the tables of the second way: one per line and setting."""
     tables = [path.read_text().splitlines() for path in (ROOT / "crosscheck/results").glob("counts*.tsv")]
     return sum((len(lines) - 1) * (len(lines[0].split("\t")) - 3) for lines in tables)
 
@@ -527,15 +531,15 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here in which clang "
      f"put a branch on a secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
      f"{in_words(S['functions that branch on a secret']).lower()} small functions.",
-     f"{NUMBERS}, main result, main result in builds and functions"),
+     f"{NUMBERS}, main result, functions that branch on a secret"),
     ("README.md", f"Without the mode a branch that is taken costs extra. In the {MAIN['exposed']}, the other side of the branch has extra "
      "work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the "
      f"{MAIN['hidden']}, the work on both sides takes equally long.",
      "docs/rule.md, The costs, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
-    ("README.md", f"The core is the open Ibex in its `opentitan` configuration. In the {MAIN['exposed']} the total time of a call depends on "
-     f"the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is off. In {MAIN['both']} it "
-     f"depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one state does not cover the other.",
-     f"{NUMBERS}, main result"),
+    ("README.md", f"The core is the open Ibex in its `opentitan` configuration, simulated from its source code. In the {MAIN['exposed']} the "
+     f"total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is "
+     f"off. In {MAIN['both']} it depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one "
+     "state does not cover the other.", f"{NUMBERS}, main result, ctcycles/cores.py"),
     ("README.md", f"By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} fail in both states.",
      "docs/sources.md, What constant time means, tests/test_trace.py"),
     ("README.md", "The mode is not at fault, and none of this is a reason to leave it off. What shows is that the two sides of the branch "
@@ -549,7 +553,7 @@ CLAIMS = [Claim(*c) for c in (
      "this happens in a library." if not EXPOSED_WITH_BARRIER else "NOT TRUE",
      f"{NUMBERS}, main result in builds and functions, results/repairs.tsv, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy "
-     "instructions, memory answers at once (no wait states), and functions begin on a word boundary.",
+     "instructions, memory answers at once (fast memory, no wait states), and functions begin on a word boundary.",
      "ctcycles/cores.py, docs/method.md, The system"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
@@ -634,7 +638,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the "
      f"manuals, gets {ALL_OF_UNSEEN} {sum(n for n, _ in UNSEEN['costs']):,} right with fast memory and no branch predictor. A replay of "
      f"the fetches gets {ALL_OF_UNSEEN} {sum(n for n, _ in UNSEEN['fetch']):,} right (docs/rule.md).",
-     "results/predictions.tsv, docs/rule.md, How well they predict"),
+     "results/predictions.tsv, docs/rule.md, Where the costs are documented, How well they predict"),
     ("README.md", "A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and "
      f"three definitions with the first. All {second_counts():,} counts that were measured both ways are equal (crosscheck/).",
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
@@ -665,10 +669,10 @@ CLAIMS = [Claim(*c) for c in (
      "in wolfSSL).", f"{NUMBERS}, docs/settings.md, The compiler, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the "
      "timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own "
-     "`dit_test` measures a branch with two equal arms with the mode off and on. Two tests of OpenTitan compare the cycles of whole "
-     "calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core "
-     "that a whole program takes the same number of cycles for every secret. One of its examples is a padded branch on Ibex without the "
-     "mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.",
+     "`dit_test` measures a balanced branch with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in "
+     "one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the "
+     "same number of cycles for every secret. Wang and others verified, without the mode, what the time of the `small` Ibex can depend on. "
+     "For CV32E40S, FastPath confirms that branches can still influence the control of the core with the mode on.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
     ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers "
      "pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor "
@@ -716,7 +720,7 @@ CLAIMS = [Claim(*c) for c in (
      f"paths in the corpus go the other way, in any of the {len(SETTINGS)} settings of settings.md.",
      f"{NUMBERS}, way of the mode, tests/test_report.py, OneWay"),
     ("docs/rule.md", "With memory that answers at once the mode adds `c + k*m` to the difference between them, by the two expressions "
-     "above, and this sum is never negative in the corpus.", "tests/test_rule.py, AsAFormula"),
+     "above, and this sum is never negative in the corpus if one of them falls through more often.", "tests/test_rule.py, AsAFormula"),
     ("docs/rule.md", "In the random programs below, the mode moves up to {down at most} of {pairs of paths} pairs of paths the other "
      "way in one setting.".format_map(S["way of the mode"]["random programs"]), f"{NUMBERS}, way of the mode"),
     ("docs/rule.md", f"The {MAIN['hidden']} hidden codes are `ct_add128`. One side executes `sltu` and a jump, the other `lw` "
@@ -841,7 +845,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"Three codes show no difference in total time** in any of the {len(SETTINGS)} settings.",
      "tests/test_report.py, SameDifferences"),
     ("docs/settings.md", f"{in_words(len(FUNCTIONS))} of the {S['functions']} functions branch on a secret. The second column "
-     f"says in how many of their {S['builds'] // S['functions']} builds.", "programs/corpus.json"),
+     f"says in how many of their {S['builds'] // S['functions']} builds.", f"{NUMBERS}, main result by function, programs/corpus.json"),
     ("docs/settings.md", f"Its macros `CTM_BARRIER32` and `CTM_BARRIER64` do nothing in the {S['builds']} builds.",
      "tools/make_corpus.py, and corpus/ctm.h of constant-time-mcu"),
     ("docs/settings.md", "In a field such as {codes} ({exposed}/{hidden}) the function has {codes} codes that branch, and the mode "
@@ -850,8 +854,8 @@ CLAIMS = [Claim(*c) for c in (
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", f"With fast memory a taken branch costs {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on Hazard3 "
      "without its branch predictor, as on Ibex `opentitan` with the mode off, and "
-     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. All differences of this Hazard3 are those of this Ibex, at every "
-     "memory speed.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
+     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. All differences of this Hazard3 are those of Ibex `opentitan` with "
+     "the mode off, at every memory speed.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
     ("docs/settings.md", "A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
@@ -873,7 +877,7 @@ CLAIMS = [Claim(*c) for c in (
      if MORE_HIDDEN_AT_2 and EXTREME == setting("ibex-opentitan", 1, start=2) else "NOT TRUE", f"{NUMBERS}, start 2 by setting"),
     ("docs/settings.md", f"Two of the three codes that differ in none of the {len(SETTINGS)} settings at 0 do so here with one extra cycle "
      "per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.",
-     "tests/test_report.py, OneWay"),
+     "tests/test_report.py, OneWay, results/corpus/"),
     ("docs/settings.md", "The oldest version makes {} of the {} codes, and no other version makes any of these. It branches in "
      "{} of the {} functions. The newer ones do so in {} or {}:".format(
          OLDEST["of no other compiler"], MAIN["codes"], OLDEST["functions"], S["functions"],
@@ -984,7 +988,7 @@ CLAIMS = [Claim(*c) for c in (
      "tests/test_trace.py"),
     ("docs/method.md", "For random operands this happens about once in 2^32 calls.", "programs/corpus.json, ct_add128"),
     ("docs/method.md", "In `ct_frommsg_bits` the path depends on the top bits of four message bytes, and "
-     f"{paths_of('ct_frommsg_bits')} of the {2 ** 4} patterns were run.", "tests/test_trace.py"),
+     f"{paths_of('ct_frommsg_bits')} of the {2 ** 4} patterns were run.", "tests/test_trace.py, results/corpus/ibex-opentitan.tsv"),
     ("docs/method.md", "index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of "
      "`ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the "
      "count for index 0.", "ctcycles/pairs.py"),
@@ -1003,7 +1007,7 @@ CLAIMS = [Claim(*c) for c in (
 NAMES = re.compile(r"""
     \bclang\ [\d.]+ | \d+\.\d+\.\d+ | \d+-bit | \d+\ bits\b | modulo\ 4 | Ubuntu\ [\d.]+
 """, re.X)
-NUMBER = re.compile(r"(?<![\w.-])[-+]?\d[\d,]*(?:\.\d+)?(?![\w-])")
+NUMBER = re.compile(r"(?<![\w.-])[-+]?\d[\d,]*(?:\.\d+)?")
 
 # Sentences of the README that claim nothing: the question, and those that only point to a place.
 POINTERS = ("Constant-time C, compiled by clang for a RISC-V core with a mode for data-independent timing: when does the mode hide "
@@ -1062,7 +1066,7 @@ def check_file(name, problems):
 
 
 def check_sentences(problems):
-    """Every sentence of the README has to be a claim or a pointer."""
+    """Every sentence in the text of the README, without the section Layout, has to be a claim or a pointer."""
     raw = without_links(without_code((ROOT / "README.md").read_text()))
     raw = re.sub(r'<picture>.*?alt="([^"]*)".*?</picture>', r"\1", raw, flags=re.S)  # a reader may get the picture as text
     problems += [f"README.md: not found: {pointer}" for pointer in POINTERS if pointer not in flat(raw.replace("**", ""))]
@@ -1092,7 +1096,7 @@ def linked(evidence):
 def list_of_claims():
     """A list and no table, because a phone does not show the end of a wide table."""
     lines = ["# Claims and their evidence", "",
-             "Every claim is in the file named above it, word for word, with its measured numbers filled in from the results. "
+             "Every claim is in the file named above it, word for word, with most of its measured numbers filled in from the results. "
              "`python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in "
              "names, in versions and in units. The script also writes this list. After the name of a file comes the place in "
              "it that is meant, such as a heading, a key, a test or a function.", ""]
