@@ -4,7 +4,7 @@
 <text x="2" y="20" font-size="16" fill="#efefef" text-anchor="start" font-weight="600">Cycles by which the two paths differ</text>
 <text x="2" y="43" font-size="14" fill="#a3a3a3" text-anchor="start" font-weight="400">31 machine codes that branch on a secret.</text>
 <text x="2" y="63" font-size="14" fill="#a3a3a3" text-anchor="start" font-weight="400">Ibex, simulated, configuration opentitan,</text>
-<text x="2" y="83" font-size="14" fill="#a3a3a3" text-anchor="start" font-weight="400">cache off, fast memory, functions word-aligned</text>
+<text x="2" y="83" font-size="14" fill="#a3a3a3" text-anchor="start" font-weight="400">cache off, fast memory, functions word-aligned.</text>
 <text x="2" y="103" font-size="14" fill="#a3a3a3" text-anchor="start" font-weight="400">+ means: the path that falls through is slower</text>
 <text x="98" y="248" font-size="16" fill="#efefef" text-anchor="middle" font-weight="600">mode off</text>
 <text x="226" y="248" font-size="16" fill="#efefef" text-anchor="middle" font-weight="600">mode on</text>
