@@ -9,6 +9,7 @@
 // The clock is read outside the core. A count is the number of cycles between the moments in
 // which the memory accepts two marker stores, one right before the call and one right after it.
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
