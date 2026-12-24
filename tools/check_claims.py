@@ -16,7 +16,7 @@ import json
 import os
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import partial
 from pathlib import Path
 from typing import NamedTuple
@@ -381,12 +381,19 @@ EXTREME = max(AT_BOTH, key=lambda found: found["hidden"] - found["exposed"])
 # Slower instruction memory without a cache, on both cores and at both start addresses.
 SLOWER_FETCHES = [found for start in (0, 2) for name, found in S[f"start {start} by setting"].items()
                   if ", 0 wait" not in name and "warm-cache" not in name]
-# There the time of the exposed codes of the main result mostly depends on the secret with the mode off as well. Each of them has
-# two paths, so the one difference decides.
-STILL_DIFFER = min(Counter((r["target"], r["wait"], r["start"]) for r in rows("differences.tsv")
-                           if r["wait"] != "0" and "warm-cache" not in r["target"] and r["off"] != "0" and r["program"] in {
-                               m["program"] for m in rows("differences.tsv") if m["word"] == "exposed"
-                               and (m["target"], m["wait"], m["start"]) == ("ibex-opentitan", "0", "0")}).values())
+# The two differences of every code that branches on a secret, by core, extra cycles per fetch and start address.
+DIFFERENCES = defaultdict(dict)
+for r in rows("differences.tsv"):
+    DIFFERENCES[r["target"], r["wait"], r["start"]][r["program"]] = int(r["off"]), int(r["on"])
+FIGURE = DIFFERENCES["ibex-opentitan", "0", "0"]
+# How many of the exposed codes of the main result differ with slower instruction memory and no cache although the mode is off, at
+# least. Each of them has two paths, so the one difference decides.
+STILL_DIFFER = min(sum(found[name][0] != 0 for name, (off, on) in FIGURE.items() if off == 0 != on)
+                   for (target, wait, _), found in DIFFERENCES.items() if wait != "0" and "warm-cache" not in target)
+# How large the differences are in the mean over the codes, with the mode off and with it on.
+MEANS = {key: [sum(map(abs, side)) / len(side) for side in zip(*found.values())] for key, found in DIFFERENCES.items()}
+LARGER_IN_THE_MEAN = all(on > off for off, on in MEANS.values())
+SIZES = Counter((abs(on) > abs(off)) - (abs(on) < abs(off)) for off, on in FIGURE.values())  # 1 larger, -1 smaller, 0 as large
 # At 2 modulo 4, wherever slower instruction memory serves one fetch at a time and no cache is on.
 MORE_HIDDEN_AT_2 = all(setting(target, wait, start=2)["hidden"] > setting(target, wait, start=2)["exposed"] for wait in (1, 2, 3)
                        for target in ("ibex-opentitan", "ibex-opentitan-slow-data", "cv32e40s", UNHARDENED))
@@ -404,12 +411,6 @@ EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("
 IN_BOTH = sum(found["builds"] for word, found in S["main result in builds and functions"].items()
               if word not in ("exposed", "hidden", "none"))
 FUNCTIONS = S["main result by function"]
-# With the mode on and fast memory: whether equal arms at the same address modulo 4 always take the same time, and how many of
-# the programs with arms at other addresses differ.
-ALIGNED_ARMS_AGREE = all(arms(target, ("alike", "aligned"), "memory at once", "on")
-                         == arms(target, ("alike", "aligned"), "memory at once", "cases") for target in S["equal arms"])
-OTHER_ARMS = one((found["cases"] - found["on"], found["cases"]) for found in (
-    S["equal arms"][target]["elsewhere, memory at once"] for target in S["equal arms"]))
 # What a taken branch costs more than one that falls through, with the mode off.
 EXTRA = {target: rule.COSTS[target, "off"].taken - rule.COSTS[target, "off"].untaken
          for target in ("ibex-opentitan", "cv32e40s", UNHARDENED)}
@@ -744,6 +745,12 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting"),
+    ("docs/settings.md", "In the mean the mode makes the difference larger**, in every setting and at both start addresses. In the main "
+     f"setting the mean over the {MAIN['codes']} codes goes from " + "{:.1f} to {:.1f} cycles.".format(*MEANS["ibex-opentitan", "0", "0"])
+     if LARGER_IN_THE_MEAN else "NOT TRUE", "results/differences.tsv"),
+    ("docs/settings.md", f"The difference gets larger in {SIZES[1]} of them, smaller in {SIZES[-1]} and stays in {SIZES[0]}. "
+     f"{FUNCTIONS['ct_cmovznz_u64']['codes']} of the {MAIN['codes']} codes belong to one function, so a mean over other code can look "
+     "different.", f"results/differences.tsv, {NUMBERS}, main result by function"),
     ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} repeat the "
      "main result: the warm cache, and CV32E40S with PC hardening.".format(
         *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in SETTINGS) for sign in (1, 0, -1)),
