@@ -307,13 +307,21 @@ def predictions():
                     [[text, wrong(f"costs {group}"), wrong(f"fetch {group}")] for group, text in PROGRAM_GROUPS.items()])
 
 
+def least_and_most(settings, word):
+    """How many codes have this word in the settings, for example "0 to 6"."""
+    low, high = ends_of(found[word] for found in settings)
+    return low if low == high else f"{low} to {high}"
+
+
 def settings_in_short():
-    """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S. The last one is over all settings of the page."""
+    """The first two rows hold on Ibex, with a warm cache as well, and on CV32E40S. The others are over all such settings."""
     fast = [("ibex-opentitan", 0), ("cv32e40s", 0), *(("ibex-opentitan-warm-cache", wait) for wait in range(3))]
     body = [[name, *one((found["exposed"], found["hidden"]) for found in (setting(*place, start) for place in fast))]
             for name, start in (("Fast memory", 0), ("Fast memory, functions that begin in the middle of a word", 2))]
-    body.append(["Slower instruction memory, no cache",
-                 *("{} to {}".format(*ends_of(found[word] for found in SLOWER_FETCHES)) for word in ("exposed", "hidden"))])
+    body += [[name, *(least_and_most(settings, word) for word in ("exposed", "hidden"))] for name, settings in (
+        ("Fast memory, CV32E40S without PC hardening", [setting(UNHARDENED, 0, start) for start in (0, 2)]),
+        ("Slower data memory only", [setting("ibex-opentitan-slow-data", 0, start) for start in (0, 2)]),
+        ("Slower instruction memory, no cache, data memory fast or slower", SLOWER_FETCHES))]
     return markdown(["Setting", "Exposed", "Hidden"], body)
 
 
