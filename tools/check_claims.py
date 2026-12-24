@@ -615,7 +615,8 @@ CLAIMS = [Claim(*c) for c in (
      f"every branch on the secret skips exactly one instruction, and in {SKIPS['one move']} of these it is a move.",
      f"{NUMBERS}, codes whose branches skip"),
     ("docs/rule.md", "In the last one, `ct_cmovznz_u64` of clang 15.0.6 at `O2`, three of the four branches skip an `addi` and a jump, and lead "
-     "to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off, and 6 and 5 with it on.",
+     "to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off. With it on, the one that falls "
+     "through takes 6 and the other one 5.",
      "tests/test_rule.py, AsAFormula"),
     ("docs/rule.md", f"{ONCE['codes']} of the {MAIN['exposed']} execute one branch on the secret and end "
      f"{ONCE['differences'][0]} cycle apart. The other {OFTEN['codes']} execute {often} and end {OFTEN['differences'][0]} "

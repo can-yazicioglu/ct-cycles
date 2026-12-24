@@ -113,7 +113,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv)
 - In 13 of the 14 codes whose difference appears with the mode, every branch on the secret skips exactly one instruction, and in 11 of these it is a move.
   - Evidence: [results/summary.json](../results/summary.json), codes whose branches skip
-- In the last one, `ct_cmovznz_u64` of clang 15.0.6 at `O2`, three of the four branches skip an `addi` and a jump, and lead to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off, and 6 and 5 with it on.
+- In the last one, `ct_cmovznz_u64` of clang 15.0.6 at `O2`, three of the four branches skip an `addi` and a jump, and lead to another `addi` that is wide and not aligned. Both ways take 4 cycles there with the mode off. With it on, the one that falls through takes 6 and the other one 5.
   - Evidence: [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - 7 of the 14 execute one branch on the secret and end 1 cycle apart. The other 7 execute 4 and end 4 cycles apart.
   - Evidence: [results/summary.json](../results/summary.json), exposed codes by executed branches on the secret
