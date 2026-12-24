@@ -632,9 +632,9 @@ CLAIMS = [Claim(*c) for c in (
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
     ("docs/rule.md", "With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes "
      "it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.", "tests/test_bench.py, WrittenInAnotherWay"),
-    ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower memory for "
-     "instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes "
-     "them equal.",
+    ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower data "
+     "memory, or with slower instruction memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, "
+     "and slower data memory alone makes them equal.",
      "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
     ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this, with two copies of an arm, down to the "
@@ -720,8 +720,8 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, counts with a warm cache, tests/test_report.py, SameDifferences"),
     ("docs/settings.md", f"With one to three extra cycles per fetch and no cache, at least {STILL_DIFFER} of the {MAIN['exposed']} differ "
      "with the mode off, on both cores and at both start addresses.", "results/differences.tsv"),
-    ("docs/settings.md", "With one extra cycle per fetch, served one by one, Ibex hides {} codes. {} are among the {} of the main "
-     "setting. With two or three extra cycles it exposes the {} that it hides there.".format(
+    ("docs/settings.md", "In the first table, one by one, Ibex hides {} codes with one extra cycle per fetch. {} are among the {} of the "
+     "main setting. With two or three extra cycles it exposes the {} that it hides there.".format(
          setting("ibex-opentitan", 1)["hidden"], "Both" if elsewhere("ibex-opentitan", 1, "exposed", "hidden") == 2 else "NOT ALL",
          MAIN["exposed"], one(elsewhere("ibex-opentitan", wait, "hidden", "exposed") for wait in (2, 3))),
      f"{NUMBERS}, main result elsewhere"),

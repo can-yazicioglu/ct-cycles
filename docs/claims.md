@@ -133,7 +133,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [programs/corpus.json](../programs/corpus.json), [ctcycles/rule.py](../ctcycles/rule.py)
 - With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and the mode exposes it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay
-- The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower memory for instructions or data. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
+- The coincidence holds at start address 0 modulo 4. There the two sides differ again with slower data memory, or with slower instruction memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, and slower data memory alone makes them equal.
   - Evidence: [results/differences.tsv](../results/differences.tsv), [tests/test_report.py](../tests/test_report.py)
 - No code of the corpus has two such arms.
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
@@ -206,7 +206,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, counts with a warm cache, [tests/test_report.py](../tests/test_report.py), SameDifferences
 - With one to three extra cycles per fetch and no cache, at least 12 of the 14 differ with the mode off, on both cores and at both start addresses.
   - Evidence: [results/differences.tsv](../results/differences.tsv)
-- With one extra cycle per fetch, served one by one, Ibex hides 2 codes. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there.
+- In the first table, one by one, Ibex hides 2 codes with one extra cycle per fetch. Both are among the 14 of the main setting. With two or three extra cycles it exposes the 3 that it hides there.
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere
 - On CV32E40S with PC hardening, all codes that are hidden with slower instruction memory are among the 14.
   - Evidence: [results/summary.json](../results/summary.json), main result elsewhere

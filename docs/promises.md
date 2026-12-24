@@ -65,7 +65,7 @@ Small programs whose answer follows from the rule. The tables show how many cycl
 | padded for two cycles more | +1→+2 | 0→+2 |
 | padded with a branch that is always taken | +1→+2 | 0→+2 |
 
-The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on, both rows are zero. With slower instruction memory only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
+The first row is a branch with nothing to skip. In the second the two arms do the same work in two ways, one with a jump and one with two nops. With the mode on, both rows are zero. With slower instruction memory and no cache only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4. [rule.md](rule.md) says what two arms need so that the mode hides the branch every time.
 
 The other three rows are padded so that the arms make up for a taken branch that costs more. Each of them is balanced on some core with the mode off, and none is with the mode on. The last row pads one arm with a branch that is always taken, as the example `branch-padding` of [Chroniton](https://github.com/anishathalye/chroniton) does. Both paths then pay once for a taken branch. With the mode off, this works on both configurations of Ibex. With the mode on, the paths are two cycles apart.
 
