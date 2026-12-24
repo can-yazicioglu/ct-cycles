@@ -155,15 +155,17 @@ def code_with_bits(spec):
         return linked(objects, spec["function"], 0, folder)[0]
 
 
-def compare_with_bits():
-    """How many builds that branch on a secret there are, and how many of them stay the same code with these instructions."""
+def compare_with_bits(branching):
+    """How many builds that branch on a secret there are, or how many others, and the compiler of each one that is
+    other code with these instructions."""
     code = {(c.program.function, build.compiler, build.level): c.program.code[0]
-            for c in measure.cells_of("corpus") if c.start == 0 and len(c.paths) > 1 for build in c.program.builds}
+            for c in measure.cells_of("corpus") if c.start == 0 and (len(c.paths) > 1) == branching
+            for build in c.program.builds}
     specs = {(s["function"], COMPILER_NAMES[s["compiler"]], s["level"]): s for s in matrix.rq2_specs()
              if s["profile"] == PROFILE and s["variant"] == "plain"}
     with ProcessPoolExecutor(2) as pool:
         found = pool.map(code_with_bits, (specs[key] for key in code))
-        return len(code), sum(a == b for a, b in zip(code.values(), found))
+        return len(code), [compiler for (_, compiler, _), a, b in zip(code, code.values(), found) if a != b]
 
 
 def encode(element, values):
@@ -213,10 +215,11 @@ def main():
         elif path.read_text() != text:
             raise SystemExit(f"{path.name} differs from the rebuilt one")
         print(f"{path.name}: {'identical' if check else 'written'}")
-    builds, same = compare_with_bits()
-    print(f"{same} of the {builds} builds that branch on a secret are the same code with {WITH_BITS}")
-    if same != builds:
-        raise SystemExit("docs/method.md says that all of them are")
+    for branching, expected in (True, set()), (False, set(COMPILER_NAMES.values())):
+        builds, changed = compare_with_bits(branching)
+        print(f"{WITH_BITS} changes {len(changed)} of the {builds} builds that {'' if branching else 'do not '}branch on a secret")
+        if set(changed) != expected:
+            raise SystemExit("docs/method.md says that no build with such a branch changes, and some others of every compiler do")
 
 
 if __name__ == "__main__":
