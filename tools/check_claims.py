@@ -468,7 +468,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "With slower instruction memory and no cache the mode exposes at most {} codes, and at least {} of the {} differ with it "
      "off, too.".format(max(found["exposed"] for found in SLOWER_FETCHES), STILL_DIFFER, MAIN["exposed"]),
      f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
-    ("README.md", f"The other extreme is {EXTREME['exposed']} exposed and {EXTREME['hidden']} hidden, with one extra cycle per fetch and "
+    ("README.md", f"The other extreme is {EXTREME['exposed']} exposed and {EXTREME['hidden']} hidden, on Ibex with one extra cycle per fetch and "
      "functions that begin in the middle of a word." if EXTREME == setting("ibex-opentitan", 1, start=2) else "NOT TRUE",
      f"{NUMBERS}, start 2 by setting"),
     ("README.md", f"In every setting at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode on. The "

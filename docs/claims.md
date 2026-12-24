@@ -22,7 +22,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, main result elsewhere, [docs/promises.md](promises.md), The promises in short
 - With slower instruction memory and no cache the mode exposes at most 6 codes, and at least 12 of the 14 differ with it off, too.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, [results/differences.tsv](../results/differences.tsv)
-- The other extreme is 1 exposed and 9 hidden, with one extra cycle per fetch and functions that begin in the middle of a word.
+- The other extreme is 1 exposed and 9 hidden, on Ibex with one extra cycle per fetch and functions that begin in the middle of a word.
   - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
 - In every setting at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, machine codes, [docs/settings.md](settings.md), Path and time, [results/verdicts.tsv](../results/verdicts.tsv)
