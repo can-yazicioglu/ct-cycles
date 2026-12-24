@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Compare the README and five pages in docs/ with the results they speak about.
 
-A claim is a piece of text that has to be in a file, word for word. Most of its measured numbers are
-filled in from results/, so a sentence with an old one is not found any more. Four things are checked:
+A claim is a piece of text that has to be in a file, word for word. Most measured numbers in the claims are
+filled in from results/, and a sentence with an old one of these is not found any more. Four things are checked:
   1. every claim and every table below is found in its file,
   2. every number in digits in these files, except in code, lies inside a claim or a table, or is in the
      list of names and versions,
-  3. every sentence in the text of the README, without the section Layout, lies inside a claim or only
-     points to a place,
+  3. every sentence in the text of the README, without the section Layout, lies inside a claim or is in a
+     list of a few others, such as the question at the top and what only points to a place,
   4. docs/claims.md is up to date. It lists all claims with the place of their evidence, and this
      script writes it.
 
@@ -540,12 +540,11 @@ CLAIMS = [Claim(*c) for c in (
      f"total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is "
      f"off. In {MAIN['both']} it depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one "
      "state does not cover the other.", f"{NUMBERS}, main result, ctcycles/cores.py"),
-    ("README.md", f"By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} fail in both states.",
-     "docs/sources.md, What constant time means, tests/test_trace.py"),
-    ("README.md", "The mode is not at fault, and none of this is a reason to leave it off. What shows is that the two sides of the branch "
-     "take different times.",
-     "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, docs/repairs.md, A rule for firmware, "
-     "tests/test_bench.py, BranchToNext"),
+    ("README.md", f"By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} fail in both states, "
+     "so none of this is a reason to leave the mode off.",
+     "docs/sources.md, What constant time means, docs/repairs.md, A rule for firmware, tests/test_trace.py"),
+    ("README.md", "The mode is not at fault. What shows is that the two sides of the branch take different times.",
+     "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, BranchToNext"),
     ("README.md", f"The {in_words(S['functions that branch on a secret']).lower()} functions are modelled on code that compilers are "
      f"known to break, and the {MAIN['exposed']} codes come from {in_words(EXPOSED['functions']).lower()} of them. "
      "They were compiled without value barriers, a common repair that removes the branch from all of the "
@@ -854,8 +853,8 @@ CLAIMS = [Claim(*c) for c in (
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", f"With fast memory a taken branch costs {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on Hazard3 "
      "without its branch predictor, as on Ibex `opentitan` with the mode off, and "
-     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. All differences of this Hazard3 are those of Ibex `opentitan` with "
-     "the mode off, at every memory speed.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
+     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. At every speed in this table all differences of this Hazard3 are those "
+     "of Ibex `opentitan` with the mode off, with the fetches one by one.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
     ("docs/settings.md", "A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
@@ -970,7 +969,7 @@ CLAIMS = [Claim(*c) for c in (
         one((len(SETTINGS), len({r["setting"] for r in rows("../crosscheck/results/verdicts.tsv")})))),
      "crosscheck/results/verdicts.tsv"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
-    ("docs/method.md", f"With these allowed (`rv32imc_zba_zbb_zbc_zbs`), the {S['builds that branch on a secret']} builds that "
+    ("docs/method.md", f"With Zba, Zbb, Zbc and Zbs allowed (`rv32imc_zba_zbb_zbc_zbs`), the {S['builds that branch on a secret']} builds that "
      "branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.",
      "tools/make_corpus.py, compare_with_bits"),
     ("docs/method.md", f"The {S['builds']} builds hold {S['machine codes']} different ones, and the "
@@ -1096,8 +1095,8 @@ def linked(evidence):
 def list_of_claims():
     """A list and no table, because a phone does not show the end of a wide table."""
     lines = ["# Claims and their evidence", "",
-             "Every claim is in the file named above it, word for word, with most of its measured numbers filled in from the results. "
-             "`python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in "
+             "Every claim is in the file named above it, word for word. Most measured numbers in the claims are filled in from the results. "
+             "`python3 tools/check_claims.py` checks this, and that these files hold no other number in digits, except in code, in "
              "names, in versions and in units. The script also writes this list. After the name of a file comes the place in "
              "it that is meant, such as a heading, a key, a test or a function.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):

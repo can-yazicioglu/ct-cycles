@@ -1,6 +1,6 @@
 # Claims and their evidence
 
-Every claim is in the file named above it, word for word, with most of its measured numbers filled in from the results. `python3 tools/check_claims.py` checks that, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list. After the name of a file comes the place in it that is meant, such as a heading, a key, a test or a function.
+Every claim is in the file named above it, word for word. Most measured numbers in the claims are filled in from the results. `python3 tools/check_claims.py` checks this, and that these files hold no other number in digits, except in code, in names, in versions and in units. The script also writes this list. After the name of a file comes the place in it that is meant, such as a heading, a key, a test or a function.
 
 ## README.md
 
@@ -10,10 +10,10 @@ Every claim is in the file named above it, word for word, with most of its measu
   - Evidence: [docs/rule.md](rule.md), The costs, The rule as a formula, When the mode hides a branch, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - The core is the open Ibex in its `opentitan` configuration, simulated from its source code. In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other.
   - Evidence: [results/summary.json](../results/summary.json), main result, [ctcycles/cores.py](../ctcycles/cores.py)
-- By the usual rule, which forbids every branch on a secret, all 31 fail in both states.
-  - Evidence: [docs/sources.md](sources.md), What constant time means, [tests/test_trace.py](../tests/test_trace.py)
-- The mode is not at fault, and none of this is a reason to leave it off. What shows is that the two sides of the branch take different times.
-  - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls, [docs/repairs.md](repairs.md), A rule for firmware, [tests/test_bench.py](../tests/test_bench.py), BranchToNext
+- By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off.
+  - Evidence: [docs/sources.md](sources.md), What constant time means, [docs/repairs.md](repairs.md), A rule for firmware, [tests/test_trace.py](../tests/test_trace.py)
+- The mode is not at fault. What shows is that the two sides of the branch take different times.
+  - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls, [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that removes the branch from all of the 14. So 14 of 31 does not say how often this happens in a library.
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, [results/repairs.tsv](../results/repairs.tsv), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy instructions, memory answers at once (fast memory, no wait states), and functions begin on a word boundary.
@@ -242,7 +242,7 @@ Every claim is in the file named above it, word for word, with most of its measu
   - Evidence: [results/summary.json](../results/summary.json), main result by function
 - In how many of the 62 cells that branch on a secret the time depends on it:
   - Evidence: [results/verdicts.tsv](../results/verdicts.tsv)
-- With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. All differences of this Hazard3 are those of Ibex `opentitan` with the mode off, at every memory speed.
+- With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. At every speed in this table all differences of this Hazard3 are those of Ibex `opentitan` with the mode off, with the fetches one by one.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py), [tests/test_report.py](../tests/test_report.py), SameDifferences
 - A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.
   - Evidence: [docs/method.md](method.md)
@@ -379,7 +379,7 @@ Every claim is in the file named above it, word for word, with most of its measu
   - Evidence: [crosscheck/results/verdicts.tsv](../crosscheck/results/verdicts.tsv)
 - That makes 340 builds.
   - Evidence: [programs/corpus.json](../programs/corpus.json)
-- With these allowed (`rv32imc_zba_zbb_zbc_zbs`), the 82 builds that branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.
+- With Zba, Zbb, Zbc and Zbs allowed (`rv32imc_zba_zbb_zbc_zbs`), the 82 builds that branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.
   - Evidence: [tools/make_corpus.py](../tools/make_corpus.py), compare_with_bits
 - The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.)
   - Evidence: [results/summary.json](../results/summary.json)
