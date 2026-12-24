@@ -18,12 +18,12 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
-- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening, a protection against injected faults, changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
+- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening, a protection against injected faults that is on after reset, changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
   - Evidence: [docs/settings.md](settings.md), [docs/method.md](method.md), The system, [docs/rule.md](rule.md), The costs
 - On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting, start 2 by setting
-- In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also raises the mean size of the 31 differences, taken without their sign (from 1.7 to 3.8 cycles in the setting of the figure).
-  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, [results/differences.tsv](../results/differences.tsv)
+- In every setting measured at least 21 of the 31 differ with the mode on.
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
 - Another 67 codes have no branch on a secret and take the same time for every secret.
   - Evidence: [results/summary.json](../results/summary.json), machine codes, [docs/settings.md](settings.md), Path and time, [results/verdicts.tsv](../results/verdicts.tsv)
 - With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which more branches fall through gets slower, compared with the other path (exact rule).
@@ -165,7 +165,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
 - These four groups are 20,144 counts of the simple rule and 90,648 of the replay, and none is wrong.
   - Evidence: [results/predictions.tsv](../results/predictions.tsv)
-- The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn after the last correction (31dcc26).
+- The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random programs here, which were drawn (31dcc26) after the last correction (cc385bc).
   - Evidence: the history of [ctcycles/rule.py](../ctcycles/rule.py), [ctcycles/fetch.py](../ctcycles/fetch.py) and [programs/assembly.json](../programs/assembly.json)
 - They are 300 sequences
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), random_programs
@@ -214,7 +214,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
 - In the mean the mode makes the difference larger, in every setting and at both start addresses. This is about its size, without the sign. In the main setting the mean size over the 31 codes goes from 1.7 to 3.8 cycles.
   - Evidence: [results/differences.tsv](../results/differences.tsv)
-- The size grows in 25 of them, shrinks in 3 and stays in 3. 15 of the 31 codes belong to one function, so a mean over other code can look different.
+- The size grows in 25 of them, shrinks in 3 and stays in 3. 15 of the 31 codes belong to one function. If each of the nine functions counts once, the mean size goes from 1.3 to 2.6 cycles, and it grows in every setting as well.
   - Evidence: [results/differences.tsv](../results/differences.tsv), [results/summary.json](../results/summary.json), main result by function
 - The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Four of the 9 repeat the main result: the warm cache, and CV32E40S with PC hardening.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, counts with a warm cache, [tests/test_report.py](../tests/test_report.py), SameDifferences
@@ -359,7 +359,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [crosscheck/results/verdicts.tsv](../crosscheck/results/verdicts.tsv)
 - That makes 340 builds.
   - Evidence: [programs/corpus.json](../programs/corpus.json)
-- With these allowed (`-march=rv32imc_zba_zbb_zbc_zbs`), the 82 builds that branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.
+- With these allowed (`rv32imc_zba_zbb_zbc_zbs`), the 82 builds that branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.
   - Evidence: [tools/make_corpus.py](../tools/make_corpus.py), compare_with_bits
 - The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.)
   - Evidence: [results/summary.json](../results/summary.json)
@@ -377,5 +377,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
 - index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of `ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the count for index 0.
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py)
+- In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at `O2`, where it gives 4→5 and the largest is 5→5.
+  - Evidence: [results/corpus/ibex-opentitan.tsv](../results/corpus/ibex-opentitan.tsv), [results/differences.tsv](../results/differences.tsv)
 - By that rule each of the 31 codes fails in both states of the mode
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)

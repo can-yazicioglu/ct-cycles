@@ -398,6 +398,13 @@ EXPOSED_WITH_BARRIER = [r for r in rows("repairs.tsv") if r["variant"].endswith(
 # How large the differences are in the mean over the codes, with the mode off and with it on.
 MEANS = {key: [sum(map(abs, side)) / len(side) for side in zip(*found.values())] for key, found in DIFFERENCES.items()}
 LARGER_IN_THE_MEAN = all(on > off for off, on in MEANS.values())
+MEANS_BY_FUNCTION = {}  # the same, if every function counts once
+for key, found in DIFFERENCES.items():
+    of_function = defaultdict(list)
+    for name, sides in found.items():
+        of_function[name.partition(".")[0]].append(sides)
+    means = [[sum(map(abs, side)) / len(side) for side in zip(*sides)] for sides in of_function.values()]
+    MEANS_BY_FUNCTION[key] = [sum(side) / len(side) for side in zip(*means)]
 SIZES = Counter((abs(on) > abs(off)) - (abs(on) < abs(off)) for off, on in FIGURE.values())  # 1 larger, -1 smaller, 0 as large
 # At 2 modulo 4, wherever slower instruction memory serves one fetch at a time and no cache is on.
 MORE_HIDDEN_AT_2 = all(setting(target, wait, start=2)["hidden"] > setting(target, wait, start=2)["exposed"] for wait in (1, 2, 3)
@@ -411,6 +418,12 @@ BARRIER = REPAIRED["asm_barrier"]
 SKIPS = S["codes whose branches skip"]["exposed"]
 PATHS = Counter(r["program"] for r in rows("corpus/ibex-opentitan.tsv") if r["start"] == "0")
 MORE_PATHS = sum(paths > 2 for paths in PATHS.values())
+# The largest difference between any two paths of a code in the main setting, with the mode off and on.
+COUNTED = defaultdict(list)
+for r in rows("corpus/ibex-opentitan.tsv"):
+    if r["start"] == "0":
+        COUNTED[r["program"]].append((int(r["off.0"]), int(r["on.0"])))
+LARGEST = {name: tuple(max(side) - min(side) for side in zip(*counts)) for name, counts in COUNTED.items()}
 EXPOSED, HIDDEN = (S["main result in builds and functions"][word] for word in ("exposed", "hidden"))
 # The words for a difference in both states say how it changes: larger, smaller, turned round.
 IN_BOTH = sum(found["builds"] for word, found in S["main result in builds and functions"].items()
@@ -516,14 +529,12 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", "The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
-     f"hardening, a protection against injected faults, changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
+     f"hardening, a protection against injected faults that is on after reset, changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
      "hides this many, over all settings of that page:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
     ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting, start 2 by setting"),
     ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode "
-     f"on. In every one of them the mode also raises the mean size of the {MAIN['codes']} differences, taken without their sign (from "
-     "{:.1f} to {:.1f} cycles in the setting of the figure).".format(*MEANS["ibex-opentitan", "0", "0"]) if LARGER_IN_THE_MEAN else "NOT TRUE",
-     f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
+     "on.", f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", f"Another {S['machine codes'] - MAIN['codes']} codes have no branch on a secret and take the same time for every secret.",
      f"{NUMBERS}, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
@@ -717,7 +728,7 @@ CLAIMS = [Claim(*c) for c in (
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
     ("docs/rule.md", "The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how "
      "Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random "
-     "programs here, which were drawn after the last correction (31dcc26).",
+     "programs here, which were drawn (31dcc26) after the last correction (cc385bc).",
      "the history of ctcycles/rule.py, ctcycles/fetch.py and programs/assembly.json"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", "Some faults in the replay show in a few of the programs only, which is why there are so many. If it lets Ibex "
@@ -773,8 +784,11 @@ CLAIMS = [Claim(*c) for c in (
      f"setting the mean size over the {MAIN['codes']} codes goes from " + "{:.1f} to {:.1f} cycles.".format(*MEANS["ibex-opentitan", "0", "0"])
      if LARGER_IN_THE_MEAN else "NOT TRUE", "results/differences.tsv"),
     ("docs/settings.md", f"The size grows in {SIZES[1]} of them, shrinks in {SIZES[-1]} and stays in {SIZES[0]}. "
-     f"{FUNCTIONS['ct_cmovznz_u64']['codes']} of the {MAIN['codes']} codes belong to one function, so a mean over other code can look "
-     "different.", f"results/differences.tsv, {NUMBERS}, main result by function"),
+     f"{FUNCTIONS['ct_cmovznz_u64']['codes']} of the {MAIN['codes']} codes belong to one function. If each of the "
+     f"{in_words(S['functions that branch on a secret']).lower()} functions counts once, the mean size goes from "
+     "{:.1f} to {:.1f} cycles, and it grows in every setting as well.".format(*MEANS_BY_FUNCTION["ibex-opentitan", "0", "0"])
+     if all(on > off for off, on in MEANS_BY_FUNCTION.values()) else "NOT TRUE",
+     f"results/differences.tsv, {NUMBERS}, main result by function"),
     ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} repeat the "
      "main result: the warm cache, and CV32E40S with PC hardening.".format(
         *(sum((v["exposed"] > v["hidden"]) - (v["exposed"] < v["hidden"]) == sign for v in SETTINGS) for sign in (1, 0, -1)),
@@ -910,7 +924,7 @@ CLAIMS = [Claim(*c) for c in (
         one((len(SETTINGS), len({r["setting"] for r in rows("../crosscheck/results/verdicts.tsv")})))),
      "crosscheck/results/verdicts.tsv"),
     ("docs/method.md", f"That makes {S['builds']} builds.", "programs/corpus.json"),
-    ("docs/method.md", f"With these allowed (`-march=rv32imc_zba_zbb_zbc_zbs`), the {S['builds that branch on a secret']} builds that "
+    ("docs/method.md", f"With these allowed (`rv32imc_zba_zbb_zbc_zbs`), the {S['builds that branch on a secret']} builds that "
      "branch on a secret hold the same machine code, while each of the four compilers changes some of the other builds.",
      "tools/make_corpus.py, compare_with_bits"),
     ("docs/method.md", f"The {S['builds']} builds hold {S['machine codes']} different ones, and the "
@@ -932,6 +946,10 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/method.md", "index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of "
      "`ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the "
      "count for index 0.", "ctcycles/pairs.py"),
+    ("docs/method.md", "In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at "
+     "`O2`, where it gives {}→{} and the largest is {}→{}.".format(*FIGURE["ct_table_scan.clang15-O2"], *LARGEST["ct_table_scan.clang15-O2"])
+     if {name for name in FIGURE if tuple(map(abs, FIGURE[name])) != LARGEST[name]} == {"ct_table_scan.clang15-O2"} else "NOT TRUE",
+     "results/corpus/ibex-opentitan.tsv, results/differences.tsv"),
     ("docs/method.md", f"By that rule each of the {MAIN['codes']} codes fails in both states of the mode",
      "tests/test_trace.py"),
 )]

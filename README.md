@@ -36,7 +36,7 @@ None of this is a reason to leave the mode off. The manual makes its promises fo
 
 ## Other settings
 
-The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV32E40S](https://github.com/openhwfoundation/cv32e40s) is the other core here with such a mode. Its PC hardening, a protection against injected faults, changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
+The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV32E40S](https://github.com/openhwfoundation/cv32e40s) is the other core here with such a mode. Its PC hardening, a protection against injected faults that is on after reset, changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
 
 | Setting | Exposed | Hidden |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV3
 | Slower data memory only, Ibex | 12 to 13 | 0 to 4 |
 | Slower instruction memory, no cache, data memory fast or slower | 0 to 6 | 0 to 9 |
 
-On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch. In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also raises the mean size of the 31 differences, taken without their sign (from 1.7 to 3.8 cycles in the setting of the figure). Another 67 codes have no branch on a secret and take the same time for every secret.
+On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch. In every setting measured at least 21 of the 31 differ with the mode on. Another 67 codes have no branch on a secret and take the same time for every secret.
 
 ## What was measured
 
