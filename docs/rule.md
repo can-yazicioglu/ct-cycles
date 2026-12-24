@@ -118,15 +118,15 @@ How many counts each rule misses, of all that it predicts. The simple rule is us
 
 | Programs | Simple rule | Replay |
 | --- | --- | --- |
-| Corpus | 0 of 3,280 | 0 of 14,760 |
-| Corpus with value barriers | 0 of 2,096 | 0 of 9,432 |
-| Other ways to write `ct_add128` | 0 of 224 | 0 of 1,008 |
-| Two equal arms | 0 of 8,320 | 0 of 37,440 |
-| Random programs | 0 of 9,504 | 0 of 42,768 |
-| Single instructions | 0 of 368 | 0 of 1,656 |
-| The same on many operands | 0 of 816 | 0 of 918 |
-| Sweep | 0 of 2,176 | 0 of 9,792 |
-| Controls | 10 of 190 | 13 of 848 |
+| Corpus | 0/3,280 | 0/14,760 |
+| Corpus with value barriers | 0/2,096 | 0/9,432 |
+| Other ways to write `ct_add128` | 0/224 | 0/1,008 |
+| Two equal arms | 0/8,320 | 0/37,440 |
+| Random programs | 0/9,504 | 0/42,768 |
+| Single instructions | 0/368 | 0/1,656 |
+| The same on many operands | 0/816 | 0/918 |
+| Sweep | 0/2,176 | 0/9,792 |
+| Controls | 10/190 | 13/848 |
 
 The simple rule does not know the branch predictor of Hazard3, so its column leaves out Hazard3 with its branch predictor. With the predictor it misses 240 of 410 counts of the corpus, and 222 of 2,518 of the four groups named below.
 

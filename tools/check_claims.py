@@ -291,7 +291,7 @@ PROGRAM_GROUPS = {"corpus": "Corpus", "barrier": "Corpus with value barriers", "
 
 def wrong(name):
     predicted, missed = S["predictions"][name]
-    return f"{missed} of {predicted:,}"
+    return f"{missed}/{predicted:,}"
 
 
 def predictions():
