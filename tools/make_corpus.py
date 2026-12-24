@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild the corpus of constant-time-mcu for RV32IMC and store the linked machine code.
 
-The functions, their build and their inputs come from that repository at the pinned commit. This
-script links every object file for this test bench and groups the builds that gave the same
-machine code. The other ways to write ct_add128 in repairs/ are built the same way. It writes
-programs/corpus.json and programs/corpus_inputs.json, so that measuring needs no compiler.
+The functions, their build and their inputs come from that repository at the pinned commit, except the
+inputs of ctcycles/extra_inputs.py. This script links every object file for this test bench and groups
+the builds that gave the same machine code. The other ways to write ct_add128 in repairs/ are built the
+same way. It writes programs/corpus.json and programs/corpus_inputs.json, so that measuring needs no
+compiler for RISC-V.
 At the end it allows the compilers the instructions for bits as well, and compares.
 
 Usage: third_party/constant-time-mcu/.venv/bin/python tools/make_corpus.py [--check]
@@ -174,7 +175,7 @@ def encode(element, values):
 
 
 def corpus_functions():
-    """The inputs of constant-time-mcu, then the ones that reach rare branch directions."""
+    """The inputs of constant-time-mcu, then those of ctcycles/extra_inputs.py."""
     out = []
     for f in functions.TIER_A:
         cases = [("i", v) for v in inputs.generate(f)] + extra_inputs.EXTRA.get(f.name, [])

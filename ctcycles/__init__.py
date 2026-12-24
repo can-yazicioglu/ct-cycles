@@ -1,1 +1,1 @@
-"""Cycle counts of small constant-time functions on open RISC-V cores."""
+"""Cycle counts of small functions on open RISC-V cores."""

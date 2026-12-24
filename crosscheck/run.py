@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measures all programs on both cores, with the timing mode off and on.
+"""Measures four groups of programs on both cores, with the timing mode off and on.
 
 Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
 hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
@@ -128,8 +128,8 @@ def count_table(cells, traces, settings, counts):
 
 
 def verdicts(cells, traces, compared, settings, counts):
-    """One line per setting of core and memory and per program with several paths. Any input of a
-    path will do, because check_counts has shown that all of them take the same time."""
+    """One line per setting of core and memory and per program with several paths. Any measured input
+    of a path will do, because check_counts has shown that these take the same time."""
     rows = []
     for index, cell in enumerate(cells):
         for setting in settings:
@@ -155,7 +155,7 @@ def main():
         if group in ASSEMBLY:
             cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
         settings = CORPUS_SETTINGS if group == "corpus" else SETTINGS
-        print(f"measuring {len(cells)} programs of the group {group}, which takes some minutes", flush=True)
+        print(f"measuring the group {group}, which takes some minutes", flush=True)
         counts = measure_all(cells, settings, arguments.jobs)
         tables[name] = count_table(cells, traces, settings, counts)
         if group == "corpus":

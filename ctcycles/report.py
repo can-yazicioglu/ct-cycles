@@ -146,8 +146,8 @@ def repair_numbers(rows, start):
 # ---------------------------------------------------------------- single instructions
 
 def instructions():
-    """For every target and mode: the instructions with more than one count, as {name: [least, most, how
-    many different ones]}. At start 0."""
+    """For every target that runs the operand programs, in every mode: the instructions with more than one count, as
+    {name: [least, most, how many different ones]}. At start 0."""
     out = {}
     for target, settings in cores.TARGETS.items():
         for mode in settings.modes if measure.is_measured("operand", target) else ():
@@ -277,7 +277,8 @@ def main_result_by_compiler():
 
 
 def main_result_elsewhere():
-    """What the codes that the mode exposes in the main setting do in every setting, and the same for those that it hides."""
+    """What the codes that the mode exposes in the main setting do in every setting, and the same for those that it hides. At
+    start 0."""
     chosen = {word: [cell for cell, name, _ in main_words() if name == word] for word in ("exposed", "hidden")}
     return {f"{target}, {wait} wait states": {f"the {word}": codes_that_differ(chosen[word], target, wait) for word in chosen}
             for target, wait in MEASURED}
@@ -285,7 +286,7 @@ def main_result_elsewhere():
 
 def way_of_the_mode(chosen):
     """Which way the mode moves the difference of these cells, over all settings of the cores with a mode. "up" means that
-    the path on which the branch falls through gets slower, compared with the other path."""
+    the difference grows, with its sign."""
     moves = {(target, wait, cell.program.name): difference("corpus", target, cell, "on", wait)
              - difference("corpus", target, cell, "off", wait)
              for target, wait in SETTINGS for cell in chosen}
@@ -321,7 +322,7 @@ def warm_cache():
 
 def faster_paths(target, wait):
     """In how many codes the path on which the branch falls through is the faster one with the mode off, and in how many
-    the mode turns the difference round."""
+    the mode turns the difference round. At start 0."""
     pairs_of_differences = [tuple(difference("corpus", target, cell, mode, wait) for mode in ("off", "on"))
                             for cell in branching(0)]
     return {"falls through faster": sum(off < 0 for off, _ in pairs_of_differences),
@@ -366,7 +367,7 @@ def other_start(target, wait):
 
 def barrier_with_slower_memory():
     """The builds of ct_add128 with an empty barrier: in how many the time depends on the secret, with
-    the mode off and on, by extra cycles per fetch."""
+    the mode off and on, by extra cycles per fetch. At start 0."""
     chosen = [(cell, sum(build.variant == "asm_barrier" for build in cell.program.builds))
               for cell in cells("barrier") if cell.program.function == "ct_add128" and cell.start == 0]
     return {str(wait): [sum(builds for cell, builds in chosen if differs("barrier", MAIN, cell, mode, wait))

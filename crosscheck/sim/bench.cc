@@ -1,4 +1,4 @@
-// Test bench: runs one program with a list of inputs and prints the cycles of each timed call.
+// Test bench: runs one program with a list of inputs and prints the cycles of two calls for each.
 //
 // Usage: <simulator> <start-up program> <delay of fetches> <delay of data> <fetches overlap: 0 or 1>
 //        <calls that come first> < <jobs>

@@ -1,8 +1,8 @@
 """Which two paths of a program are compared.
 
 Most programs with a secret-dependent branch have two paths. A few have many, one for every index of
-a table or every pattern of message bits. There the paths of the smallest and of the largest secret
-are compared: index 0 against index 15, a message of zeros against a message of ones.
+a table or every pattern of the top bits of four message bytes. There the paths of the smallest and of
+the largest secret are compared: index 0 against index 15, a message of zeros against a message of ones.
 
 The difference is always counted in one direction: the path on which more branches fall through, minus
 the other one. If the same number falls through on both, it is the path of the larger secret minus that

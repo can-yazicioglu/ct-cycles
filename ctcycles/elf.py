@@ -38,12 +38,12 @@ class Elf:
         return self.data[offset:self.data.index(b"\0", offset)].decode()
 
     def named_sections(self):
-        """The bytes of every section that is loaded, by section name."""
+        """The bytes in the file of every section that is loaded, by section name."""
         return {self._text(self._names + name): self.data[offset:offset + size]
                 for name, kind, flags, _, offset, size, _, _, _, _ in self._sections if flags & 2 and kind != 8}
 
     def symbols(self):
-        """Every named symbol that is defined in the file, by name."""
+        """Every named symbol that is defined in the file, by name. Of two with the same name the last one counts."""
         out = {}
         for _, kind, _, _, offset, size, link, _, _, _ in self._sections:
             if kind != 2:

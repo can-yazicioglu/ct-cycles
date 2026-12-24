@@ -1,4 +1,4 @@
-"""The address map of the simulated system, read from bench/layout.h so that it exists once."""
+"""The address map of the simulated system, read from bench/layout.h, which the bench uses, too."""
 import re
 from pathlib import Path
 

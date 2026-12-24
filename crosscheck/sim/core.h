@@ -52,7 +52,7 @@ class Core {
   virtual bool asleep() const = 0;
 };
 
-// Addresses that both cores take as inputs. The start-up program sits there.
+// Where the start-up program sits, and where both cores begin to run it.
 constexpr uint32_t kVectors = 0x00200000;
 constexpr uint32_t kReset = kVectors + 0x80;
 

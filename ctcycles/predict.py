@@ -1,9 +1,9 @@
-"""Hold the predictions of rule.py and fetch.py against the measured counts and name every miss.
+"""Hold the predictions of rule.py and fetch.py against the measured counts.
 
 Writes results/predictions.tsv. A row is one rule on one group of programs, on one target in one
-setting: how many counts it predicted, how many of them are wrong, and for which programs. rule.py
-speaks about memory that answers at once, fetch.py about every speed. Neither knows fetches that
-overlap, slower data memory or a cache.
+setting: how many counts it predicted, how many of them are wrong, and for which programs, or for
+how many if they are more than three. rule.py speaks about memory that answers at once, fetch.py
+about every speed. Neither knows fetches that overlap, slower data memory or a cache.
 
 Usage: python3 -m ctcycles.predict [--check]
 """
@@ -72,7 +72,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare with the committed table")
     options = parser.parse_args()
-    print("predicting every count, which takes about a minute", file=sys.stderr, flush=True)
+    print("predicting the counts, which takes about a minute", file=sys.stderr, flush=True)
     text = table()
     if not options.check:
         OUTPUT.write_text(text)

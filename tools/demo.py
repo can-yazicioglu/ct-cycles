@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Measure the main result: the codes that branch on a secret, on Ibex opentitan. Takes a minute or two.
 
-It takes one input for each of the two paths of a code, runs both with the mode off and on, and
-prints the counts. The machine code is stored in this repository, so no compiler for RISC-V is
-needed. What it prints is measured now, not read from results/. Then it compares every difference with
+It runs one input for each of the two paths of a code that are compared, with the mode off and on, and
+prints the counts of four codes. The machine code is stored in this repository, so no compiler for RISC-V
+is needed. What it prints is measured now, not read from results/. Then it compares every difference with
 the published one and fails if one differs.
 
 Usage: python3 tools/demo.py [cv32e40s | cv32e40s-unhardened-pc]

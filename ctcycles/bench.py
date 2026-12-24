@@ -23,10 +23,10 @@ class BenchFailed(Exception):
     pass
 
 
-def path_hash(path):
-    """The hash that the bench prints, computed from a path of the functional model."""
+def path_hash(addresses):
+    """The hash that the bench prints, computed from the addresses of a path."""
     value = 0xCBF29CE484222325
-    for address in path:
+    for address in addresses:
         for shift in (0, 8, 16, 24):
             value = (value ^ (address >> shift & 0xFF)) * 0x100000001B3 & 0xFFFFFFFFFFFFFFFF
     return f"{value:016x}"

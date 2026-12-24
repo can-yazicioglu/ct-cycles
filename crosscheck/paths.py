@@ -49,8 +49,8 @@ def first_inputs(cell, traces):
 def compared_paths(cell, traces):
     """Returns two paths A and B of a program, whose counts are compared.
 
-    A is the one with more conditional branches that are not taken. Returns None if all inputs share
-    one path.
+    A is the one with more conditional branches that are not taken, or that of the larger secret if both
+    have equally many. Returns None if all inputs share one path.
     """
     first_with = {}
     for position, trace in enumerate(traces):

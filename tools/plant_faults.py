@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Plant one fault at a time and see whether the check that is meant to catch it does.
 
-Each fault changes one place in a copy of this repository. The command next to it has to fail, and
+Each fault changes one file in a copy of this repository. The command next to it has to fail, and
 its output has to contain the words that name the reason, so that a check which fails for another
-reason does not count. Before that, the same command has to pass on a copy without a fault. A copy
-stays in build/faults only if its fault was not caught. Writes results/faults.tsv.
+reason does not count. Before that, the same command has to pass on a copy without a fault. The copy
+of a fault that was caught is deleted. Writes results/faults.tsv if all of them were caught.
 
-Usage: python3 tools/plant_faults.py [--check] [name ...]      (needs the packages in requirements.txt)
+Usage: python3 tools/plant_faults.py [--check] [name ...]      (the layer proof needs the packages in requirements.txt)
        python3 tools/plant_faults.py --table                   does the table belong to this list, and this list to the files?
 """
 import argparse
@@ -122,7 +122,7 @@ FAULTS = (
           "ctcycles/cores.py",
           swap('return "`define HAZARD3_CONFIG\\n"', 'return "`define HAZARD3_CONFIG .MUL_FAST(1),\\n"'),
           measured("cost", SMALL), "DIFFERENT"),
-    Fault("parity-wrong", "port", "CV32E40S gets a wrong parity bit with every answer.",
+    Fault("parity-wrong", "port", "CV32E40S gets a wrong parity bit on its port for instructions.",
           "rtl/core_port_cv32e40s.sv",
           swap(".instr_rvalidpar_i   (~instr_rvalid_i)", ".instr_rvalidpar_i   (instr_rvalid_i)"),
           measured("cost", "cv32e40s"), "alert"),
@@ -131,7 +131,7 @@ FAULTS = (
                '"cv32e40s": Target("cv32e40s", {"off": 0x19, "on": 0x18})'),
           measured("control", "cv32e40s"), "DIFFERENT"),
     # ---- the programs
-    Fault("wrong-level", "programs", "The builds for -O1 are compiled with the flags of -O2.",
+    Fault("wrong-level", "programs", "The builds of constant-time-mcu for -O1 get the flags of -O2.",
           "tools/make_corpus.py",
           swap('spec | {"extra": extra}', 'spec | {"extra": extra, "level": spec["level"].replace("-O1", "-O2")}'),
           f"{CORPUS_PYTHON} tools/make_corpus.py --check", "differs from the published one"),
@@ -155,16 +155,16 @@ FAULTS = (
           swap("value_secret = secret or not self.secret_bytes.isdisjoint(range(address, address + size))",
                "value_secret = secret"),
           tested("test_trace.Secrets"), "FAIL: test_a_path_depends_on_the_secret_exactly_where_a_branch_does"),
-    Fault("direction-forgotten", "model", "A path does not say which way a branch went.", "ctcycles/trace.py",
+    Fault("direction-forgotten", "model", "A path holds the executed addresses only.", "ctcycles/trace.py",
           swap("return tuple(s.instruction.address | s.taken for s in self.steps)",
                "return tuple(s.instruction.address for s in self.steps)"),
           measured("control", SMALL), "DIFFERENT"),
     # ---- the rule and its version for slower memory
-    Fault("alignment-forgotten", "rule", "The extra cycle for an instruction across two words is missing.",
+    Fault("alignment-forgotten", "rule", "The extra cycle for an instruction across two words is missing, except after the call.",
           "ctcycles/rule.py",
           swap("return cycles + (following is not None and crosses_a_word(following))", "return cycles"),
           tested("test_rule.OnePath"), "FAIL: test_a_wide_instruction_across_two_words"),
-    Fault("wrong-cost", "rule", "A branch that falls through costs 2 cycles on CV32E40S without PC hardening.",
+    Fault("wrong-cost", "rule", "With the mode off, a branch that falls through costs 2 cycles on CV32E40S without PC hardening.",
           "ctcycles/rule.py",
           swap('("cv32e40s-unhardened-pc", "off"): Costs(load=1, store=1, load_use=1, jump=2, taken=3, untaken=1,',
                '("cv32e40s-unhardened-pc", "off"): Costs(load=1, store=1, load_use=1, jump=2, taken=3, untaken=2,'),
@@ -218,7 +218,7 @@ FAULTS = (
           "crosscheck/results/counts.tsv", one_more(r"ct_csubq\.clang15-O1\t0\ti0\t"),
           SECOND, "1 of [0-9]+ differ"),
     # ---- the proof
-    Fault("circuit-leaves-early", "proof", "The circuit finishes at once when one factor is zero.",
+    Fault("circuit-leaves-early", "proof", "The circuit finishes at once when the second factor is zero.",
           "formal/prove.py",
           swap("    head, end = text.rsplit", '    text = text.replace("assign op_rdy = ", "assign op_rdy = '
                '!is_div && sign_preadj_done && ~|op_b_r || ")\n    head, end = text.rsplit'),
@@ -237,7 +237,7 @@ LAYERS = tuple(dict.fromkeys(fault.layer for fault in FAULTS))
 
 def copy_of(name, own_build):
     """A copy of the tracked files. The sources of the cores are shared, and the built models too
-    unless the fault would change them."""
+    unless the fault is in a file from which they are built."""
     folder = COPIES / name
     if folder.exists():
         shutil.rmtree(folder)

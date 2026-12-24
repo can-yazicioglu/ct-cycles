@@ -1,4 +1,4 @@
-"""The programs under test and their inputs, stored as data so that measuring needs no compiler."""
+"""The programs under test and their inputs, stored as data so that measuring needs no compiler for RISC-V."""
 import json
 from typing import NamedTuple
 
@@ -22,7 +22,7 @@ class Build(NamedTuple):
 
 
 class Program(NamedTuple):
-    """One distinct machine code. Several builds can give the same one."""
+    """One distinct machine code of a group. Several builds can give the same one."""
     name: str
     function: str    # the inputs of this function apply
     group: str

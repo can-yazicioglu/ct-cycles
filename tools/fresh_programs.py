@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Draw new random programs, measure them and compare every count with both rules.
+"""Draw new random programs, measure them and compare the counts with both rules.
 
-The random programs in programs/ come from one seed. Another seed gives programs that nothing in this
-repository has seen. The rule of rule.py is tried where memory answers at once, the replay of fetch.py
-at every memory speed. Fails if one of them misses a count, except the first on the core with a branch
-predictor, which it does not know.
+The random programs in programs/ come from one seed. Another seed gives other programs. The rule of
+rule.py is tried where memory answers at once, the replay of fetch.py at every memory speed. Fails if one
+of them misses a count, except the first on the core with a branch predictor, which it does not know.
 
 Needs clang-18 as well as the simulator. Usage: python3 tools/fresh_programs.py SEED [--count 20]
 """

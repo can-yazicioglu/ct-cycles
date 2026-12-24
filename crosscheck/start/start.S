@@ -1,8 +1,9 @@
 # Start-up program: calls one function several times and marks every call on the data bus.
 #
-# The test bench writes the parameter block before it releases the reset, and it reads everything it
-# has to know from the stores to the mark block. The same source serves both cores, only the number
-# of the control register that holds the timing mode differs (MODE_CSR, set by build.py).
+# The test bench writes the parameter block before it releases the reset, and the arguments before
+# every call. The stores to the mark block tell it how far the program is. The same source serves both
+# cores, only the number of the control register that holds the timing mode differs (MODE_CSR, set by
+# build.py).
 #
 # The layout constants are shared with sim/bench.cc.
 
@@ -40,7 +41,7 @@ vectors:
         j       trap
         .endr
 
-# Reset address: 0x80 behind the table. Ibex fixes this distance, the other core takes any address.
+# Reset address: 0x80 behind the start of the table. Ibex fixes this distance.
 reset:
         li      sp, STACK_TOP
         li      s0, MARKS

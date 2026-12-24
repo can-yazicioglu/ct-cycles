@@ -1,5 +1,5 @@
-"""Programs of a few lines of assembly: the costs of single instructions, the sweep of the rule, the
-controls and the operand tests. tools/make_assembly.py turns the text into machine code."""
+"""The short programs as assembly text: single instructions, the sweep of the rule, equal arms, random programs, controls and
+operand tests. tools/make_assembly.py turns the text into machine code."""
 import itertools
 import random
 
@@ -23,8 +23,7 @@ def by_width(width, short, long):
 # ---------------------------------------------------------------- the cost of single instructions
 
 def cost_programs():
-    """Each program is one instruction, or two that depend on each other, and a return. The empty
-    program gives the cost of the call itself."""
+    """Each program is up to four instructions and a return. The empty program is the return alone."""
     ret = compressed("c.jr ra")
     use, other = compressed("c.add a3, a2"), compressed("c.add a3, a1")
     here = {
@@ -42,7 +41,7 @@ def cost_programs():
         "multiply": [full("mul a2, a3, a1")],
         "multiply.used": [full("mul a2, a3, a1"), use],
     }
-    # A jump to a register that was written just before. The return after it is not reached.
+    # A jump to a register that one of the last two executed instructions wrote.
     frame = [compressed("c.addi sp, -16"), compressed("c.swsp ra, 12(sp)"), compressed("c.lwsp ra, 12(sp)")]
     move, jump_back = compressed("c.mv a5, ra"), compressed("c.jr a5")
     here |= {
@@ -62,8 +61,8 @@ def cost_programs():
 # ---------------------------------------------------------------- the sweep
 
 def sweep_programs():
-    """A branch on the secret that skips 0 to 8 single-cycle instructions. The widths of the branch,
-    of the skipped instructions and of the target decide what is word aligned."""
+    """A branch on the secret that skips 0 to 8 single-cycle instructions. The start address, the widths and the number of
+    skipped instructions decide what is word aligned."""
     out = {}
     for branch in (2, 4):
         for target in (2, 4):
@@ -84,7 +83,7 @@ PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": comp
          "D": full("divu a5, a2, a1"), "H": full("mulhu a5, a2, a1")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
           "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
-          # These hold a core up, so that it fetches far ahead of the instruction it executes.
+          # These hold most cores up, so that they fetch far ahead of the instruction they execute.
           "Lluu", "lulululululua", "DAA", "DH", "Da", "HHaH")
 AHEAD = 16  # half-words, more than any core here fetches ahead
 
@@ -92,8 +91,8 @@ AHEAD = 16  # half-words, more than any core here fetches ahead
 def arm_programs():
     """A branch on the secret between two arms that hold the same instructions, each with a jump at
     its end. The name says where the arm that falls through and the other arm begin, modulo 8. The
-    padding stands before the branch and after the jumps, so it adds nothing to one path only.
-    In the programs with "alike" at the end the same words stand after both arms, too."""
+    padding stands before the branch and after the jumps, so no path executes more of it than the
+    other. In the programs with "alike" at the end the same words stand after both arms, too."""
     nop, jump = compressed("c.nop"), compressed("c.j 1f")
     end = ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
 
@@ -122,12 +121,10 @@ RANDOM_SEED = 20261223
 
 
 def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
-    """Random programs. Pieces of additions, loads, stores and multiplications, with a
-    branch, a jump, a call or nothing after each. All of them lead forward. Half of the programs have
-    a loop around some pieces. Its counter ends it, unless a branch leaves it earlier.
-    The programs come in 27 styles: how long the pieces are, how many of the instructions are
-    narrow, and how often a loaded value is needed at once. Long narrow pieces with many stalls let a
-    core fetch as far ahead as it can."""
+    """Pieces of arithmetic, loads and stores, with a branch, a jump, a call or nothing after each. All of them lead forward.
+    About half of the programs have a loop around some pieces. Its counter ends it, unless a branch or a jump leaves it earlier.
+    The programs come in 27 styles: how long the pieces are, how many of the instructions are narrow, and how often a loaded value
+    is needed at once. While memory is fast, long narrow pieces with many stalls let a core fetch far ahead."""
     r = random.Random(seed)
 
     def body(name):
@@ -194,7 +191,7 @@ def random_programs(seed=RANDOM_SEED, count=RANDOM_PROGRAMS):
 # ---------------------------------------------------------------- controls
 
 def control_programs():
-    """Programs whose answer is known before they run."""
+    """Small programs for single effects, such as a branch with two equal arms or a division by the secret."""
     end = ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
     work, jump, nop = compressed("c.addi a2, 1"), compressed("c.j 1f"), compressed("c.nop")
 
@@ -208,15 +205,15 @@ def control_programs():
                                              compressed("c.jr ra")]),
         # A branch to the next instruction. Both ways execute the same instructions.
         "control.branch-to-next": ("decision", [compressed("c.beqz a0, 1f"), *end]),
-        # Two arms of three cycles each: one addition and one jump, or one addition and two nops.
+        # Two arms of three cycles each while memory answers at once: one addition and one jump, or one addition and two nops.
         "control.equal-arms": ("decision", arms(2)),
-        # The same arms with one nop more in the arm that falls through, or one or two fewer in the
-        # other. This is padding by the clock, for a core on which a taken branch costs more.
+        # The same arms with one or two nops fewer in the arm that the branch jumps to. This is padding by the clock, for a core
+        # on which a taken branch costs more.
         "control.padded-for-one": ("decision", arms(1)),
         "control.padded-for-two": ("decision", arms(0)),
         # One arm is padded with a branch that is always taken, as in the example branch-padding of
-        # Chroniton (github.com/anishathalye/chroniton). Then both paths pay for one taken branch, on
-        # every core on which a branch that falls through costs as much as a nop.
+        # Chroniton (github.com/anishathalye/chroniton). Then each path has one taken branch. While memory answers at once, both
+        # take the same time on every core on which a branch that falls through costs as much as a nop.
         "control.padded-with-a-branch": ("decision", [
             compressed("c.beqz a0, 2f"), work, full("beq x0, x0, 1f"), "1:", compressed("c.jr ra"),
             "2:", work, nop, compressed("c.jr ra")]),
@@ -246,7 +243,7 @@ ZKT = (*(n for n in REGISTER if n not in ("div", "divu", "rem", "remu")), *IMMED
 
 
 def operand_programs():
-    """One instruction on two secret operands. The next instruction needs the result at once."""
+    """One instruction whose register operands are secret. If it has a result, the next instruction needs it at once."""
     use = [compressed("c.xor a0, a1"), compressed("c.jr ra")]
     out = {f"operand.{n}": [full(f"{n} a0, a0, a1"), *use] for n in REGISTER}
     out |= {f"operand.{n}": [full(f"{n} a0, a0, {value}"), *use] for n, value in IMMEDIATE.items()}

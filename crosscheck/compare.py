@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare both ways line by line: every count of every input, and every verdict.
+"""Compare both ways line by line: every count that both have, and every verdict.
 
 results/ holds what the first way found, crosscheck/results/ what the second one found. README.md in
 this folder says what the two share. This script needs neither simulator. It fails if a line is missing

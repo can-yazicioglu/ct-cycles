@@ -31,7 +31,7 @@ ASSEMBLER = ("clang", "--target=riscv32-unknown-elf", "-march=rv32imc_zicsr", "-
 
 
 def run(command, log=None):
-    """Runs a command and keeps what it prints in a file."""
+    """Runs a command. What it prints is kept if a file is named."""
     result = subprocess.run([str(part) for part in command], capture_output=True, text=True)
     if log:
         log.write_text(result.stdout + result.stderr)

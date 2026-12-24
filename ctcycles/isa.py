@@ -1,4 +1,5 @@
-"""A functional model of RV32IMC. It knows what an instruction does, never how long it takes.
+"""A functional model of RV32IMC without `fence`, `ecall` and `ebreak`. It knows what an instruction does,
+never how long it takes.
 
 The model gives the instruction traces on which the cost rule works, so the rule cannot see a
 cycle count. The same traces are compared with the addresses that every simulated core retires.
@@ -172,10 +173,9 @@ def _decode_compressed(half, address):
 class Step(NamedTuple):
     """One executed instruction, where it went on, and whether it was a branch that was taken.
 
-    A branch to the next instruction ends at the same address either way, but costs differently,
-    so the direction is recorded and not derived from the address. The operand is secret when the
-    compared, multiplied or divided values, or the address of a load or store, were computed from
-    a secret."""
+    A branch to the next instruction ends at the same address either way, but can cost differently,
+    so the direction is recorded and not derived from the address. `secret` says whether a source
+    register was computed from a secret. For a store only the register of the address counts."""
     instruction: Instruction
     next: int
     taken: bool
@@ -191,8 +191,8 @@ class Machine:
     """Registers and memory of one hart, laid out like the memory of the test bench.
 
     Next to every register and every byte of memory it keeps one bit that says whether the value
-    was computed from a secret. The bit follows the data. It does not follow a branch: a value that
-    a branch on a secret chose is not marked. Such branches are what the caller looks for."""
+    was computed from a secret. The bit follows the data. It does not follow a branch: what one arm
+    takes from public values is not marked. Branches on a secret are what the caller looks for."""
 
     def __init__(self, segments):
         self.memory = bytearray(layout.RAM_SIZE)

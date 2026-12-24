@@ -8,7 +8,7 @@ from array import array
 from dataclasses import dataclass
 
 WORD = 0xFFFFFFFF
-RETURN_ADDRESS = 0xFFFFFFF0  # not a valid instruction address, reaching it ends the call
+RETURN_ADDRESS = 0xFFFFFFF0  # no code is there, and reaching it ends the call
 
 
 class IllegalInstruction(Exception):
@@ -83,7 +83,7 @@ ARITHMETIC = {
     "remu": lambda a, b: a % b if b else a,
 }
 
-# Forms with an immediate operand, which is extended by its sign to 32 bits in all of them.
+# Forms with an immediate operand. All but the shifts extend it by its sign to 32 bits.
 WITH_IMMEDIATE = {
     "addi": "add", "slli": "sll", "slti": "slt", "sltiu": "sltu", "xori": "xor", "srli": "srl",
     "srai": "sra", "ori": "or", "andi": "and",

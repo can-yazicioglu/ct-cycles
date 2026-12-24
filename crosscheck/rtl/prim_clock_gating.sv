@@ -1,7 +1,7 @@
 // Clock gate of Ibex for a simulation in which the core never sleeps.
 //
-// Ibex uses this cell once, to stop its clock while it waits for an interrupt. The test bench makes
-// sure that this does not happen, so the clock can pass at all times.
+// In this configuration Ibex uses the cell once, to stop its clock while it waits for an interrupt. The
+// test bench makes sure that this does not happen, so the clock can pass at all times.
 
 module prim_clock_gating #(
   parameter bit NoFpgaGate    = 1'b0,

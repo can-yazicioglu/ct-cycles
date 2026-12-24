@@ -1,12 +1,12 @@
-"""Measure groups of programs on every target, in every mode and with every memory speed.
+"""Measure groups of programs on the targets of cores.py.
 
-For each group and target this writes one table to results/. A row is one path of one program,
-that is the executed instructions with the direction of every branch, and a cell holds the cycles
-that this path takes.
-Before a count is written, three things are checked: every run gave the right outputs, the core
-retired exactly the path of the functional model, and all inputs with the same path took the same
-number of cycles. The last one does not hold for the groups `control` and `operand`, which have
-instructions that take longer for some operands.
+This writes one table to results/ for each group and each target that runs it. A row is one path of
+one program, that is the executed instructions with the direction of every branch. A column is one
+mode at one memory speed, and a cell holds the cycles that this path takes.
+Before a count is written, every run has to give the right outputs, the core has to execute exactly
+the instructions of the path, and all inputs that were run on a path have to take the same number of
+cycles. The last one does not hold for the groups `control` and `operand`, which have instructions
+that take longer for some operands.
 
 Usage: python3 -m ctcycles.measure [--groups corpus barrier ...] [--targets ibex-small ...]
        python3 -m ctcycles.measure --check [...] [--waits 0 ...] [--seed 1]   compare with the committed tables
@@ -23,12 +23,13 @@ RESULTS = programs.ROOT / "results"
 WAITS = (0, 1, 2, 3)
 # The operand programs ask about single instructions, so one memory speed is enough.
 WAITS_OF = {group: (0,) if group == "operand" else WAITS for group in programs.GROUPS}
-# Here two inputs with the same path may take different times, because of a division or an address that is not aligned.
+# Here two inputs with the same path may take different times, because of a division, `mulh`, `mulhsu` or an address that is
+# not aligned.
 OPERANDS_COUNT = ("control", "operand")
 
 
 class Path(NamedTuple):
-    """One sequence of executed instructions of a program, with the inputs that lead to it."""
+    """The executed instructions of a program with the direction of every branch, and the inputs that lead to them."""
     number: int
     inputs: tuple
     steps: tuple
@@ -75,8 +76,8 @@ def cells_from(listing, functions):
 
 def runs_of(cell, target_name):
     """The runs of a cell, as the inputs of their calls. There is one run for each input. For a warm cache there is one for
-    the first two inputs of every path, and it begins with rounds in which every path has its turn, so that the cache also
-    holds what the other secrets have left."""
+    each of the first two inputs of every path, and it begins with rounds in which every path has its turn, so that the cache
+    also holds what the other secrets have left."""
     target = cores.TARGETS[target_name]
     if not target.warm_up:
         return bench.repeat(cell.function.inputs, target_name)
@@ -88,8 +89,8 @@ def runs_of(cell, target_name):
 
 def counts(cells, jobs, outcomes, settled=True):
     """The cycles of the last call of every run, by (program, start, path). Several values mean that inputs with the same
-    path took different times. Every call has to follow the path of its input. If the counts have to be `settled`, the last
-    two calls of a run must not differ."""
+    path took different times. Every call has to execute the instructions of the path of its input. If the counts have to be
+    `settled`, the last two calls of a run must not differ."""
     expected = {}  # (program, start, input) to the path of the model, with its hash as the bench computes it
     for cell in cells:
         for path in cell.paths:
@@ -182,7 +183,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="start every register at a random value")
     options = parser.parse_args()
     if not options.check and (options.seed or options.waits):
-        parser.error("the committed tables hold every memory speed and start from zero, so add --check")
+        parser.error("a table is written for all its memory speeds and with registers that start at zero, so add --check")
     status = 0
     for group in options.groups:
         waits = [w for w in WAITS_OF[group] if not options.waits or w in options.waits]
