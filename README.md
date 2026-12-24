@@ -6,7 +6,7 @@
 
 **Answer.** Four versions of clang made 98 different machine codes from 17 small functions (a code is one compiled form of a function) and put a branch on a secret into 31 of them. On the open core [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, the mode (`data_ind_timing`) **exposes this branch in 14 of the 31**: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states, and in 3 in neither. So a timing test in one state does not cover the other. The mode is not at fault. With it a branch costs the same, taken or not, and what shows is the difference between the work on its two sides. With the mode off a branch that is not taken costs less, and in the 14 this makes up for that difference exactly.
 
-This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait states) and functions on a word boundary. No other setting measured here exposes more codes.
+This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait states) and functions on a word boundary. lowRISC runs its own test of the mode on such a system. No other setting measured here exposes more codes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figure-dark.svg">

@@ -14,6 +14,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), The rule as a formula, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait states) and functions on a word boundary.
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
+- lowRISC runs its own test of the mode on such a system.
+  - Evidence: [docs/sources.md](sources.md), Branches and the timing mode of these cores, [docs/settings.md](settings.md)
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
 - In other settings the numbers change (docs/settings.md). Of the 31 codes the mode exposes and hides this many:
@@ -184,7 +186,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [results/corpus/](../results/corpus)
 - In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
-- With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3).
+- With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3).
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting
 - On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py)

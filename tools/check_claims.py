@@ -487,6 +487,8 @@ CLAIMS = [Claim(*c) for c in (
      "difference exactly.", "docs/rule.md, The rule as a formula, tests/test_rule.py, AsAFormula"),
     ("README.md", "This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait "
      "states) and functions on a word boundary.", "ctcycles/cores.py, docs/method.md, The system"),
+    ("README.md", "lowRISC runs its own test of the mode on such a system.",
+     "docs/sources.md, Branches and the timing mode of these cores, docs/settings.md"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", f"**In other settings the numbers change** (docs/settings.md). Of the {MAIN['codes']} codes the mode exposes and hides this "
@@ -695,8 +697,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"In {WAY['codes'] - WAY['codes that never move']} of the {WAY['codes']} codes the mode raises it in all "
      f"{len(SETTINGS)} settings. In the other {WAY['codes that never move']} the two paths take the same time in every setting."
      if ALWAYS_UP else "NOT TRUE", f"{NUMBERS}, way of the mode, tests/test_report.py, OneWay"),
-    ("docs/settings.md", f"With no, one or two extra cycles per fetch, each of the {WARM['counts']} counts of the corpus is the one with "
-     f"the cache off and fast memory, and the field is {one(four_numbers(setting('ibex-opentitan-warm-cache', wait)) for wait in range(3))}."
+    ("docs/settings.md", f"With up to two extra cycles per fetch, served one by one, each of the {WARM['counts']} counts of the corpus "
+     "is the one with the cache off and fast memory. The field is "
+     f"{one(four_numbers(setting('ibex-opentitan-warm-cache', wait)) for wait in range(3))}."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting"),
     ("docs/settings.md", "On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call "
      "can depend on the call before it.", "tests/test_bench.py"),

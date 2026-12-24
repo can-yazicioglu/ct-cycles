@@ -1,6 +1,6 @@
 # How stable are the answers?
 
-"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. Memory without extra cycles is an ideal, although the example system in the Ibex repository has it by default (`examples/simple_system`). The design of OpenTitan's chip keeps the code in slower memory ([sources](sources.md#documents)).
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. The example system in the Ibex repository has such memory by default (`examples/simple_system`), and lowRISC runs its test of the mode there on this configuration ([`dit_test`](sources.md#branches-and-the-timing-mode-of-these-cores)). For a chip it is an ideal. The design of OpenTitan's chip keeps the code in slower memory ([sources](sources.md#documents)).
 
 ## Memory speed and core
 
@@ -24,7 +24,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 26→26 (2/2) |
 | 3 | 26→26 (2/2) |
 
-**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With no, one or two extra cycles per fetch, each of the 820 counts of the corpus is the one with the cache off and fast memory, and the field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
+**Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off, it makes a branch that falls through one cycle slower.
 
