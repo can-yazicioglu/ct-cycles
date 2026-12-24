@@ -400,6 +400,15 @@ def division(target, mode):
     return {1: "{0}", 2: "{0} or {1}"}.get(len(counts), "{0} to {1}").format(min(counts), max(counts))
 
 
+def cycles_of_a_division():
+    """On both configurations of Ibex with the mode off, for the divisor zero and for others. An addition takes one cycle."""
+    found = set()
+    for target, column in ("ibex-small", "none.0"), ("ibex-opentitan", "off.0"):
+        counts = {r["program"]: r[column] for r in rows(f"operand/{target}.tsv") if r["start"] == "0"}
+        found.add(tuple(int(n) - int(counts["operand.add"]) + 1 for n in counts["operand.div"].split(",")))
+    return one(found)
+
+
 def elsewhere(target, wait, codes, word):
     """What the mode does in another setting to the codes that it exposes or hides in the main one."""
     return S["main result elsewhere"][f"{target}, {wait} wait states"][f"the {codes}"][word]
@@ -795,6 +804,10 @@ CLAIMS = [Claim(*c) for c in (
      "`opentitan` and on CV32E40S.", f"{NUMBERS}, instructions with more than one count"),
     ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
      "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
+    ("docs/promises.md", "The manual of Ibex gives a division {0} cycles for the divisor zero and {1} otherwise "
+     "(`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall "
+     "cycles says 1 and 37, where {2} and {3} would fit (`pipeline_details.rst`).".format(
+         *cycles_of_a_division(), *(n - 1 for n in cycles_of_a_division())), "results/operand/, the manual at the pinned commit"),
     ("docs/promises.md", f"{S['operand pairs']} pairs are a sample.", "ctcycles/assembly.py"),
     ("docs/promises.md", "With memory that answers at once and at start address 0 modulo 4, a call takes "
      f"{division('ibex-opentitan', 'off')} cycles on Ibex `opentitan` with the mode off and always "

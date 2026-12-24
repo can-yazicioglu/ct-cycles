@@ -306,6 +306,8 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), instructions with more than one count
 - Of the 50 instructions, each one on the Zkt list has one count on every core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.
   - Evidence: [tests/test_report.py](../tests/test_report.py)
+- The manual of Ibex gives a division 2 cycles for the divisor zero and 37 otherwise (`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall cycles says 1 and 37, where 1 and 36 would fit (`pipeline_details.rst`).
+  - Evidence: [results/operand/](../results/operand), the manual at the pinned commit
 - 300 pairs are a sample.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py)
 - With memory that answers at once and at start address 0 modulo 4, a call takes 7 or 42 cycles on Ibex `opentitan` with the mode off and always 42 with it on, on CV32E40S with PC hardening 8 to 40 and always 40.
