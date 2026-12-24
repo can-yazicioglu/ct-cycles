@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Compare both ways line by line: every count and every verdict that both have.
+"""Compare both ways: every count and every verdict of the second one with those of the first.
 
 results/ holds what the first way found, crosscheck/results/ what the second one found. README.md in
-this folder says what the two share. This script needs neither simulator. It fails if a line is missing
-on one side. Left out are the verdicts for overlapping fetches without an extra cycle, because that is the
-same setting as one fetch at a time.
+this folder says what the two share. This script needs neither simulator. It fails if one of them is
+missing or different.
 """
 import sys
 from pathlib import Path

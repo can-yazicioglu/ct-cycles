@@ -83,7 +83,7 @@ PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": comp
          "D": full("divu a5, a2, a1"), "H": full("mulhu a5, a2, a1")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
           "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
-          # These hold a core up. With some of them Ibex opentitan fetches further ahead than with the others.
+          # These hold most cores up. With those that divide Ibex opentitan fetches further ahead than with any other shape.
           "Lluu", "lulululululua", "DAA", "DH", "Da", "HHaH")
 AHEAD = 16  # half-words, more than any core here fetches ahead
 

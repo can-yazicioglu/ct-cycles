@@ -26,7 +26,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 
 **Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
 
-**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off and fast memory, it makes a branch that falls through one cycle slower.
+**CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off and fast memory, a branch that falls through costs two cycles with it and one without it ([costs](rule.md#the-costs)).
 
 | Extra | With PC hardening | Without it |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ A cell is one code at one start address. In how many of the 62 cells that branch
 | Hazard3 without a branch predictor | 30 | 55 | 50 | 50 |
 | Hazard3 with a branch predictor | 34 | 55 | 50 | 50 |
 
-With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. At every speed in this table all differences of this Hazard3 are those of Ibex `opentitan` with the mode off, with the fetches one by one. With the predictor, the count is that of the third call with the same secret.
+With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. At every speed in this table the cells have the same differences on this Hazard3 as on Ibex `opentitan` with the mode off and the fetches one by one. With the predictor, the count is that of the third call with the same secret.
 
 ## The start address
 
@@ -97,7 +97,7 @@ CV32E40S:
 - With a warm cache the field is 16→27 (12/1) for up to two extra cycles per fetch, as with fast memory.
 - In no setting does the mode move a difference down, and in every setting at least 21 of the 31 codes differ with the mode on.
 - With the cache off and one to three extra cycles per fetch, one by one, the mode hides more codes than it exposes. The most are 9 against 1, on Ibex `opentitan` with one extra cycle.
-- Two of the three codes that differ in none of the 22 settings at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.
+- Two of the three codes that differ in none of the 22 settings at 0 do so here with one extra cycle per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the cache and the mode off, and on Hazard3.
 
 ## The functions
 

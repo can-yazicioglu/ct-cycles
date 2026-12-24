@@ -185,6 +185,10 @@ def ends_of(values):
     return min(values), max(values)
 
 
+def either(values):
+    return " or ".join(map(str, values))
+
+
 def one(values):
     """The value on which all of them agree."""
     (value,) = set(values)
@@ -536,7 +540,7 @@ CLAIMS = [Claim(*c) for c in (
      "work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the "
      f"{MAIN['hidden']}, the work on both sides takes equally long.",
      "docs/rule.md, The costs, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
-    ("README.md", f"The core is the open Ibex in its `opentitan` configuration, simulated from its source code. In the {MAIN['exposed']} the "
+    ("README.md", f"The core is the open Ibex in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the {MAIN['exposed']} the "
      f"total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the {MAIN['hidden']} only while it is "
      f"off. In {MAIN['both']} it depends on the secret in both states, and in another {MAIN['none']} in neither. So a timing test in one "
      "state does not cover the other.", f"{NUMBERS}, main result, ctcycles/cores.py"),
@@ -576,7 +580,7 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", "The manual makes its promises for single instructions (docs/promises.md), and they help.",
      "docs/promises.md, The promises in short"),
-    ("README.md", "Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, "
+    ("README.md", "Each line is one machine code, and lines that would cover each other lie side by side. The height is the extra time, "
      "in cycles, of the path on which more branches fall through, that is, are not taken (exact definition, also for the "
      f"{MORE_PATHS} codes with more than two paths).",
      "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two paths"),
@@ -657,7 +661,7 @@ CLAIMS = [Claim(*c) for c in (
      "times in a call was enough, for keys on an Xtensa microcontroller (A. Cinal) and for the password of the boot loader on MSP430 "
      "(T. Goodspeed, 2008).",
      "docs/method.md, Threat model and limits, docs/sources.md, Compilers, Balanced branches"),
-    ("README.md", "The observer here sees only the total time of a call (start-to-end timing).", "docs/method.md, Threat model and limits"),
+    ("README.md", "The observer here sees only the total time of a call (start-to-end timing), exact to the cycle.", "docs/method.md, Threat model and limits"),
     ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
      "not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security "
      "level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
@@ -853,8 +857,8 @@ CLAIMS = [Claim(*c) for c in (
      "depends on it:", "results/verdicts.tsv"),
     ("docs/settings.md", f"With fast memory a taken branch costs {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on Hazard3 "
      "without its branch predictor, as on Ibex `opentitan` with the mode off, and "
-     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. At every speed in this table all differences of this Hazard3 are those "
-     "of Ibex `opentitan` with the mode off, with the fetches one by one.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
+     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. At every speed in this table the cells "
+     "have the same differences on this Hazard3 as on Ibex `opentitan` with the mode off and the fetches one by one.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
     ("docs/settings.md", "A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
@@ -875,12 +879,12 @@ CLAIMS = [Claim(*c) for c in (
      f"exposes. The most are {EXTREME['hidden']} against {EXTREME['exposed']}, on Ibex `opentitan` with one extra cycle."
      if MORE_HIDDEN_AT_2 and EXTREME == setting("ibex-opentitan", 1, start=2) else "NOT TRUE", f"{NUMBERS}, start 2 by setting"),
     ("docs/settings.md", f"Two of the three codes that differ in none of the {len(SETTINGS)} settings at 0 do so here with one extra cycle "
-     "per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the mode off and on Hazard3.",
+     "per fetch, one by one: `ct_table_scan` at `Os` and `Oz`, on Ibex `opentitan` with the cache and the mode off, and on Hazard3.",
      "tests/test_report.py, OneWay, results/corpus/"),
     ("docs/settings.md", "The oldest version makes {} of the {} codes, and no other version makes any of these. It branches in "
-     "{} of the {} functions. The newer ones do so in {} or {}:".format(
+     "{} of the {} functions. The newer ones do so in {}:".format(
          OLDEST["of no other compiler"], MAIN["codes"], OLDEST["functions"], S["functions"],
-         *sorted({found["functions"] for found in NEWER})), f"{NUMBERS}, main result by compiler"),
+         either(sorted({found["functions"] for found in NEWER}))), f"{NUMBERS}, main result by compiler"),
     ("docs/settings.md", f"The corpus has {S['cells']} cells of a code and a start address. In "
      f"{S['cells that branch on a secret']} of them the path, that is the sequence of executed instructions, depends on the "
      "secret.", NUMBERS),
@@ -934,7 +938,7 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/promises.md", f"Of the {S['instructions tried']} instructions, each one on the Zkt list has one count on every "
      "core, except `mulh` and `mulhsu` on Hazard3 without its fast multiplier, as its manual says.", "tests/test_report.py"),
     ("docs/promises.md", "With two bits per cycle the manual gives them 18 or 19 cycles (`instruction_timings.adoc`), and the "
-     "simulation {} or {}.".format(*ON_HAZARD3), "results/operand/hazard3-default.tsv, the manual at the pinned commit"),
+     f"simulation {either(ON_HAZARD3)}.", "results/operand/hazard3-default.tsv, the manual at the pinned commit"),
     ("docs/promises.md", "The manual of Ibex gives a division {0} cycles for the divisor zero and {1} otherwise "
      "(`instruction_decode_execute.rst`), and so does the simulation of both configurations with the mode off. Its table of stall "
      "cycles says 1 and 37, where {2} and {3} would fit (`pipeline_details.rst`).".format(
@@ -1096,7 +1100,7 @@ def list_of_claims():
     """A list and no table, because a phone does not show the end of a wide table."""
     lines = ["# Claims and their evidence", "",
              "Every claim is in the file named above it, word for word. Most measured numbers in the claims are filled in from the results. "
-             "`python3 tools/check_claims.py` checks this, and that these files hold no other number in digits, except in code, in "
+             "`python3 tools/check_claims.py` checks this and the tables, and that these files hold no other number in digits, except in code, in "
              "names, in versions and in units. The script also writes this list. After the name of a file comes the place in "
              "it that is meant, such as a heading, a key, a test or a function.", ""]
     for name in dict.fromkeys(c.file for c in CLAIMS):

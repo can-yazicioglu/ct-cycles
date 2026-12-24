@@ -24,7 +24,7 @@ A line is one path of one program: the executed instructions and the direction o
 | `differences.tsv` | for each code of `corpus` that branches on a secret: the difference between two paths with the mode off and on. Where a code has more paths, these are the paths of two chosen secrets. The last column holds one of the words below |
 | `repairs.tsv` | for each build that branches: what each repair does to it |
 | `predictions.tsv` | how many counts the rule and the replay predict, and how many of them are wrong |
-| `summary.json` | single numbers, by name. [check_claims.py](../tools/check_claims.py) compares them with the text |
+| `summary.json` | single numbers, by name. The pages use many of them |
 | `origin.tsv` | for each build of `ct_add128`, plain, with the empty barrier and rewritten: the decisions in the intermediate code and the branches in the machine code |
 | `faults.tsv` | the planted faults and what happened to them |
 | `formal.json` | the answers of the proof. `FAIL` is the expected answer for `mulh` and `mulhsu`, with operands that show it |

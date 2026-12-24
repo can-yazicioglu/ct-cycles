@@ -77,7 +77,7 @@ Most codes that branch on a secret have two paths, and the difference is the cou
 - Not every count has a second way. Where the second simulator does not reach, most have the predictions of [rule.md](rule.md). Some have one way only, for example single divisions and loads at an address that is not aligned.
 - [formal/](../formal) proves a statement about all operands where a simulation can only try some, see [promises.md](promises.md).
 - [tools/plant_faults.py](../tools/plant_faults.py) plants one fault at a time, on eight layers from the test bench to the proof, and checks that the check named for it fails, and for the right reason. The answers are in [results/faults.tsv](../results/faults.tsv).
-- [tools/check_claims.py](../tools/check_claims.py) looks up the statements of the README, and every number in digits in these pages except [sources.md](sources.md), in a list of claims. Numbers in code, in names, in versions and in units are left out. It fills in most of the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.
+- [tools/check_claims.py](../tools/check_claims.py) looks up the statements of the README, and every number in digits in these pages except [sources.md](sources.md), in its list of claims and tables. Numbers in code, in names, in versions and in units are left out. It fills in most of the measured numbers from the results. [claims.md](claims.md) shows the list with the evidence for each claim.
 
 ## Threat model and limits
 

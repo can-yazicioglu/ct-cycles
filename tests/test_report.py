@@ -136,13 +136,13 @@ class EqualArms(unittest.TestCase):
 
 
 class OneWay(unittest.TestCase):
-    """In the 22 settings of docs/settings.md the mode never makes the path of a code on which more branches fall through faster,
+    """The corpus in the 22 settings of docs/settings.md: the mode never makes the path on which more branches fall through faster,
     compared with the other one."""
 
     def test_no_difference_goes_down(self):
         """At 0 modulo 4 the mode raises it in every setting, except in three codes, where it stays at zero. At 2 modulo 4 two of
-        these are different on Ibex with one extra cycle per fetch, one by one, and there the mode raises it to zero. One
-        difference of another code stays where it is."""
+        these are different on Ibex opentitan with the cache off and one extra cycle per fetch, one by one. There the mode raises
+        it to zero. One difference of another code stays where it is."""
         still, others, stays = Counter(), {}, []
         for row in rows("differences.tsv"):
             off, on = int(row["off"]), int(row["on"])
