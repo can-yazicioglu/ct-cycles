@@ -59,7 +59,7 @@ class OnePath(unittest.TestCase):
             rule.predict(path((4, "divu", False), (2, "jalr", False)), OFF)
 
 
-class OneLine(unittest.TestCase):
+class AsAFormula(unittest.TestCase):
     """The difference between two paths with equally many branches is w - k*m with the mode off and w + c with it on, see
     docs/rule.md. Compared with the measured differences."""
 
@@ -92,6 +92,16 @@ class OneLine(unittest.TestCase):
                 if (target, cell.start, report.word(*found)) == (report.MAIN, 0, "exposed"):
                     exposed[w, m] += 1
         self.assertEqual(exposed, {(1, 1): 7, (4, 4): 7})
+
+    def test_the_exposed_code_whose_branches_skip_more_than_one_instruction(self):
+        cell = next(c for c in report.branching(0) if c.program.name == "ct_cmovznz_u64.clang15-O2")
+        skipped = [[i.name for i in instructions] for instructions in report.skipped_by_secret_branches(cell).values()]
+        self.assertEqual(skipped, [["add"]] + 3 * [["addi", "jal"]])
+        _, jumps = pairs.pair_of(cell)
+        self.assertEqual([rule.crosses_a_word(following) for _, following in self.branches(jumps)], [False, True, True, True])
+        for mode, cycles in (("off", (4, 4)), ("on", (6, 5))):
+            costs = rule.COSTS[report.MAIN, mode]
+            self.assertEqual((costs.untaken + costs.alu + costs.jump, costs.taken + 1 + costs.alu), cycles)
 
 
 @unittest.skipUnless(shutil.which("clang-18"), "clang-18 is not installed")

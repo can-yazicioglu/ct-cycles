@@ -8,7 +8,8 @@ cycle if the instruction it goes on with is 32 bits wide and not word aligned, b
 instruction lies in two words. And an instruction waits for a register that was written just before.
 
 The timing mode changes two things. A branch that is not taken costs as much as a taken one, and it
-fetches anew too, at the instruction right after it.
+fetches anew too, at the instruction right after it. It also gives every division its longest time, but
+this rule refuses divisions.
 """
 from typing import NamedTuple
 
