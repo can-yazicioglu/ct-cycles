@@ -82,7 +82,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo
-- The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures everything again (about half an hour).
+- The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures everything again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system, Threat model and limits

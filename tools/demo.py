@@ -3,12 +3,12 @@
 
 It takes one input for each of the two paths of a code, runs both with the mode off and on, and
 prints the counts. The machine code is stored in this repository, so no compiler for RISC-V is
-needed. What it prints is measured now, not read from results/. It fails if the numbers of codes are
-not those in results/summary.json.
+needed. What it prints is measured now, not read from results/. Then it compares every difference with
+the published one and fails if one is another.
 
 Usage: python3 tools/demo.py [cv32e40s | cv32e40s-unhardened-pc]
 """
-import json
+import csv
 import sys
 from collections import Counter
 from pathlib import Path
@@ -27,6 +27,13 @@ def gap(difference):
     return "same time" if difference == 0 else f"{abs(difference)} apart"
 
 
+def published(target):
+    """The difference of every code with the mode off and on, in the setting of the demo."""
+    with open(measure.RESULTS / "differences.tsv", newline="") as table:
+        return {line["program"]: (int(line["off"]), int(line["on"])) for line in csv.DictReader(table, delimiter="\t")
+                if (line["target"], line["wait"], line["start"]) == (target, "0", "0")}
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else "ibex-opentitan"
     if target not in TARGETS:
@@ -40,10 +47,11 @@ def main():
         [next(i for i in cell.function.inputs if i.name == path.inputs[0]) for path in pair], target))
             for cell, pair in compared]
     counted = {mode: iter(bench.run(target, mode, 0, jobs)) for mode in ("off", "on")}
-    words, shown = Counter(), {}
+    words, shown, differences = Counter(), {}, {}
     for cell, _ in compared:
         found = {mode: [next(runs).calls[-1].cycles for _ in range(2)] for mode, runs in counted.items()}
         off, on = (found[mode][0] - found[mode][1] for mode in ("off", "on"))
+        differences[cell.program.name] = off, on
         words[report.word(off, on)] += 1
         shown[cell.program.name] = [f"{a} and {b}, {gap(a - b)}" for a, b in found.values()]
     print(f"\n{TARGETS[target]}, memory that answers at once, code on a word boundary.")
@@ -54,16 +62,16 @@ def main():
         off, on = shown[name]
         print(f"{name:30}{off:24}{on}")
     total = sum(words.values())
-    print(f"\nThe published differences of all {total} are in results/differences.tsv, in the lines with {target}, wait 0 and start 0.\n"
+    others = differences.items() ^ published(target).items()
+    if others:
+        raise SystemExit("These are not the differences in results/differences.tsv: " + ", ".join(sorted({name for name, _ in others})))
+    print(f"\nAll {total} differences are those in results/differences.tsv, in the lines with {target}, wait 0 and start 0.\n"
           "A code has the name of the first build that gives it.")
     result = {"codes": total, **{name: words[name] for name in ("exposed", "hidden", "none")}}
     result["both"] = total - sum(words[name] for name in ("exposed", "hidden", "none"))
     print("Of {codes} machine codes, {both} differ in both states, {exposed} only with the mode on, {hidden} only with it off, "
           "and {none} in neither.\n"
           "The mode exposes the branch in {exposed} of the {codes} and hides it in {hidden}.".format_map(result))
-    committed = json.loads((measure.RESULTS / "summary.json").read_text())["start 0 by setting"]
-    if not result.items() <= committed[f"{target}, 0 wait states"].items():
-        raise SystemExit("These are not the numbers in results/summary.json.")
 
 
 if __name__ == "__main__":

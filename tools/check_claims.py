@@ -605,7 +605,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
     ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo`. No compiler for RISC-V is needed:", "Makefile, demo"),
-    ("README.md", "The demo builds Ibex and measures the codes of the figure again, in one to two minutes. `make check` runs "
+    ("README.md", "The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
+     "minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only "
      "Python. `make verify` measures everything again (about half an hour).", "tools/demo.py, Makefile"),
     ("README.md", "This simulates published source code with a simple model of the memory. It says "
