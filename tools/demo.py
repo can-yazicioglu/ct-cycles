@@ -53,8 +53,9 @@ def main():
     for name in SHOWN:
         off, on = shown[name]
         print(f"{name:30}{off:24}{on}")
-    print("\nThe differences of all are in results/differences.tsv. A code has the name of the first build that gives it.")
     total = sum(words.values())
+    print(f"\nThe published differences of all {total} are in results/differences.tsv, in the lines with {target}, wait 0 and start 0.\n"
+          "A code has the name of the first build that gives it.")
     result = {"codes": total, **{name: words[name] for name in ("exposed", "hidden", "none")}}
     result["both"] = total - sum(words[name] for name in ("exposed", "hidden", "none"))
     print("Of {codes} machine codes, {both} differ in both states, {exposed} only with the mode on, {hidden} only with it off, "
