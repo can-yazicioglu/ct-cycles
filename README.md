@@ -27,7 +27,7 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
-With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)).
+With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines every path falls through equally often, so no difference appears.
 
 - **If both took the same time before, the branch is now exposed**, as in the example. The equal times are a coincidence of this core and this memory.
 - **If that path was ahead by exactly what it loses, the branch is now hidden.** In the 3 hidden codes this is a coincidence, too. It ends at another address, with slower memory and no cache, or if the C code is written a little differently ([docs/rule.md](docs/rule.md#when-the-mode-hides-a-branch)). It is no coincidence if both arms hold the same instructions with the same waits, end with a jump and lie at the right addresses. No code here has such arms.

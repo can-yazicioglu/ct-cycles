@@ -477,6 +477,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"With the mode off, a branch costs {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. The mode "
      "removes this advantage, so the path on which the branch falls through gets slower, compared with the other path (exact rule).",
      f"docs/rule.md, The costs, {NUMBERS}, way of the mode"),
+    ("README.md", f"In the {MAIN['none']} codes with dashed lines every path falls through equally often, so no difference appears.",
+     "docs/method.md, The difference between two paths, tests/test_report.py, OneWay"),
     ("README.md", "**If both took the same time before, the branch is now exposed**, as in the example.",
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", "If that path was ahead by exactly what it loses, the branch is now hidden.",
