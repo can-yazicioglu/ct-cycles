@@ -511,7 +511,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting, start 2 by setting"),
     ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode "
-     f"on. In every one of them the mode also makes the mean difference over all {MAIN['codes']} larger (from "
+     f"on. In every one of them the mode also raises the mean size of the {MAIN['codes']} differences, taken without their sign (from "
      "{:.1f} to {:.1f} cycles in the setting of the figure).".format(*MEANS["ibex-opentitan", "0", "0"]) if LARGER_IN_THE_MEAN else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting, results/differences.tsv"),
     ("README.md", f"The other {S['machine codes'] - MAIN['codes']} codes take the same time for every secret.",
@@ -749,10 +749,11 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("docs/settings.md", f"At least {min(v['differ on'] for v in SETTINGS)} of the {MAIN['codes']} codes differ with the mode on.",
      f"{NUMBERS}, start 0 by setting"),
-    ("docs/settings.md", "In the mean the mode makes the difference larger**, in every setting and at both start addresses. In the main "
-     f"setting the mean over the {MAIN['codes']} codes goes from " + "{:.1f} to {:.1f} cycles.".format(*MEANS["ibex-opentitan", "0", "0"])
+    ("docs/settings.md", "In the mean the mode makes the difference larger**, in every setting and at both start addresses. This is about "
+     "its size, without the sign. In the main "
+     f"setting the mean size over the {MAIN['codes']} codes goes from " + "{:.1f} to {:.1f} cycles.".format(*MEANS["ibex-opentitan", "0", "0"])
      if LARGER_IN_THE_MEAN else "NOT TRUE", "results/differences.tsv"),
-    ("docs/settings.md", f"The difference gets larger in {SIZES[1]} of them, smaller in {SIZES[-1]} and stays in {SIZES[0]}. "
+    ("docs/settings.md", f"The size grows in {SIZES[1]} of them, shrinks in {SIZES[-1]} and stays in {SIZES[0]}. "
      f"{FUNCTIONS['ct_cmovznz_u64']['codes']} of the {MAIN['codes']} codes belong to one function, so a mean over other code can look "
      "different.", f"results/differences.tsv, {NUMBERS}, main result by function"),
     ("docs/settings.md", "The mode exposes more codes than it hides in {} settings, as many in {} and fewer in {}. {} of the {} repeat the "

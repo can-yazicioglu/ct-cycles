@@ -27,7 +27,7 @@ Each line is one machine code, and lines with the same values lie side by side. 
 | Slower data memory only, Ibex | 12 to 13 | 0 to 4 |
 | Slower instruction memory, no cache, data memory fast or slower | 0 to 6 | 0 to 9 |
 
-On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch. In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also makes the mean difference over all 31 larger (from 1.7 to 3.8 cycles in the setting of the figure). The other 67 codes take the same time for every secret.
+On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch. In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also raises the mean size of the 31 differences, taken without their sign (from 1.7 to 3.8 cycles in the setting of the figure). The other 67 codes take the same time for every secret.
 
 ## When and why
 

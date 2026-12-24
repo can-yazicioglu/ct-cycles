@@ -20,7 +20,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/settings.md](settings.md), [docs/method.md](method.md), The system, [docs/rule.md](rule.md), The costs
 - On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting, start 2 by setting
-- In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also makes the mean difference over all 31 larger (from 1.7 to 3.8 cycles in the setting of the figure).
+- In every setting measured at least 21 of the 31 differ with the mode on. In every one of them the mode also raises the mean size of the 31 differences, taken without their sign (from 1.7 to 3.8 cycles in the setting of the figure).
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, [results/differences.tsv](../results/differences.tsv)
 - The other 67 codes take the same time for every secret.
   - Evidence: [results/summary.json](../results/summary.json), machine codes, [docs/settings.md](settings.md), Path and time, [results/verdicts.tsv](../results/verdicts.tsv)
@@ -206,9 +206,9 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
 - At least 23 of the 31 codes differ with the mode on.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting
-- In the mean the mode makes the difference larger, in every setting and at both start addresses. In the main setting the mean over the 31 codes goes from 1.7 to 3.8 cycles.
+- In the mean the mode makes the difference larger, in every setting and at both start addresses. This is about its size, without the sign. In the main setting the mean size over the 31 codes goes from 1.7 to 3.8 cycles.
   - Evidence: [results/differences.tsv](../results/differences.tsv)
-- The difference gets larger in 25 of them, smaller in 3 and stays in 3. 15 of the 31 codes belong to one function, so a mean over other code can look different.
+- The size grows in 25 of them, shrinks in 3 and stays in 3. 15 of the 31 codes belong to one function, so a mean over other code can look different.
   - Evidence: [results/differences.tsv](../results/differences.tsv), [results/summary.json](../results/summary.json), main result by function
 - The mode exposes more codes than it hides in 9 settings, as many in 6 and fewer in 7. Four of the 9 repeat the main result: the warm cache, and CV32E40S with PC hardening.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, counts with a warm cache, [tests/test_report.py](../tests/test_report.py), SameDifferences
