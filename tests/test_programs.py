@@ -46,6 +46,13 @@ class WiderThanARegister(unittest.TestCase):
                 found = self.branches_and_calls(f"{wide} result({wide} a, {wide} b) {{ return a {operator} b; }}", level)
                 self.assertEqual(len(found), branches, (bits, operator, level, found))
 
+    def test_an_addition_of_128_bits_with_32_bit_numbers_only(self):
+        word = "sum = x[{0}] + y[{0}]; lost = sum < y[{0}]; x[{0}] = sum + carry; carry = lost | (x[{0}] < carry);"
+        source = f"""void add(unsigned *x, const unsigned *y) {{
+            unsigned sum, lost, carry = 0; {" ".join(word.format(k) for k in range(4))} }}"""
+        for level in self.LEVELS:
+            self.assertEqual(self.branches_and_calls(source, level), [], level)
+
 
 if __name__ == "__main__":
     unittest.main()
