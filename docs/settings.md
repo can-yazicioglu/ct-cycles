@@ -1,6 +1,6 @@
 # How stable are the answers?
 
-"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. Memory without extra cycles is an ideal. The design of OpenTitan's chip, for example, keeps the code in slower memory ([sources](sources.md#documents)).
+"Exposed" and "hidden" belong to a code in a setting, and not to the code alone. The main result is for one setting: Ibex `opentitan`, instruction cache off, memory without extra cycles, functions at an address that is 0 modulo 4. This page changes the setting. No other setting here exposes more codes. Memory without extra cycles is an ideal, although the example system in the Ibex repository has it by default (`examples/simple_system`). The design of OpenTitan's chip keeps the code in slower memory ([sources](sources.md#documents)).
 
 ## Memory speed and core
 
