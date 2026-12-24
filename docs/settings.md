@@ -6,7 +6,7 @@
 
 The instruction memory takes 0 to 3 extra cycles for a fetch, as the first column says. All functions begin at 0 modulo 4. A field such as 23→26 (5/2) holds four numbers. The time depends on the secret in 23 of the 31 machine codes with the mode off and in 26 with it on. The mode exposes this in 5 codes and hides it in 2.
 
-**Ibex `opentitan`.** The memory serves the fetches one by one and is busy until it has answered. Or it works as a pipeline: it accepts one in every cycle and answers each of them that much later, so that they overlap. With the cache off, OpenTitan is closest to this second kind. Its core can have eight fetches under way, and its memories take two at a time ([sources](sources.md#documents)).
+**Ibex `opentitan`.** The memory serves the fetches one by one and is busy until it has answered. Or it works as a pipeline: it accepts one in every cycle and answers each of them that much later, so that they overlap. A chip can lie between the two. In the design of OpenTitan the core can have eight fetches under way, and its memories take two at a time ([sources](sources.md#documents)). Such a memory is not measured here.
 
 | Extra | One by one | Overlap |
 | --- | --- | --- |
