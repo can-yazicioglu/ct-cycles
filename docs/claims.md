@@ -4,13 +4,13 @@ Every claim is in the file named above it, word for word, with its measured numb
 
 ## README.md
 
-- Four versions of clang made 98 different machine codes from 17 small functions and put a branch on a secret into 31 of them.
+- Four versions of clang made 98 different machine codes from 17 small functions (a code is one compiled form of a function) and put a branch on a secret into 31 of them.
   - Evidence: [results/summary.json](../results/summary.json), main result, [docs/method.md](method.md), The programs
-- On the open core Ibex in its `opentitan` configuration, the mode (`data_ind_timing`) exposes this branch in 14 of the 31, which come from 4 functions: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states, and in 3 in neither. So a timing test in one state does not cover the other.
+- On the open core Ibex in its `opentitan` configuration, the mode (`data_ind_timing`) exposes this branch in 14 of the 31: the total time of a call depends on the secret only once the mode is on. In 3 it is the other way round, and the mode hides the branch. In 11 the time depends on the secret in both states, and in 3 in neither. So a timing test in one state does not cover the other.
   - Evidence: [results/summary.json](../results/summary.json), main result
-- The mode is not at fault. With it a branch costs the same, taken or not, and what shows is the code that the branch skips.
+- The mode is not at fault. With it a branch costs the same, taken or not, and what shows is the difference between the work on its two sides.
   - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls
-- With the mode off a branch that is not taken costs less, and in the 14 this makes up for the skipped code exactly.
+- With the mode off a branch that is not taken costs less, and in the 14 this makes up for that difference exactly.
   - Evidence: [docs/rule.md](rule.md), The rule as a formula, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - This is a simulation of the core, not of OpenTitan firmware, with the cache off, memory that answers at once (no wait states) and functions on a word boundary.
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
@@ -20,11 +20,9 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/settings.md](settings.md)
 - The 14 and 3 come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. With fast memory they also come back on CV32E40S, the other core here with such a mode, if its other protections are set as after reset.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, main result elsewhere, [docs/promises.md](promises.md), The promises in short
-- With slower instruction memory and no cache the mode exposes at most 6 codes, and at least 12 of the 14 differ with it off, too.
-  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, [results/differences.tsv](../results/differences.tsv)
-- The other extreme is 1 exposed and 9 hidden, on Ibex with one extra cycle per fetch and functions that begin in the middle of a word.
-  - Evidence: [results/summary.json](../results/summary.json), start 2 by setting
-- In every setting at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
+- In the settings measured with slower instruction memory and no cache the mode exposes at most 6 codes, and in one of them it exposes 1 and hides 9.
+  - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
+- In every setting on that page at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting, machine codes, [docs/settings.md](settings.md), Path and time, [results/verdicts.tsv](../results/verdicts.tsv)
 - With the mode off, a branch costs one cycle less if it is not taken. The mode removes this advantage, so the path on which the branch falls through gets slower, compared with the other path (exact rule).
   - Evidence: [docs/rule.md](rule.md), The costs, [results/summary.json](../results/summary.json), way of the mode
@@ -40,7 +38,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py), [tools/make_figure.py](../tools/make_figure.py), [docs/method.md](method.md), The difference between two paths
 - Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on.
   - Evidence: [tools/make_figure.py](../tools/make_figure.py), [results/differences.tsv](../results/differences.tsv)
-- 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none.
+- 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in neither.
   - Evidence: [results/differences.tsv](../results/differences.tsv)
 - No line goes down.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode
@@ -50,7 +48,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/sources.md](sources.md), Compilers
 - The codes also ran on two cores without such a mode, Ibex `small` and Hazard3 (results).
   - Evidence: [docs/method.md](method.md), The system, [docs/promises.md](promises.md), The promises in short
-- The 14 exposed codes are 38 builds, and 9 of the 14 belong to `ct_cmovznz_u64` (its barrier macro does nothing in these builds). The 3 hidden ones are all 20 builds of `ct_add128` (all functions).
+- The 14 exposed codes are 38 builds of 4 functions, and 9 of the 14 belong to `ct_cmovznz_u64` (the value barrier in its C code, explained below, is switched off in these builds). The 3 hidden ones are all 20 builds of `ct_add128` (all functions).
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, main result by function, [docs/settings.md](settings.md), The functions
 - clang can turn a select into a branch over one move.
   - Evidence: [docs/rule.md](rule.md), One function, step by step
@@ -58,13 +56,13 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), The costs
 - The equal times are a coincidence of this core and this memory.
   - Evidence: [docs/settings.md](settings.md), Memory speed and core, [results/differences.tsv](../results/differences.tsv)
-- In the 3 hidden codes this is a coincidence, too. It ends at another address, with slower memory and no cache, or if the C code is written a little differently (docs/rule.md). It is no coincidence if both arms hold the same instructions with the same waits, end with a jump and lie at the right addresses. No code here has such arms.
+- In the 3 hidden codes this is a coincidence, too. It ends at another address, with slower memory and no cache, or if the C code is written a little differently (docs/rule.md). It is no coincidence if both arms hold the same instructions, encoded alike and with the same waits, end with a jump and lie at the right addresses. No code here has such arms.
   - Evidence: [docs/rule.md](rule.md), When the mode hides a branch, [results/arms/](../results/arms), [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay, [tests/test_trace.py](../tests/test_trace.py)
 - In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 (controls).
   - Evidence: [results/control/ibex-opentitan.tsv](../results/control/ibex-opentitan.tsv), control.divide
-- The 82 builds with a branch on the secret, in the setting of the figure:
-  - Evidence: [results/repairs.tsv](../results/repairs.tsv)
-- A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and at another address or with slower instruction memory their time depends on the secret again. In 32-bit halves the function needs no such comparison.
+- The 82 builds with a branch on the secret, in the setting of the figure (38 exposed, 20 hidden, 21 with a difference in both states, 3 in neither):
+  - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), main result in builds and functions
+- A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. The 20 builds of `ct_add128` keep their branch, which comes from a 64-bit comparison, and at another address, or with slower instruction memory and no cache, their time depends on the secret again. In 32-bit halves the function needs no such comparison.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier
 - treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep to pieces no wider than a register, then read the machine code (more). Run timing tests in the state in which the product runs.
   - Evidence: [docs/repairs.md](repairs.md), A rule for firmware
@@ -90,7 +88,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/sources.md](sources.md), Documents, Ways out that are not measured here
 - All 31 codes come from nine small functions that follow code known to break, and 16 of them from clang 15.0.6 only. No library was compiled, so these numbers are no rates. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).
   - Evidence: [results/summary.json](../results/summary.json), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
-- Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a branch with two equal arms with the mode off and on. A test of OpenTitan compares the cycles of whole calls with it on. Chroniton, a tool of Athalye and others, verifies one padded branch on Ibex without the mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.
+- Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a branch with two equal arms with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in one state of the mode. Chroniton, a tool of Athalye and others, verifies one padded branch on Ibex without the mode. Wang and others verified, also without it, what the time of the `small` Ibex can depend on.
   - Evidence: [docs/sources.md](sources.md), Branches and the timing mode of these cores, Balanced branches, What hardware can promise
 - When two arms take the same time was known (Dewald and others, Pouyanrad and others, Bognar and others). Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches. Ghaniyoun and others run compiled code on the simulated source code of a processor, as here, and look for the secret in all of its state.
   - Evidence: [docs/sources.md](sources.md), Balanced branches, Branches and the timing mode of these cores, What hardware can promise

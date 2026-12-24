@@ -58,7 +58,7 @@ def main():
     result = {"codes": total, **{name: words[name] for name in ("exposed", "hidden", "none")}}
     result["both"] = total - sum(words[name] for name in ("exposed", "hidden", "none"))
     print("Of {codes} machine codes, {both} differ in both states, {exposed} only with the mode on, {hidden} only with it off, "
-          "and {none} in none.\n"
+          "and {none} in neither.\n"
           "The mode exposes the branch in {exposed} of the {codes} and hides it in {hidden}.".format_map(result))
     committed = json.loads((measure.RESULTS / "summary.json").read_text())["start 0 by setting"]
     if not result.items() <= committed[f"{target}, 0 wait states"].items():
