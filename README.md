@@ -13,7 +13,7 @@ This is a simulation of the core, not of OpenTitan firmware, with the cache off,
   <img src="docs/figure-light.svg" width="340" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in none. No line goes down.">
 </picture>
 
-Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)). No line goes down.
+Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, in cycles, of the path on which the branch falls through ([exact definition](docs/method.md#the-difference-between-two-paths)). No line goes down.
 
 **In other settings the numbers change** ([docs/settings.md](docs/settings.md)). The 14 and 3 come back with a warm cache in front of slower memory, for up to two extra cycles per fetch. With fast memory they also come back on [CV32E40S](https://github.com/openhwgroup/cv32e40s), the other core here with such a mode, if its other protections are set as after reset. With slower instruction memory and no cache the mode exposes at most 6 codes, and at least 12 of the 14 differ with it off, too. The other extreme is 1 exposed and 9 hidden, on Ibex with one extra cycle per fetch and functions that begin in the middle of a word. In every setting at least 21 of the 31 differ with the mode on. The other 67 codes take the same time for every secret.
 

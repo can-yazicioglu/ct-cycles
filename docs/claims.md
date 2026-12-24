@@ -34,7 +34,7 @@ Every claim is in the file named above it, word for word, with its measured numb
   - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - None of this is a reason to leave the mode off. The manual makes its promises for single instructions (docs/promises.md), and they help.
   - Evidence: [docs/promises.md](promises.md), The promises in short, [docs/repairs.md](repairs.md), A rule for firmware
-- Each line is one machine code. Its height is the extra time, in cycles, of the path on which the branch falls through (exact definition).
+- Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, in cycles, of the path on which the branch falls through (exact definition).
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py), [tools/make_figure.py](../tools/make_figure.py), [docs/method.md](method.md), The difference between two paths
 - Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on.
   - Evidence: [tools/make_figure.py](../tools/make_figure.py), [results/differences.tsv](../results/differences.tsv)

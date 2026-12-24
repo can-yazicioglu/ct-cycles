@@ -484,8 +484,8 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "None of this is a reason to leave the mode off. The manual makes its promises for single instructions "
      "(docs/promises.md), and they help.",
      "docs/promises.md, The promises in short, docs/repairs.md, A rule for firmware"),
-    ("README.md", "Each line is one machine code. Its height is the extra time, in cycles, of "
-     "the path on which the branch falls through (exact definition).",
+    ("README.md", "Each line is one machine code, and lines with the same values lie side by side. The height is the extra time, "
+     "in cycles, of the path on which the branch falls through (exact definition).",
      "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two paths"),
     ("README.md", f"Slope chart with one line for each of {MAIN['codes']} machine codes, from its difference in cycles with the mode "
      "off to its difference with the mode on.", "tools/make_figure.py, results/differences.tsv"),
