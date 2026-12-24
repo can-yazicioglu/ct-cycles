@@ -5,7 +5,7 @@
 # make verify      measure everything again and compare it with the tables (half an hour)
 # make sample      like verify, but with fast memory only. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
-# make crosscheck  the second simulator and the second evaluation (10 minutes)
+# make crosscheck  the second simulator and the second evaluation (25 minutes)
 # make faults      plant every fault and see it caught (20 minutes)
 # make formal      the proof (1 to 3 minutes)
 # make fresh       new random programs, measured and predicted, for example with SEED=7
