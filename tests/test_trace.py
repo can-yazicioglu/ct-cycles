@@ -190,7 +190,7 @@ class Pairs(unittest.TestCase):
     def test_two_paths_that_fall_through_equally_often_are_refused(self):
         cell = next(c for c in measure.cells_of("corpus") if c.program.function == "ct_add128")
         with self.assertRaisesRegex(ValueError, "do not tell which"):
-            pairs.pair_of(cell._replace(paths=cell.paths[:1] * 2))
+            pairs.pair_of(cell._replace(paths=(cell.paths[0], cell.paths[0]._replace(number=1))))
 
     def test_two_extreme_secrets_with_one_path_are_refused(self):
         cell = next(c for c in measure.cells_of("corpus") if c.program.function == "ct_table_scan" and len(c.paths) > 1)

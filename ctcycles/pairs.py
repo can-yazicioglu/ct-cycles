@@ -5,8 +5,8 @@ a table or every pattern of the top bits of four message bytes. There the paths 
 the largest secret are compared: index 0 against index 15, a message of zeros against a message of ones.
 
 The difference is always counted in one direction: the path on which more branches fall through, minus
-the other one. If the same number falls through on both, it is the path of the larger secret minus that
-of the smaller one. A program for which this does not name two paths is refused.
+the other one. Among those few the same number can fall through on both. Then it is the path of the
+larger secret minus that of the smaller one.
 """
 from typing import NamedTuple
 
