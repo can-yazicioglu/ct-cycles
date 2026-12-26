@@ -1,4 +1,5 @@
 """The functional model against the disassembler of LLVM and against results worked out by formula."""
+import itertools
 import random
 import re
 import shutil
@@ -187,11 +188,40 @@ class ExecutionFollowsTheManual(unittest.TestCase):
         address, data = case.want[0]
         spoiled = case._replace(want=((address, bytes([data[0] ^ 1]) + data[1:]),) + case.want[1:])
         code = next(p for p in listing if p.function == "ct_add128").code[0]
-        with self.assertRaises(trace.WrongOutput):
+        with self.assertRaisesRegex(trace.WrongOutput, "buffer"):
             trace.run(code, function, spoiled)
+        function = functions["ct_sel_and_or"]
+        case = function.inputs[0]
+        code = next(p for p in listing if p.function == "ct_sel_and_or").code[0]
+        with self.assertRaisesRegex(trace.WrongOutput, "result"):
+            trace.run(code, function, case._replace(result=case.result ^ 1))
+
+    def test_loads_of_half_words(self):
+        """No stored program has them."""
+        # sh a0,0(a1)   lh a3,0(a1)   lhu a4,0(a1)   ret
+        code = b"".join(w.to_bytes(4, "little") for w in (0x00A59023, 0x00059683, 0x0005D703, 0x00008067))
+        machine = isa.Machine([(layout.CODE_BASE, code)])
+        machine.call(layout.CODE_BASE, (0x1234FFFE, layout.BUFFER_BASE), 0x00100FF0)
+        self.assertEqual((machine.registers[13], machine.registers[14]), (0xFFFFFFFE, 0xFFFE))
 
 
 class SecretsAreFollowed(unittest.TestCase):
+    def test_from_every_secret_argument_and_buffer(self):
+        """A branch on one of four arguments, or on a word from one of four buffers, is marked if that one holds a secret."""
+        places = tuple(layout.BUFFER_BASE + n * layout.BUFFER_STEP for n in range(4))
+        # beqz aN, 1f   1: ret      and      lw a3, 0(aN)   beqz a3, 1f   1: ret
+        arguments = [beqz + "8280" for beqz in ("09c1", "89c1", "09c2", "89c2")], (1, 2, 3, 4), ()
+        buffers = [lw + "89c2" "8280" for lw in ("1441", "9441", "1442", "9442")], places, tuple((at, b"1234") for at in places)
+        choices = [marked for n in (1, 2, 3, 4) for marked in itertools.combinations(range(4), n)]
+        for codes, values, fill in (arguments, buffers):
+            case = programs.Input("own", values, fill, (), None)
+            for position, text in enumerate(codes):
+                code = programs.Code(layout.CODE_BASE, ((layout.CODE_BASE, bytes.fromhex(text)),))
+                for marked in choices:
+                    function = programs.Function("own", () if fill else marked, marked if fill else (), (case,))
+                    branches = [s for s in trace.run(code, function, case).steps if s.instruction.kind == "branch"]
+                    self.assertEqual([b.secret for b in branches], [position in marked], (text, marked))
+
     def run_words(self, words, secret_registers=(10,), memory=()):
         code = b"".join(w.to_bytes(4, "little") for w in words)
         machine = isa.Machine([(layout.CODE_BASE, code), *memory])
