@@ -52,7 +52,7 @@ With memory that answers at once and without a branch predictor, every instructi
 
 Two additions:
 - **Alignment.** Where a core fetches anew, it loses one more cycle if the next instruction is 32 bits wide and starts in the middle of a word, because that instruction lies in two words. This concerns jumps and taken branches. With the mode on, it also concerns a branch that falls through, because the core then fetches anew right after it.
-- **Jumps to a register.** On CV32E40S a jump such as `ret` waits one cycle longer than other instructions for a register that was computed or loaded just before. With PC hardening a call writes its return address one cycle later, so a function that is only a narrow `ret` has to wait, too.
+- **Jumps to a register.** On CV32E40S a jump such as `ret` waits one cycle longer than other instructions for a register that was computed or loaded just before. With PC hardening a call writes its return address one cycle later, so a function that is only a `ret` may have to wait, too.
 
 A `mul` costs one cycle like other arithmetic, except on Ibex `small` with 3 and on Hazard3 with the defaults of its parameters with 34. A store on Hazard3 waits for its address only.
 

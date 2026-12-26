@@ -12,7 +12,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/summary.json](../results/summary.json), main result, [ctcycles/cores.py](../ctcycles/cores.py)
 - By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off.
   - Evidence: [docs/sources.md](sources.md), What constant time means, [docs/repairs.md](repairs.md), A rule for firmware, [tests/test_trace.py](../tests/test_trace.py)
-- The mode is not at fault. What shows is that the two sides of the branch take different times.
+- The mode is not at fault. What shows in the 14 is that the two sides of the branch take different times.
   - Evidence: [docs/rule.md](rule.md), The costs, [docs/promises.md](promises.md), The promises in short, Controls, [tests/test_bench.py](../tests/test_bench.py), BranchToNext
 - The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that removes the branch from all of the 14. So 14 of 31 does not say how often this happens in a library.
   - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, [results/repairs.tsv](../results/repairs.tsv), [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
@@ -20,7 +20,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
-- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
+- The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of `docs/settings.md`:
   - Evidence: [docs/settings.md](settings.md), [docs/method.md](method.md), The system, [docs/rule.md](rule.md), The costs
 - On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch.
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting, start 2 by setting
@@ -62,7 +62,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
 - Here the equal times are a coincidence of this core and this memory.
   - Evidence: [docs/settings.md](settings.md), Memory speed and core, [results/differences.tsv](../results/differences.tsv)
-- Arms that are padded on purpose to make up for the taken branch are exposed as well (controls).
+- In the controls, arms that are padded on purpose to make up for the taken branch are exposed as well.
   - Evidence: [docs/promises.md](promises.md), Controls, [results/control/](../results/control)
 - In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that docs/rule.md names. No code here has such arms.
   - Evidence: [docs/rule.md](rule.md), When the mode hides a branch, [results/arms/](../results/arms), [tests/test_bench.py](../tests/test_bench.py), WrittenInAnotherWay, [tests/test_trace.py](../tests/test_trace.py)
@@ -84,7 +84,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
-- The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour).
+- The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system, Threat model and limits

@@ -548,7 +548,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", f"By the usual rule, which forbids every branch on a secret, all {MAIN['codes']} fail in both states, "
      "so none of this is a reason to leave the mode off.",
      "docs/sources.md, What constant time means, docs/repairs.md, A rule for firmware, tests/test_trace.py"),
-    ("README.md", "The mode is not at fault. What shows is that the two sides of the branch take different times.",
+    ("README.md", "**The mode is not at fault.** What shows in the 14 is that the two sides of the branch take different times.",
      "docs/rule.md, The costs, docs/promises.md, The promises in short, Controls, tests/test_bench.py, BranchToNext"),
     ("README.md", f"The {in_words(S['functions that branch on a secret']).lower()} functions are modelled on code that compilers are "
      f"known to break, and the {MAIN['exposed']} codes come from {in_words(EXPOSED['functions']).lower()} of them. "
@@ -563,7 +563,7 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", "The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
      f"hardening guards against injected faults, is on after reset and changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
-     "hides this many, over all settings of that page:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
+     "hides this many, over all settings of `docs/settings.md`:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
     ("README.md", "On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch."
      if SAME_WHEN_WARM else "NOT TRUE", f"{NUMBERS}, counts with a warm cache, start 0 by setting, start 2 by setting"),
     ("README.md", f"In every setting measured at least {min(v['differ on'] for v in AT_BOTH)} of the {MAIN['codes']} differ with the mode "
@@ -614,7 +614,7 @@ CLAIMS = [Claim(*c) for c in (
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", "Here the equal times are a coincidence of this core and this memory.",
      "docs/settings.md, Memory speed and core, results/differences.tsv"),
-    ("README.md", "Arms that are padded on purpose to make up for the taken branch are exposed as well (controls)."
+    ("README.md", "In the controls, arms that are padded on purpose to make up for the taken branch are exposed as well."
      if control_difference("ibex-opentitan", "padded-for-one", "off.0") == "0" != control_difference(
         "ibex-opentitan", "padded-for-one", "on.0") else "NOT TRUE", "docs/promises.md, Controls, results/control/"),
     ("README.md", f"In the {MAIN['hidden']} hidden codes this is a coincidence, too, and it ends in other settings. It is no "
@@ -651,7 +651,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the "
      "installation asks for a time zone. No compiler for RISC-V is needed:",
      "Makefile, demo, the packages python3.12 and tzdata of Ubuntu 24.04"),
-    ("README.md", "The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
+    ("README.md", "The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
      "minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only "
      "Python. `make verify` measures every count in `results/` again (about half an hour).", "tools/demo.py, Makefile"),

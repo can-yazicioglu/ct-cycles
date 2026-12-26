@@ -21,8 +21,8 @@
 #   formal      the Python packages
 #   faults      the Python packages, and make corpus once, because one fault is planted in a compiler run
 #   fresh       clang-18
-#   corpus      clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB, which stays in
-#               ~/.cache/constant-time-mcu, and 6 GB of disk
+#   corpus      an x86-64 processor, clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB,
+#               which stays in ~/.cache/constant-time-mcu, and 6 GB of disk
 # The Python packages go into a virtual environment (python3-venv), and make has to know its Python:
 #   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 #   make formal PYTHON=.venv/bin/python

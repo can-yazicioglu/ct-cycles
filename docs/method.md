@@ -57,7 +57,7 @@ Many builds give the same machine code. The 340 builds hold 98 different ones, a
 
 A model of RV32IMC in Python ([ctcycles/isa.py](../ctcycles/isa.py)) runs every program on every input. It knows no cycles. It checks the outputs of the corpus, gives those of the short programs, and marks every value that was computed from a secret. The mark does not follow a branch: what one arm takes from public values is not marked. No branch in the corpus depends on such a value, so those that are not marked go the same way on every path. A path is a sequence of executed instructions together with the direction of every branch.
 
-- For every published count the core has to retire exactly the instructions of the path that the model expects.
+- For every count in `results/` the core has to retire exactly the instructions of the path that the model expects.
 - In the corpus more than one path exists exactly where a branch depends on a secret.
 - No address in the corpus is computed from a secret, and none of its programs multiplies or divides.
 - A branch on a secret can still choose an address. In 22 of the 31 codes, which are 45 of the 82 builds, the sequence of data addresses depends on the secret. `ct_cmovznz_u64` reads through one of two pointers, for example. Which address it is does not show here, because all aligned ones are equally fast.

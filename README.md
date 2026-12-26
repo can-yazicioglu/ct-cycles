@@ -6,7 +6,7 @@
 
 **Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. In the setting described below, a branch that is taken costs extra without the mode. In the 14, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
 
-The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off. The mode is not at fault. What shows is that the two sides of the branch take different times.
+The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off. **The mode is not at fault.** What shows in the 14 is that the two sides of the branch take different times.
 
 The nine functions are modelled on code that compilers are known to break, and the 14 codes come from four of them. They were compiled without value barriers, a common repair that [removes the branch](#what-removes-the-difference) from all of the 14. So 14 of 31 does not say how often this happens in a library. This is a simulation of the core, not of OpenTitan firmware. The cache is off, the core inserts no random dummy instructions, memory answers at once (fast memory, no wait states), and functions begin on a word boundary. No other setting measured here exposes more codes.
 
@@ -29,14 +29,14 @@ falls through  1+1=2  3+1=4
 
 With the mode off and fast memory, a branch costs at least one cycle less if it is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
 
-- **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. Arms that are padded on purpose to make up for the taken branch are exposed as well ([controls](docs/promises.md#controls)).
+- **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. In the [controls](docs/promises.md#controls), arms that are padded on purpose to make up for the taken branch are exposed as well.
 - **If that path was ahead by exactly what it loses, the branch is now hidden.** In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that [docs/rule.md](docs/rule.md#when-the-mode-hides-a-branch) names. No code here has such arms.
 
 The manual makes its promises for single instructions ([docs/promises.md](docs/promises.md)), and they help. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([controls](docs/promises.md#controls)).
 
 ## Other settings
 
-The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV32E40S](https://github.com/openhwfoundation/cv32e40s) is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of that page:
+The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV32E40S](https://github.com/openhwfoundation/cv32e40s) is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of `docs/settings.md`:
 
 | Setting | Exposed | Hidden |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ cd ct-cycles
 make demo
 ```
 
-The demo builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
+The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
 
 ## Limits
 
