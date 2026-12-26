@@ -15,6 +15,8 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 | 2 | 23→26 (5/2) | 28→28 (0/0) |
 | 3 | 23→26 (5/2) | 28→28 (0/0) |
 
+If fetches overlap, the code around the call counts as well ([method.md](method.md#the-system)). From one extra cycle on, another start program of the test bench can change some numbers under Overlap, and some of those that take several settings together.
+
 **Ibex `opentitan` with slower data memory.** The data memory takes one cycle more as well. The fetches are served one by one.
 
 | Extra | Slower data |
@@ -28,7 +30,7 @@ The instruction memory takes 0 to 3 extra cycles for a fetch, as the first colum
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off and fast memory, a branch that falls through costs two cycles with it and one without it ([costs](rule.md#the-costs)).
 
-| Extra | With PC hardening | Without it |
+| Extra | PC hardening | Without it |
 | --- | --- | --- |
 | 0 | 14→25 (14/3) | 26→25 (2/3) |
 | 1 | 26→23 (2/5) | 25→23 (3/5) |
@@ -87,7 +89,7 @@ Ibex `opentitan` with slower data memory:
 
 CV32E40S:
 
-| Extra | With PC hardening | Without it |
+| Extra | PC hardening | Without it |
 | --- | --- | --- |
 | 0 | 16→27 (12/1) | 26→27 (2/1) |
 | 1 | 25→21 (3/7) | 25→21 (3/7) |

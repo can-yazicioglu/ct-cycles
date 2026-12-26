@@ -72,7 +72,7 @@ def grid(columns, start=0):
 GRIDS = {
     "Ibex": (("One by one", "ibex-opentitan"), ("Overlap", "ibex-opentitan-overlap")),
     "Ibex with slower data memory": (("Slower data", "ibex-opentitan-slow-data"),),
-    "CV32E40S": (("With PC hardening", "cv32e40s"), ("Without it", "cv32e40s-unhardened-pc"))}
+    "CV32E40S": (("PC hardening", "cv32e40s"), ("Without it", "cv32e40s-unhardened-pc"))}
 
 
 SPEEDS = ["Extra cycles per fetch", "0", "1", "2", "3"]

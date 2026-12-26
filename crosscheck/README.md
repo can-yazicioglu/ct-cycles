@@ -11,7 +11,7 @@ This folder measures and evaluates the corpus again, in the 22 settings of [docs
 | Model | `isa.py` | `rv32.py` |
 | Verdicts | `ctcycles/` | `paths.py` |
 
-CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The debug support is that of CV32E40S, which has it by default. The two start programs stand at other addresses and have other code around the call. Both lead into it from an aligned address, with one `nop` and with four. A model of the instructions gives the paths, and the expected outputs of the programs that come without them. The second simulator compares outputs and does not see which instructions the core retires.
+CXXRTL is the C++ back end of Yosys, and `read_slang` is one of its front ends for SystemVerilog. The debug support is that of CV32E40S, which has it by default. The two start programs stand at other addresses and have other code around the call. Both lead into it from an aligned address, with one `nop` and with four, and stop the clock with the first instruction after the return. A model of the instructions gives the paths, and the expected outputs of the programs that come without them. The second simulator compares outputs and does not see which instructions the core retires.
 
 `compare.py` holds the two against each other: every count that both have, on Ibex `opentitan` and on CV32E40S, with the mode off and on, and every verdict that both have.
 

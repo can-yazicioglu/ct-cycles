@@ -224,20 +224,20 @@ class BranchToNext(unittest.TestCase):
                         self.assertGreater(differ, len(some) / 2)
 
 
-class InFrontOfTheCall(unittest.TestCase):
-    """The start program runs a nop right before the clock starts. While another instruction runs there, a core can fetch more or
-    less ahead."""
+class AroundTheCall(unittest.TestCase):
+    """The start program runs a nop right before the clock starts, and stops the clock with the first instruction after the return.
+    While other instructions run there, a core can fetch more or less ahead."""
 
     @staticmethod
-    def with_another_instruction(word, instead_of="13000000", place="call_site", distance=-8):  # the nop
+    def with_other_instructions(code, instead_of="13000000", place="call_site", distance=-8):  # the nop
         guests = {}
         for name, guest in bench.load_guests().items():
             at = 2 * (int(guest[place], 16) - int(guest["address"], 16) + distance)
-            if guest["image"][at:at + 8] == instead_of:  # a start program without this instruction is left out
-                guests[name] = guest | {"image": guest["image"][:at] + word + guest["image"][at + 8:]}
+            if guest["image"][at:at + len(code)] == instead_of:  # a start program without these instructions is left out
+                guests[name] = guest | {"image": guest["image"][:at] + code + guest["image"][at + len(code):]}
         return mock.patch.object(bench, "load_guests", lambda: guests)
 
-    def test_a_division_there_moves_every_count_alike(self):
+    def test_a_division_in_front_moves_every_count_alike(self):
         """On slower memory that serves one fetch at a time every call is then shorter by the same number of cycles, so no
         difference between two paths changes."""
         listing, functions = programs.load_group("corpus")
@@ -246,21 +246,33 @@ class InFrontOfTheCall(unittest.TestCase):
         self.assertEqual(len({c.program.name for c in cells}), 8)
         for target, shift in (("ibex-opentitan", {0: 0, 1: 2, 3: 6}), ("cv32e40s", {0: 0, 1: 1, 3: 3})):
             table = measure.load("corpus", target)
-            with self.with_another_instruction("b3439402"):  # div t2, s0, s1
+            with self.with_other_instructions("b3439402"):  # div t2, s0, s1
                 measured = measure.measure(cells, target, tuple(shift), 2)
             for (mode, wait), found in measured.items():
                 self.assertEqual({min(table[key][mode, wait]) - min(cycles) for key, cycles in found.items()}, {shift[wait]},
                                  (target, mode, wait))
 
-    def test_with_overlapping_fetches_a_jump_there_can_change_a_difference(self):
+    def test_with_overlapping_fetches_a_jump_in_front_can_change_a_difference(self):
         target, c = "ibex-opentitan-overlap", cell("corpus", "ct_cmovznz_u64.clang17-O3", 2)
         key = c.program.name, 2
         table = measure.load("corpus", target)
-        with self.with_another_instruction("6f004000"):  # j to the next instruction
+        with self.with_other_instructions("6f004000"):  # j to the next instruction
             found = measure.measure([c], target, (1,), 1)["off", 1]
         order = [path.number for path in pairs.pair_of(c)]
         self.assertEqual([table[*key, n]["off", 1] for n in order], [[25], [27]])
         self.assertEqual([found[*key, n] for n in order], [{26}, {27}])
+
+    def test_with_overlapping_fetches_one_more_instruction_behind_it_can_change_a_difference(self):
+        """If the store of the result comes first, the clock stops one instruction later."""
+        c, stop, result = cell("corpus", "ct_sel_and_or.clang18-O1"), "23240400", "2326a400"  # sw x0 and sw a0 to the bench
+        for target, change in (("ibex-opentitan-overlap", -1), ("ibex-opentitan", 0)):
+            table = measure.load("corpus", target)
+            with self.with_other_instructions(result + stop, instead_of=stop + result, place="return_site", distance=0):
+                found = measure.measure([c], target, (0, 1, 2, 3), 1)
+            for (mode, wait), counts in found.items():
+                longer = [min(counts[c.program.name, 0, path.number]) - min(table[c.program.name, 0, path.number][mode, wait])
+                          for path in pairs.pair_of(c)]
+                self.assertEqual(longer[0] - longer[1], change if wait else 0, (target, mode, wait))
 
     def test_a_branch_between_the_calls_replaces_what_the_predictor_remembers(self):
         """Hazard3 with its branch predictor remembers the last branch that jumped back. The start program goes back to the next call
@@ -268,7 +280,7 @@ class InFrontOfTheCall(unittest.TestCase):
         target, c = "hazard3-default", cell("corpus", "ct_cmovznz_u64.clang17-O1")
         table = measure.load("corpus", target)
         jump, branch = "6ff01ffc", "e30000fc"  # j call, beq x0, x0, call
-        with self.with_another_instruction(branch, instead_of=jump, place="return_site", distance=8):
+        with self.with_other_instructions(branch, instead_of=jump, place="return_site", distance=8):
             found = measure.measure([c], target, (0, 1, 2, 3), 1)
         for (mode, wait), counts in found.items():
             longer = [min(counts[c.program.name, 0, n]) - min(table[c.program.name, 0, n][mode, wait]) for n in (0, 1)]
