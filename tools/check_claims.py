@@ -916,10 +916,12 @@ CLAIMS = [Claim(*c) for c in (
      "a 64-bit shift by a variable amount.", "tests/test_programs.py, WiderThanARegister"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
-     "at start address 2, and in {} with slower instruction memory.".format(
+     "at start address 2, and in {} with slower instruction memory that serves one fetch at a time.".format(
          all_of(one(on for wait, (_, on) in WITH_BARRIER.items() if wait != "0"), BARRIER["still branch"])),
      f"results/repairs.tsv, {NUMBERS}, ct_add128 with a barrier, by extra cycles per fetch"),
-    ("docs/repairs.md", "begin at the same address modulo 4 and end with a jump", "results/arms/, docs/rule.md"),
+    ("docs/repairs.md", "**Two arms that take equally long.** The mode then hides the branch, but where the arms stand, what follows them "
+     "and how fast the memory is count as well (rule.md).",
+     "tests/test_rule.py, AsAFormula, results/arms/, docs/rule.md, When the mode hides a branch"),
     ("docs/repairs.md", "All four compilers turn this into code without a branch at all five levels. With fast memory it is at least "
      f"{min(cycles_saved('halves'))} cycles faster than the slower path of the original, and it is never larger."
      if REPAIRED["halves"]["bytes"][2] <= 0 else "NOT TRUE", "results/repairs.tsv, results/origin.tsv"),
@@ -952,8 +954,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/promises.md", "On CV32E40S without PC hardening it takes "
      f"{one(one_call('misaligned-load', UNHARDENED, mode) for mode in ('off', 'on'))} cycles either way, because the `ret` right after "
      "the longer load takes one cycle less.", "results/control/, control.misaligned-load"),
-    ("docs/promises.md", f"If fetches do not overlap, the second goes to {with_slower_memory('equal-arms')} cycles for one, two and three extra cycles "
-     "per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.", "results/control/, control.equal-arms"),
+    ("docs/promises.md", f"With slower instruction memory that serves one fetch at a time, and no cache, only the first one stays so. "
+     f"The second goes to {with_slower_memory('equal-arms')} cycles for one, two and three extra cycles "
+     "per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.", "results/control/, control.branch-to-next, control.equal-arms"),
     ("docs/promises.md", "**`mul` and `mulhu`: proved for runs of any length**, by induction, for one and for two bits per "
      "cycle.", "results/formal.json"),
     ("docs/promises.md", "The solver returns two pairs of operands for each, and the simulated core takes a different time for "

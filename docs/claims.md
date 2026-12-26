@@ -311,10 +311,10 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [tests/test_programs.py](../tests/test_programs.py), WiderThanARegister
 - clang 18.1.3 can do the same with an addition or subtraction of 96 or 128 bits in one type (`_BitInt`), and with a 64-bit shift by a variable amount.
   - Evidence: [tests/test_programs.py](../tests/test_programs.py), WiderThanARegister
-- With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory.
+- With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory that serves one fetch at a time.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier, by extra cycles per fetch
-- begin at the same address modulo 4 and end with a jump
-  - Evidence: [results/arms/](../results/arms), [docs/rule.md](rule.md)
+- Two arms that take equally long. The mode then hides the branch, but where the arms stand, what follows them and how fast the memory is count as well (rule.md).
+  - Evidence: [tests/test_rule.py](../tests/test_rule.py), AsAFormula, [results/arms/](../results/arms), [docs/rule.md](rule.md), When the mode hides a branch
 - All four compilers turn this into code without a branch at all five levels. With fast memory it is at least 3 cycles faster than the slower path of the original, and it is never larger.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/origin.tsv](../results/origin.tsv)
 - also works in all 20 builds and is slightly larger.
@@ -346,8 +346,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/control/](../results/control)
 - On CV32E40S without PC hardening it takes 7 cycles either way, because the `ret` right after the longer load takes one cycle less.
   - Evidence: [results/control/](../results/control), control.misaligned-load
-- If fetches do not overlap, the second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.
-  - Evidence: [results/control/](../results/control), control.equal-arms
+- With slower instruction memory that serves one fetch at a time, and no cache, only the first one stays so. The second goes to +2, +3 and +4 cycles for one, two and three extra cycles per fetch, on Ibex `opentitan` and on CV32E40S at start address 0 modulo 4.
+  - Evidence: [results/control/](../results/control), control.branch-to-next, control.equal-arms
 - `mul` and `mulhu`: proved for runs of any length, by induction, for one and for two bits per cycle.
   - Evidence: [results/formal.json](../results/formal.json)
 - The solver returns two pairs of operands for each, and the simulated core takes a different time for them, too.
