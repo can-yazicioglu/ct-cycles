@@ -275,8 +275,8 @@ class AroundTheCall(unittest.TestCase):
                 self.assertEqual(longer[0] - longer[1], change if wait else 0, (target, mode, wait))
 
     def test_a_branch_between_the_calls_replaces_what_the_predictor_remembers(self):
-        """Hazard3 with its branch predictor remembers the last branch that jumped back. The start program goes back to the next call
-        with a jump. With a branch there instead, a difference changes at every speed."""
+        """After a call the branch predictor of Hazard3 can still hold a branch of the function. The start program goes back to the
+        next call with a jump, which leaves it there. With a branch in its place, a difference changes at every speed."""
         target, c = "hazard3-default", cell("corpus", "ct_cmovznz_u64.clang17-O1")
         table = measure.load("corpus", target)
         jump, branch = "6ff01ffc", "e30000fc"  # j call, beq x0, x0, call

@@ -188,7 +188,7 @@ class OneWay(unittest.TestCase):
 
 
 class SameDifferences(unittest.TestCase):
-    """Settings that give the same differences."""
+    """What stays the same from one setting to another, and what does not."""
 
     @staticmethod
     def of(target, mode, wait):

@@ -4,7 +4,7 @@ Writes four files in results/:
   verdicts.tsv     Does a secret change the path, and does it change the cycles? Per target and setting.
   differences.tsv  For every code that branches on a secret: its difference with the mode off and on.
   repairs.tsv      For every build that branches: what a repair does to it, in cycles and bytes.
-  summary.json     Numbers by name, many of them used in the text.
+  summary.json     Numbers and lists by name, many of them used in the text.
 
 Usage: python3 -m ctcycles.report [--check]
 """
