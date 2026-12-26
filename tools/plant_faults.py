@@ -293,8 +293,8 @@ def check_table():
         with_fault(fault, ROOT)
     lines = [tuple(line.split("\t")) for line in OUTPUT.read_text().splitlines()[1:]]
     same = lines == [(f.layer, f.name, f.what, shown(f), "caught") for f in FAULTS]
-    print(f"{OUTPUT.name}: " + (f"{len(lines)} faults, all recorded as caught, and each finds its place (make faults plants "
-                                "them again)" if same else "does not belong to this list of faults"))
+    print(f"{OUTPUT.name}: " + (f"{len(lines)} faults, all recorded as caught, and the place that each one changes is still there "
+                                "(make faults plants them again)" if same else "does not belong to this list of faults"))
     return not same
 
 

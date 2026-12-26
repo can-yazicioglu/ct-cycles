@@ -4,7 +4,7 @@
 
 **Constant-time C, compiled by clang for a RISC-V core with a mode for data-independent timing: when does the mode hide a branch on a secret, and when does it expose it?**
 
-**Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. Without the mode a branch that is taken costs extra. In the 14, the other side of the branch has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
+**Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. In the setting described below, a branch that is taken costs extra without the mode. In the 14, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
 
 The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off. The mode is not at fault. What shows is that the two sides of the branch take different times.
 
@@ -27,7 +27,7 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
-With the mode off, a branch costs at least one cycle less if it is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
+With the mode off and fast memory, a branch costs at least one cycle less if it is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
 
 - **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. Arms that are padded on purpose to make up for the taken branch are exposed as well ([controls](docs/promises.md#controls)).
 - **If that path was ahead by exactly what it loses, the branch is now hidden.** In the 3 hidden codes this is a coincidence, too, and it ends in other settings. It is no coincidence if both arms hold the same instructions, under conditions that [docs/rule.md](docs/rule.md#when-the-mode-hides-a-branch) names. No code here has such arms.
@@ -50,7 +50,9 @@ On Ibex with a warm cache the first two rows also hold for slower instruction me
 
 ## What was measured
 
-An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), has 17 small functions without a branch on a secret in the C code. Four versions of clang (15.0.6, 17.0.6, 18.1.3 and 23.1.7, [each on its own](docs/settings.md#the-compiler)) at five optimisation levels give 340 builds for RV32IMC, with the value barriers in the C code (explained below) switched off. These are 98 different machine codes. 82 of the builds, or 31 of the codes, have such a branch. C promises nothing about time, so this is no error of the compiler. The 14 exposed codes are 38 builds, and 9 of the 14 belong to [`ct_cmovznz_u64`](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/corpus/tierA/a12_cmovznz_u64.c). The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The codes also ran on two cores without such a mode, Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3) ([results](docs/settings.md#cores-without-a-mode)).
+An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), has 17 small functions without a branch on a secret in the C code. Four versions of clang (15.0.6, 17.0.6, 18.1.3 and 23.1.7, [each on its own](docs/settings.md#the-compiler)) at five optimisation levels give 340 builds for RV32IMC, with the value barriers in the C code (explained below) switched off. These are 98 different machine codes. 82 of the builds, or 31 of the codes, have such a branch.
+
+C promises nothing about time, so this is no error of the compiler. The 14 exposed codes are 38 builds, and 9 of the 14 belong to [`ct_cmovznz_u64`](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/corpus/tierA/a12_cmovznz_u64.c). The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The codes also ran on two cores without such a mode, Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3) ([results](docs/settings.md#cores-without-a-mode)).
 
 ## What removes the difference
 
@@ -62,7 +64,7 @@ The 82 builds with a branch on the secret, in the setting of the figure (38 expo
 | value barrier in the source | 20 of 82 | 20→0 |
 | `ct_add128` in 32-bit halves | 0 of 20 | 0→0 |
 
-A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. With it all 38 exposed builds lose the branch. The 20 builds of `ct_add128` keep theirs, which comes from a 64-bit comparison. With the mode on, their time depends on the secret again if they begin in the middle of a word, or with slower instruction memory and no cache. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
+A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. With it all 38 exposed builds lose the branch. The 20 builds of `ct_add128` keep theirs, which comes from a 64-bit comparison. With the mode on, another start address or slower memory can make their time depend on the secret again. In 32-bit halves the function needs no such comparison. [docs/repairs.md](docs/repairs.md) has the prices.
 
 **For firmware:** treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep to pieces no wider than a register, then read the machine code ([more](docs/repairs.md#a-rule-for-firmware)). Run timing tests in the state in which the product runs, with inputs that reach both sides of every branch.
 

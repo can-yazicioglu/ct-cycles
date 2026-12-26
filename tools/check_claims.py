@@ -536,8 +536,9 @@ CLAIMS = [Claim(*c) for c in (
      f"put a branch on a secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
      f"{in_words(S['functions that branch on a secret']).lower()} small functions.",
      f"{NUMBERS}, main result, functions that branch on a secret"),
-    ("README.md", f"Without the mode a branch that is taken costs extra. In the {MAIN['exposed']}, the other side of the branch has extra "
-     "work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the "
+    ("README.md", "In the setting described below, a branch that is taken costs extra without the mode. In the "
+     f"{MAIN['exposed']}, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode "
+     "makes both directions cost the same. In the "
      f"{MAIN['hidden']}, the work on both sides takes equally long.",
      "docs/rule.md, The costs, The rule as a formula, When the mode hides a branch, tests/test_rule.py, AsAFormula"),
     ("README.md", f"The core is the open Ibex in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the {MAIN['exposed']} the "
@@ -569,9 +570,9 @@ CLAIMS = [Claim(*c) for c in (
      "on.", f"{NUMBERS}, start 0 by setting, start 2 by setting"),
     ("README.md", f"Another {S['machine codes'] - MAIN['codes']} codes have no branch on a secret and take the same time for every secret.",
      f"{NUMBERS}, machine codes, docs/settings.md, Path and time, results/verdicts.tsv"),
-    ("README.md", f"With the mode off, a branch costs at least {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it is not taken. "
-     "The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other "
-     "path (exact rule).", "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
+    ("README.md", f"With the mode off and fast memory, a branch costs at least {in_words(EXTRA['ibex-opentitan']).lower()} cycle less if it "
+     "is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared "
+     "with the other path (exact rule).", "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
     ("README.md", f"In the {MAIN['none']} codes with dashed lines no path falls through more often than another.",
      "tests/test_report.py, OneWay, docs/settings.md, Memory speed and core"),
     ("README.md", "**If both took the same time before, the branch is now exposed**, as in the example.",
@@ -629,8 +630,8 @@ CLAIMS = [Claim(*c) for c in (
      f"results/repairs.tsv, {NUMBERS}, main result in builds and functions"),
     ("README.md", f"A value barrier is an empty `asm` statement that hides a value from the compiler, such as the mask of a select. "
      f"With it all {len(EXPOSED_BUILDS)} exposed builds lose the branch. The {BARRIER['still branch']} builds of `ct_add128` keep "
-     "theirs, which comes from a 64-bit comparison. With the mode on, their time depends on the secret again if they begin in the middle "
-     "of a word, or with slower instruction memory and no cache. In 32-bit halves the function needs no such comparison."
+     "theirs, which comes from a 64-bit comparison. With the mode on, another start address or slower memory can make their "
+     "time depend on the secret again. In 32-bit halves the function needs no such comparison."
      if not EXPOSED_WITH_BARRIER and DIFFERS_AGAIN == {BARRIER["still branch"]} else "NOT TRUE",
      f"results/repairs.tsv, results/origin.tsv, {NUMBERS}, ct_add128 with a barrier, by extra cycles per fetch"),
     ("README.md", "treat a branch on a secret as an error in the binary, whatever the core promises. Hide the mask, keep "
@@ -712,8 +713,8 @@ CLAIMS = [Claim(*c) for c in (
      f"{one(EXTRA[core] for core in ('ibex-opentitan', 'cv32e40s'))} on both cores and {EXTRA[UNHARDENED]} on CV32E40S without PC "
      "hardening.", "ctcycles/rule.py, docs/rule.md, The costs"),
     ("docs/rule.md", f"With such memory this gives the measured differences of all {MAIN['codes']} codes, at both start addresses, on "
-     f"Ibex `opentitan` and on CV32E40S with PC hardening and without. In the {MAIN['exposed']} exposed codes of the main result `w` "
-     "and `m` are both 1 or both 4.", "tests/test_rule.py, AsAFormula"),
+     f"Ibex `opentitan` and on CV32E40S with PC hardening and without. In the {MAIN['exposed']} exposed codes of the main result (the "
+     "figure of the README) `w` and `m` are both 1 or both 4.", "tests/test_rule.py, AsAFormula"),
     ("docs/rule.md", "A `mul` costs one cycle like other arithmetic, except on Ibex `small` with "
      f"{rule.COSTS['ibex-small', 'none'].multiply} and on Hazard3 with the defaults of its parameters with "
      f"{rule.COSTS['hazard3-parameters', 'none'].multiply}.", "ctcycles/rule.py, results/cost/"),
@@ -730,7 +731,7 @@ CLAIMS = [Claim(*c) for c in (
      "and `sltu`. While memory answers at once that is 1 + 2 cycles against 1 + 1 + 1, because the `sltu` has to wait one "
      "cycle for the loaded value.", "programs/corpus.json, ctcycles/rule.py"),
     ("docs/rule.md", "With `restrict` pointers clang 18.1.3 leaves the load out, the branch skips a single `sltu`, and in the main "
-     "setting the mode exposes it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.",
+     "setting (that of the figure) the mode exposes it: 0→2 cycles, one for the `sltu` and one because it is wide and not aligned.",
      "tests/test_bench.py, WrittenInAnotherWay"),
     ("docs/rule.md", "The coincidence holds at start address 0 modulo 4. There the two sides differ again in every setting measured with "
      "slower memory and no cache. At 2 modulo 4 it is the other way round: they differ with fast memory, and a data memory that is one "
@@ -744,7 +745,8 @@ CLAIMS = [Claim(*c) for c in (
      "wait, and with memory that answers at once it takes one cycle more on both cores.", "tests/test_bench.py, Arms"),
     ("docs/rule.md", "CV32E40S without PC hardening gives the same numbers. With the mode off, none of these programs takes the "
      "same time on both paths if its arms lie at the same address modulo 4.", f"{NUMBERS}, equal arms, tests/test_report.py"),
-    ("docs/rule.md", "Slower memory stands for {}, {} and {} extra cycles per fetch together.".format(*measure.WAITS[1:]),
+    ("docs/rule.md", f"Slower memory stands for {', '.join(map(str, measure.WAITS[1:-1]))} and {measure.WAITS[-1]} extra cycles per fetch "
+     "together.",
      "results/arms/"),
     ("docs/rule.md", "The programs `sweep.*` check those, over 0 to 8 instructions, for every width of the branch, of the "
      "skipped instructions and of the target, at both start addresses.",
@@ -760,9 +762,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/rule.md", f"These four groups are {sum(n for n, _ in UNSEEN['costs']):,} counts of the simple rule and "
      f"{sum(n for n, _ in UNSEEN['fetch']):,} of the replay, and "
      f"{none_of(missed for found in UNSEEN.values() for _, missed in found)} is wrong.", "results/predictions.tsv"),
-    ("docs/rule.md", "The rules as first committed (21a4928) lacked two waits, that of a jump on CV32E40S for its register and one in how "
-     "Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts of the random "
-     "programs here, which were drawn (31dcc26 and 262a6d2) after the last correction (cc385bc).",
+    ("docs/rule.md", "The rules as first committed (49ad340 and 21a4928) lacked two waits, that of a jump on CV32E40S for its register "
+     "and one in how Ibex `opentitan` frees a line buffer. They already get the first three groups right, and miss thousands of counts "
+     "of the random programs here, which were drawn (31dcc26 and 262a6d2) after the last correction (cc385bc).",
      "the history of ctcycles/rule.py, ctcycles/fetch.py and programs/assembly.json"),
     ("docs/rule.md", f"They are {assembly.RANDOM_PROGRAMS} sequences", "ctcycles/assembly.py, random_programs"),
     ("docs/rule.md", "They come in 27 styles.", "ctcycles/assembly.py, random_programs"),
@@ -855,10 +857,9 @@ CLAIMS = [Claim(*c) for c in (
      "exposes {exposed} of them and hides none.".format_map(FUNCTIONS["ct_cmovznz_u64"]), f"{NUMBERS}, main result by function"),
     ("docs/settings.md", f"In how many of the {S['cells that branch on a secret']} cells that branch on a secret the time "
      "depends on it:", "results/verdicts.tsv"),
-    ("docs/settings.md", f"With fast memory a taken branch costs {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on Hazard3 "
-     "without its branch predictor, as on Ibex `opentitan` with the mode off, and "
-     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`. At every speed in this table the cells "
-     "have the same differences on this Hazard3 as on Ibex `opentitan` with the mode off and the fetches one by one.", "ctcycles/rule.py, tests/test_report.py, SameDifferences"),
+    ("docs/settings.md", f"With fast memory a taken branch costs at least {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on "
+     "Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and at least "
+     f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`.", "ctcycles/rule.py"),
     ("docs/settings.md", "A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
@@ -995,8 +996,9 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/method.md", "index 0 is compared with index 15, and a message of zeros with a message of ones. In three codes of "
      "`ct_table_scan` both of these paths fall through equally often. There the difference is the count for index 15 minus the "
      "count for index 0.", "ctcycles/pairs.py"),
-    ("docs/method.md", "In the main setting the pair compared has the largest difference of all, except in `ct_table_scan` of clang 15.0.6 at "
-     "`O2` and `O3`, where it gives {}→{} and the largest is {}→{}.".format(*FIGURE["ct_table_scan.clang15-O2"], *LARGEST["ct_table_scan.clang15-O2"])
+    ("docs/method.md", "In the main setting (that of the figure in the README) the pair compared has the largest difference of all, "
+     "except in `ct_table_scan` of clang 15.0.6 at `O2` and `O3`, where it gives {}→{} and the largest is {}→{}.".format(
+         *FIGURE["ct_table_scan.clang15-O2"], *LARGEST["ct_table_scan.clang15-O2"])
      if {name for name in FIGURE if tuple(map(abs, FIGURE[name])) != LARGEST[name]} == {"ct_table_scan.clang15-O2"} else "NOT TRUE",
      "results/corpus/ibex-opentitan.tsv, results/differences.tsv"),
     ("docs/method.md", f"By that rule each of the {MAIN['codes']} codes fails in both states of the mode",

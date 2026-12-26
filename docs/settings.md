@@ -59,7 +59,7 @@ A cell is one code at one start address. In how many of the 62 cells that branch
 | Hazard3 without a branch predictor | 30 | 55 | 50 | 50 |
 | Hazard3 with a branch predictor | 34 | 55 | 50 | 50 |
 
-With fast memory a taken branch costs one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and two on Ibex `small`. At every speed in this table the cells have the same differences on this Hazard3 as on Ibex `opentitan` with the mode off and the fetches one by one. With the predictor, the count is that of the third call with the same secret.
+With fast memory a taken branch costs at least one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and at least two on Ibex `small`. With the predictor, the count is that of the third call with the same secret, and no branch jumps back between the calls. One that did would replace what the predictor remembers of the function, and some cells would have other differences ([tests/test_bench.py](../tests/test_bench.py)).
 
 ## The start address
 

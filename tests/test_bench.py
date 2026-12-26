@@ -229,12 +229,12 @@ class InFrontOfTheCall(unittest.TestCase):
     less ahead."""
 
     @staticmethod
-    def with_another_instruction(word):
-        guests = bench.load_guests()
-        for guest in guests.values():
-            at = 2 * (int(guest["call_site"], 16) - int(guest["address"], 16) - 8)
-            assert guest["image"][at:at + 8] == "13000000"  # nop
-            guest["image"] = guest["image"][:at] + word + guest["image"][at + 8:]
+    def with_another_instruction(word, instead_of="13000000", place="call_site", distance=-8):  # the nop
+        guests = {}
+        for name, guest in bench.load_guests().items():
+            at = 2 * (int(guest[place], 16) - int(guest["address"], 16) + distance)
+            if guest["image"][at:at + 8] == instead_of:  # a start program without this instruction is left out
+                guests[name] = guest | {"image": guest["image"][:at] + word + guest["image"][at + 8:]}
         return mock.patch.object(bench, "load_guests", lambda: guests)
 
     def test_a_division_there_moves_every_count_alike(self):
@@ -261,6 +261,18 @@ class InFrontOfTheCall(unittest.TestCase):
         order = [path.number for path in pairs.pair_of(c)]
         self.assertEqual([table[*key, n]["off", 1] for n in order], [[25], [27]])
         self.assertEqual([found[*key, n] for n in order], [{26}, {27}])
+
+    def test_a_branch_between_the_calls_replaces_what_the_predictor_remembers(self):
+        """Hazard3 with its branch predictor remembers the last branch that jumped back. The start program goes back to the next call
+        with a jump. With a branch there instead, a difference changes at every speed."""
+        target, c = "hazard3-default", cell("corpus", "ct_cmovznz_u64.clang17-O1")
+        table = measure.load("corpus", target)
+        jump, branch = "6ff01ffc", "e30000fc"  # j call, beq x0, x0, call
+        with self.with_another_instruction(branch, instead_of=jump, place="return_site", distance=8):
+            found = measure.measure([c], target, (0, 1, 2, 3), 1)
+        for (mode, wait), counts in found.items():
+            longer = [min(counts[c.program.name, 0, n]) - min(table[c.program.name, 0, n][mode, wait]) for n in (0, 1)]
+            self.assertEqual(longer, [1 + wait, 0], wait)
 
 
 class Address(unittest.TestCase):
