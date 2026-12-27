@@ -57,19 +57,19 @@ jobs:
       - run: make sample TARGETS="${{ matrix.target }}"
 
   second-way:
-    name: second simulator on ${{ matrix.groups }}
+    name: second simulator, part ${{ matrix.part }}
     if: github.event_name != 'push' || !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        groups: [corpus, memory, barrier, arms random]
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y clang llvm
       - run: python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt
-      - run: make crosscheck PYTHON=.venv/bin/python GROUPS="${{ matrix.groups }}"
+      - run: make crosscheck PYTHON=.venv/bin/python PART=${{ matrix.part }}
 
   proof:
     name: proof about a multiplier, and controls of the other one

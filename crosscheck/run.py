@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Measures groups of programs on both cores, with the timing mode off and on.
+"""Measures four groups of programs on both cores, with the timing mode off and on.
 
-Writes six tables to results/, one for each group and one more. counts.tsv, counts_barrier.tsv,
-counts_arms.tsv and counts_random.tsv hold the cycles of every run: of the corpus, of its variants
-with a value barrier, of the programs with two equal arms and of the random programs.
-counts_memory.tsv holds those of the corpus with slower memory or a warm cache, for one input of
-every path. verdicts.tsv belongs to the groups corpus and memory. It has a line for each setting of
-core and memory and each program of the corpus whose executed instructions depend on a secret, with
-the difference in cycles between two paths in both modes and a word for what the mode does to it.
-With --check nothing is written, and the tables have to be the same as before.
+Writes six tables to results/. counts.tsv, counts_barrier.tsv, counts_arms.tsv and counts_random.tsv
+hold the cycles of every run: of the corpus, of its variants with a value barrier, of the programs
+with two equal arms and of the random programs. counts_memory.tsv holds those of the corpus with
+slower memory or a warm cache, for one input of every path. verdicts.tsv has a line for each setting
+of core and memory and each program of the corpus whose executed instructions depend on a secret,
+with the difference in cycles between two paths in both modes and a word for what the mode does to
+it. With --check nothing is written, and the tables have to be the same as before. With --part as
+well, only a part of the programs is measured and compared with their lines of the tables.
 """
 
 import argparse
@@ -23,9 +23,8 @@ from paths import check_counts, compared_paths, effect, first_inputs, trace_inpu
 from programs import ASSEMBLY, load_cells
 
 MODES = ("off", "on")
-COUNTS = {"corpus": "counts.tsv", "memory": "counts_memory.tsv", "barrier": "counts_barrier.tsv",
-          "arms": "counts_arms.tsv", "random": "counts_random.tsv"}
-VERDICTS = HERE / "results" / "verdicts.tsv"
+COUNTS = {"corpus": "counts.tsv", "barrier": "counts_barrier.tsv", "arms": "counts_arms.tsv",
+          "random": "counts_random.tsv"}
 
 
 @dataclass(frozen=True)
@@ -144,41 +143,49 @@ def verdicts(cells, traces, compared, settings, counts):
     return rows
 
 
+def lines_of(measured, text):
+    """The head of a table and those of its lines that belong to these programs."""
+    head, *lines = text.splitlines(keepends=True)
+    first = head.split("\t").index("program")
+    return "".join([head, *(line for line in lines if tuple(line.split("\t")[first:first + 2]) in measured)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="compare with the tables, write nothing")
-    parser.add_argument("--groups", nargs="+", choices=COUNTS, default=list(COUNTS), help="only these groups")
+    parser.add_argument("--part", default="1/1", help="2/5 checks every fifth program, starting with the second")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="simulators that run at the same time")
     arguments = parser.parse_args()
+    number, parts = map(int, arguments.part.split("/"))
+    if not 1 <= number <= parts or parts > 1 and not arguments.check:
+        parser.error("--part is a fraction like 2/5 and needs --check")
 
-    tables, rows = {}, []
-    for group in arguments.groups:
-        cells = load_cells(ROOT / "programs", "corpus" if group == "memory" else group)
+    tables, measured = {}, set()
+    for group in COUNTS:
+        cells = load_cells(ROOT / "programs", group)[number - 1::parts]
+        measured |= {(cell.program, str(cell.start)) for cell in cells}
         traces = [trace_inputs(cell) for cell in cells]
         if group in ASSEMBLY:
             cells = [with_results(cell, trace) for cell, trace in zip(cells, traces)]
-        settings = {"corpus": CORPUS_SETTINGS, "memory": OTHER_SETTINGS}.get(group, SETTINGS)
-        if group in ("corpus", "memory"):
-            compared = [compared_paths(cell, trace) for cell, trace in zip(cells, traces)]
-        if group == "memory":
-            cells, traces = zip(*map(first_inputs, cells, traces))
+        settings = CORPUS_SETTINGS if group == "corpus" else SETTINGS
         print(f"measuring the group {group}, which takes some minutes", flush=True)
         counts = measure_all(cells, settings, arguments.jobs)
         tables[COUNTS[group]] = count_table(cells, traces, settings, counts)
-        if group in ("corpus", "memory"):
-            rows += verdicts(cells, traces, compared, settings, counts)
-    if rows:  # the lines of settings that were not measured stay as they are
-        before = VERDICTS.read_text().splitlines()[1:] if VERDICTS.exists() else []
-        measured = {row[0] for row in rows}
-        rows += [line for line in (text.split("\t") for text in before) if line[0] not in measured]
-        tables[VERDICTS.name] = table(("setting", "program", "start", "off", "on", "word"), rows)
+        if group == "corpus":
+            compared = [compared_paths(cell, trace) for cell, trace in zip(cells, traces)]
+            rows = verdicts(cells, traces, compared, settings, counts)
+            cells, traces = zip(*map(first_inputs, cells, traces))
+            counts = measure_all(cells, OTHER_SETTINGS, arguments.jobs)
+            tables["counts_memory.tsv"] = count_table(cells, traces, OTHER_SETTINGS, counts)
+            rows += verdicts(cells, traces, compared, OTHER_SETTINGS, counts)
+            tables["verdicts.tsv"] = table(("setting", "program", "start", "off", "on", "word"), rows)
 
     different = False
     for name, text in tables.items():
         path = HERE / "results" / name
         if not arguments.check:
             path.write_text(text)
-        elif path.read_text() != text:
+        elif (path.read_text() if parts == 1 else lines_of(measured, path.read_text())) != text:
             different = True
             print(f"{name}: DIFFERENT")
             continue

@@ -1,4 +1,6 @@
 """The second test bench has to notice when something is wrong, too. A core that plays a script takes the place of the real one."""
+import contextlib
+import io
 import os
 import subprocess
 import sys
@@ -69,6 +71,34 @@ class SecondBench(unittest.TestCase):
         paths.check_counts(two, traces, [2, 2])
         with self.assertRaisesRegex(RuntimeError, "i1: same path, different count"):
             paths.check_counts(two, traces, [2, 3])
+
+
+class Parts(unittest.TestCase):
+    """Every fifth program is compared with its own lines. The tables stand in for the simulators here."""
+
+    def test_a_change_shows_in_one_part(self):
+        counts, doubled = {}, None
+        for name in (*run.COUNTS.values(), "counts_memory.tsv"):
+            head, *lines = (line.split("\t") for line in (SECOND / "results" / name).read_text().splitlines())
+            counts |= {(program, int(start), item, setting): int(count) for program, start, item, *row in lines
+                       for setting, count in zip(head[3:], row, strict=True)}
+
+        def measure(setting, cell):
+            factor = 2 if (str(setting), cell.program, cell.start) == doubled else 1
+            return [factor * counts[cell.program, cell.start, item.name, str(setting)] for item in cell.inputs]
+
+        def different(part):
+            """The tables that a part finds different."""
+            with (mock.patch.object(run, "measure", measure), contextlib.redirect_stdout(io.StringIO()) as output,
+                  mock.patch.object(sys, "argv", ["run.py", "--check", "--part", part])):
+                self.assertEqual(run.main(), "DIFFERENT" in output.getvalue())
+            return [line.split(":")[0] for line in output.getvalue().splitlines() if line.endswith("DIFFERENT")]
+
+        parts = [f"{number}/5" for number in range(1, 6)]
+        self.assertEqual([different(part) for part in ("1/1", *parts)], [[]] * 6)
+        for name, setting in {"counts.tsv": "ibex-opentitan.on", "counts_memory.tsv": "ibex-opentitan.off.cache"}.items():
+            doubled = setting, "ct_cmovznz_u64.clang15-O1", 2
+            self.assertEqual(sorted(different(part) for part in parts), [[], [], [], [], [name, "verdicts.tsv"]])
 
 
 if __name__ == "__main__":
