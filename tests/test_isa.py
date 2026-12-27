@@ -13,7 +13,7 @@ from ctcycles import isa, layout, programs, trace
 OBJDUMP = shutil.which("llvm-objdump-18")
 
 
-def disassemble(code):
+def disassemble(code, *options):
     """Instructions as LLVM prints them, with addresses that count from the start of the code:
     [(address, size, name, operands)]."""
     with tempfile.TemporaryDirectory() as folder:
@@ -21,7 +21,7 @@ def disassemble(code):
         source.write_bytes(code)
         subprocess.run(["llvm-objcopy-18", "-I", "binary", "-O", "elf32-littleriscv",
                         "--rename-section", ".data=.text,code", source, target], check=True)
-        text = subprocess.run([OBJDUMP, "-d", "-z", "-M", "no-aliases,numeric", "--mattr=+m,+c", target],
+        text = subprocess.run([OBJDUMP, "-d", "-z", *options, "--mattr=+m,+c", target],
                               check=True, capture_output=True, text=True).stdout
     out = []
     for line in text.splitlines():
@@ -96,7 +96,7 @@ def expand(name, operands):
 class DecoderAgreesWithLlvm(unittest.TestCase):
     def check(self, code):
         seen = 0
-        for at, size, name, operands in disassemble(code):
+        for at, size, name, operands in disassemble(code, "-M", "no-aliases,numeric"):
             word = int.from_bytes((code + bytes(4))[at:at + 4], "little")
             if name == "<unknown>" or name.startswith(("c.unimp", "unimp")):
                 with self.assertRaises(isa.Undecodable):
@@ -125,7 +125,7 @@ class DecoderAgreesWithLlvm(unittest.TestCase):
         for at in range(0, len(halves), 8192):
             part = halves[at:at + 8192]
             code = b"".join(h.to_bytes(2, "little") for h in part)
-            for address, _, name, operands in disassemble(code):
+            for address, _, name, operands in disassemble(code, "-M", "no-aliases,numeric"):
                 half = part[address // 2]
                 try:
                     instruction = isa.decode(half, address)
