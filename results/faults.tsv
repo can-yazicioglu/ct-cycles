@@ -43,3 +43,10 @@ results	page-step-edited	One step on the interactive page begins a cycle later.	
 proof	circuit-leaves-early	The circuit finishes at once when the second factor is zero.	python3 formal/prove.py --check	caught
 proof	same-operands	Both copies of the circuit get the same operands.	python3 formal/prove.py --check	caught
 proof	nothing-free	No operation may differ between the copies, so the claim is empty.	python3 formal/prove.py --check	caught
+proof	no-start	A statement about all states does not have to hold in the first one.	python3 -m unittest tests.test_core_proof	caught
+proof	divider-out-of-step	The empty steps of a division are said to end after 32 steps and not after 33.	python3 formal/cores/prove.py --check cv32e40s	caught
+proof	branches-left-out	Every branch takes a run out of the claim.	python3 formal/cores/prove.py --check cv32e40s	caught
+proof	addresses-forgotten	A run in which the copies use other data addresses stays in the claim.	python3 formal/cores/prove.py --check ibex-opentitan	caught
+proof	one-pair-of-operands	In the source code of Ibex a division takes one step less for a single pair of operands.	python3 formal/cores/prove.py --check ibex-opentitan	caught
+proof	mode-off-in-the-proof	The mode is off in both copies.	python3 formal/cores/second.py --check ibex-opentitan	caught
+proof	statement-missing	The list of registers that may differ lacks a word.	python3 formal/cores/second.py --check cv32e40s	caught

@@ -1,0 +1,110 @@
+{
+ "ibex-opentitan": {
+  "registers of one copy": 2358,
+  "always the same value": 1226,
+  "statements about control bits": 514,
+  "registers that may differ": 164,
+  "a difference is possible": false,
+  "the mode can be off": false,
+  "a branch can go both ways": true,
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 33162,
+   "branches": 500313,
+   "branches that went both ways": 86170,
+   "runs with a difference": 0
+  }
+ },
+ "ibex-opentitan-cache": {
+  "registers of one copy": 2358,
+  "always the same value": 1192,
+  "statements about control bits": 806,
+  "registers that may differ": 164,
+  "a difference is possible": false,
+  "the mode can be off": false,
+  "a branch can go both ways": true,
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 28959,
+   "branches": 439465,
+   "branches that went both ways": 75821,
+   "runs with a difference": 0
+  }
+ },
+ "ibex-opentitan-dummies": {
+  "registers of one copy": 2358,
+  "always the same value": 1187,
+  "statements about control bits": 569,
+  "registers that may differ": 164,
+  "a difference is possible": false,
+  "the mode can be off": false,
+  "a branch can go both ways": true,
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 15896,
+   "branches": 235621,
+   "branches that went both ways": 40704,
+   "runs with a difference": 0
+  }
+ },
+ "ibex-opentitan-cache-and-dummies": {
+  "registers of one copy": 2358,
+  "always the same value": 1153,
+  "statements about control bits": 852,
+  "registers that may differ": 164,
+  "a difference is possible": false,
+  "the mode can be off": false,
+  "a branch can go both ways": true,
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 15224,
+   "branches": 225164,
+   "branches that went both ways": 38971,
+   "runs with a difference": 0
+  }
+ },
+ "cv32e40s": {
+  "registers of one copy": 2556,
+  "always the same value": 744,
+  "statements about control bits": 483,
+  "registers that may differ": 1355,
+  "a difference is possible": false,
+  "the mode can be off": false,
+  "a branch can go both ways": true,
+  "two divisions can do different steps": true,
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 36250,
+   "branches": 536075,
+   "branches that went both ways": 28764,
+   "runs with a difference": 0
+  }
+ },
+ "ibex-opentitan-mode-off": {
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 153954,
+   "branches": 312263,
+   "branches that went both ways": 55401,
+   "runs with a difference": 127180
+  }
+ },
+ "cv32e40s-mode-off": {
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 47087,
+   "branches": 297061,
+   "branches that went both ways": 9930,
+   "runs with a difference": 20155
+  }
+ },
+ "ibex-without-branch-target-unit": {
+  "random runs": {
+   "cycles": 10240000,
+   "runs": 49834,
+   "branches": 501095,
+   "branches that went both ways": 86152,
+   "runs with a difference": 16952
+  }
+ }
+}

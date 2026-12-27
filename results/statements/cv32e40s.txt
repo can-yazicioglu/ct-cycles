@@ -1,0 +1,567 @@
+# in each copy, always 0
+accesses[3:2]
+controller_i.controller_fsm_i.csr_flush_ack_q
+controller_i.controller_fsm_i.ctrl_fsm_cs[1]
+controller_i.controller_fsm_i.fence_req_q
+controller_i.controller_fsm_i.fencei_req_and_ack_q
+controller_i.controller_fsm_i.nmi_is_integrity_q
+controller_i.controller_fsm_i.nmi_is_store_q
+cs_registers_i.mhpmcounter_q[191:128]
+cs_registers_i.mscratch_q[31:0]
+cs_registers_i.tdata1_rdata[31:30,28,25,22,10:6,3:0]
+cs_registers_i.tdata2_rdata[31:0]
+cs_registers_i.tselect_rdata[31:0]
+csr_hz[11:0]
+ctrl_fsm[140:138,103,29]
+ex_wb_pipe[179:177,164:133,99,34,28,26:23,21:20,16,13:5,1:0]
+fetches[3:2]
+id_ex_pipe[166,126,23,17,15:12,10:9,0]
+id_stage_i.secure_ctrl_flow.multi_op_cnt[1]
+if_id_pipe[134,128,126:123,121:120,35:4,0]
+if_stage_i.gen_dummy_instr.dummy_instr_i.cnt_q[6:0]
+if_stage_i.gen_seq.sequencer_i.seq_state_q[3]
+if_stage_i.instr_meta_n[3:2]
+if_stage_i.instruction_obi_i.obi_a_req_q[0]
+if_stage_i.instruction_obi_i.secure.integrity_fifo_i.fifo_q[8:7,5:4]
+if_stage_i.instruction_obi_i.secure.integrity_fifo_i.gntpar_err_q
+if_stage_i.mpu_i.state_q[1:0]
+if_stage_i.prefetch_is_tbljmp_ptr
+if_stage_i.prefetch_unit_i.alignment_buffer_i.ptr_fetch_accepted_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.resp_q[93:84,51:42,9:0]
+if_stage_i.prefetch_unit_i.prefetcher_i.trans_addr_q[0]
+if_stage_i.prefetch_unit_i.prefetcher_i.trans_ptr_access_q
+jvt_addr[25:0]
+load_store_unit_i.data_obi_i.secure.integrity_fifo_i.fifo_q[7,4]
+load_store_unit_i.data_obi_i.secure.integrity_fifo_i.gntpar_err_q
+load_store_unit_i.gen_wpt.wpt_i.state_q[1:0]
+load_store_unit_i.gen_wpt.wpt_i.wpt_match_q[0]
+load_store_unit_i.mpu_i.state_q[2:0]
+mcause[31,10:0]
+mcycle_o[63:0]
+mepc[31:1]
+mie[31:16,11,7,3]
+mstateen0[2]
+mstatus[21,17,7,3]
+mtvec_addr[24:14,12:0]
+register_file_wrapper_i.register_file_i.mem[1209:1178]
+wb_stage_i.lsu_mpu_status_q[1:0]
+wb_stage_i.lsu_valid_q
+wb_stage_i.lsu_wpt_match_q[31:0]
+xsecure_ctrl[128:65,63:33,20:17,3:2]
+
+# in each copy, always 1
+cs_registers_i.mcountinhibit_q[2,0]
+cs_registers_i.tdata1_rdata[29,12]
+ctrl_fsm[166]
+ex_wb_pipe[15:14]
+id_ex_pipe[5:4]
+if_id_pipe[136:135,68:67]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_priv_lvl_q[1:0]
+if_stage_i.prefetch_unit_i.prefetcher_i.trans_priv_lvl_q[1:0]
+mstatus[12:11]
+priv_lvl[1:0]
+xsecure_ctrl[5:4,1]
+
+# in each copy, at least one of these
+accesses[0] or not load_store_unit_i.cnt_q[0]
+accesses[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+accesses[0] or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+accesses[0] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+accesses[1] or not load_store_unit_i.cnt_q[1]
+accesses[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+accesses[1] or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+accesses[1] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+controller_i.controller_fsm_i.ctrl_fsm_cs[0] or not controller_i.controller_fsm_i.branch_taken_q
+controller_i.controller_fsm_i.ctrl_fsm_cs[0] or not controller_i.controller_fsm_i.jump_taken_q
+controller_i.controller_fsm_i.ctrl_fsm_cs[0] or not controller_i.controller_fsm_i.wb_counter_event
+data_we_o or not load_store_unit_i.cnt_q[1] or not load_store_unit_i.response_filter_i.outstanding_q[2]
+data_we_o or not load_store_unit_i.lsu_we_q or not load_store_unit_i.split_q
+data_we_o or not load_store_unit_i.response_filter_i.bus_cnt_q[1] or not load_store_unit_i.response_filter_i.outstanding_q[2]
+data_we_o or not load_store_unit_i.response_filter_i.core_cnt_q[1] or not load_store_unit_i.response_filter_i.outstanding_q[2]
+data_we_o or not load_store_unit_i.response_filter_i.outstanding_q[2] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+data_we_o or not load_store_unit_i.split_q or not load_store_unit_i.response_filter_i.outstanding_q[2]
+fetch_enable or not controller_i.controller_fsm_i.branch_taken_q
+fetch_enable or not controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+fetch_enable or not controller_i.controller_fsm_i.jump_taken_q
+fetch_enable or not controller_i.controller_fsm_i.sequence_in_progress_id
+fetch_enable or not controller_i.controller_fsm_i.sequence_in_progress_wb
+fetch_enable or not controller_i.controller_fsm_i.wb_counter_event
+fetch_enable or not ex_stage_i.div.div_i.comp_inv_q
+fetch_enable or not ex_stage_i.div.div_i.div_rem_q
+fetch_enable or not ex_stage_i.div.div_i.res_inv_q
+fetch_enable or not ex_stage_i.mul.mult_i.mulh_state[0]
+fetch_enable or not ex_stage_i.mul.mult_i.mulh_state[1]
+fetch_enable or not id_ex_pipe[242]
+fetch_enable or not id_ex_pipe[6]
+fetch_enable or not id_stage_i.secure_ctrl_flow.multi_op_cnt[0]
+fetch_enable or not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0]
+fetch_enable or not if_stage_i.gen_seq.sequencer_i.seq_state_q[0]
+fetch_enable or not if_stage_i.gen_seq.sequencer_i.seq_state_q[1]
+fetch_enable or not if_stage_i.gen_seq.sequencer_i.seq_state_q[2]
+fetch_enable or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+fetch_enable or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+fetch_enable or not if_stage_i.instruction_obi_i.state_q
+fetch_enable or not if_stage_i.prefetch_outstnd_cnt_q[0]
+fetch_enable or not if_stage_i.prefetch_outstnd_cnt_q[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+fetch_enable or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+fetch_enable or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q
+fetch_enable or not last_op_wb
+fetch_enable or not load_store_unit_i.cnt_q[0]
+fetch_enable or not load_store_unit_i.cnt_q[1]
+fetch_enable or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+fetch_enable or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+fetch_enable or not load_store_unit_i.lsu_sext_q
+fetch_enable or not load_store_unit_i.lsu_size_q[0]
+fetch_enable or not load_store_unit_i.lsu_size_q[1]
+fetch_enable or not load_store_unit_i.lsu_we_q
+fetch_enable or not load_store_unit_i.rdata_offset_q[0]
+fetch_enable or not load_store_unit_i.rdata_offset_q[1]
+fetch_enable or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+fetch_enable or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+fetch_enable or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+fetch_enable or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+fetch_enable or not load_store_unit_i.response_filter_i.outstanding_q[2]
+fetch_enable or not load_store_unit_i.response_filter_i.outstanding_q[4]
+fetch_enable or not load_store_unit_i.split_q
+fetch_enable or not load_store_unit_i.trans_valid_q
+fetch_enable or not rf_waddr[0]
+fetch_enable or not rf_waddr[1]
+fetch_enable or not rf_waddr[2]
+fetch_enable or not rf_waddr[3]
+fetch_enable or not rf_waddr[4]
+fetch_enable or not sleep_unit_i.core_busy_q
+fetches[0] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+fetches[1] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.instruction_obi_i.state_q
+if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q
+if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[1] or if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1] or not controller_i.controller_fsm_i.jump_taken_q
+if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+last_op_wb or not controller_i.controller_fsm_i.wb_counter_event
+load_store_unit_i.cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+load_store_unit_i.cnt_q[0] or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+load_store_unit_i.cnt_q[0] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+load_store_unit_i.cnt_q[0] or not load_store_unit_i.split_q or load_store_unit_i.trans_valid_q
+load_store_unit_i.cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+load_store_unit_i.cnt_q[1] or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+load_store_unit_i.cnt_q[1] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+load_store_unit_i.lsu_size_q[0] or load_store_unit_i.lsu_size_q[1] or not load_store_unit_i.split_q
+load_store_unit_i.lsu_size_q[1] or load_store_unit_i.rdata_offset_q[0] or not load_store_unit_i.split_q
+load_store_unit_i.lsu_size_q[1] or load_store_unit_i.rdata_offset_q[1] or not load_store_unit_i.split_q
+load_store_unit_i.lsu_we_q or load_store_unit_i.trans_valid_q or not load_store_unit_i.response_filter_i.outstanding_q[2]
+load_store_unit_i.lsu_we_q or not load_store_unit_i.split_q or not load_store_unit_i.response_filter_i.outstanding_q[2]
+load_store_unit_i.rdata_offset_q[0] or load_store_unit_i.rdata_offset_q[1] or not load_store_unit_i.split_q
+load_store_unit_i.response_filter_i.bus_cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+load_store_unit_i.response_filter_i.bus_cnt_q[0] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+load_store_unit_i.response_filter_i.bus_cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+load_store_unit_i.response_filter_i.bus_cnt_q[1] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+load_store_unit_i.response_filter_i.core_cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+load_store_unit_i.response_filter_i.core_cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+load_store_unit_i.trans_valid_q or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+load_store_unit_i.trans_valid_q or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+load_store_unit_i.trans_valid_q or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not accesses[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not accesses[0] or fetch_enable
+not accesses[0] or load_store_unit_i.cnt_q[0]
+not accesses[0] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not accesses[0] or load_store_unit_i.response_filter_i.bus_cnt_q[0]
+not accesses[0] or load_store_unit_i.response_filter_i.core_cnt_q[0]
+not accesses[0] or not accesses[1]
+not accesses[0] or not load_store_unit_i.cnt_q[1]
+not accesses[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not accesses[0] or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not accesses[0] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not accesses[0] or sleep_unit_i.core_busy_q
+not accesses[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not accesses[1] or fetch_enable
+not accesses[1] or id_ex_pipe[6]
+not accesses[1] or load_store_unit_i.cnt_q[1]
+not accesses[1] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not accesses[1] or load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not accesses[1] or load_store_unit_i.response_filter_i.core_cnt_q[1]
+not accesses[1] or load_store_unit_i.trans_valid_q
+not accesses[1] or not controller_i.controller_fsm_i.wb_counter_event
+not accesses[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+not accesses[1] or not load_store_unit_i.cnt_q[0]
+not accesses[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not accesses[1] or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+not accesses[1] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+not accesses[1] or sleep_unit_i.core_busy_q
+not data_we_o or fetch_enable
+not data_we_o or load_store_unit_i.lsu_we_q or not load_store_unit_i.split_q
+not data_we_o or load_store_unit_i.response_filter_i.outstanding_q[2] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not data_we_o or not load_store_unit_i.cnt_q[1] or load_store_unit_i.response_filter_i.outstanding_q[2]
+not data_we_o or not load_store_unit_i.response_filter_i.bus_cnt_q[1] or load_store_unit_i.response_filter_i.outstanding_q[2]
+not data_we_o or not load_store_unit_i.response_filter_i.core_cnt_q[1] or load_store_unit_i.response_filter_i.outstanding_q[2]
+not data_we_o or not load_store_unit_i.split_q or load_store_unit_i.response_filter_i.outstanding_q[2]
+not data_we_o or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[0] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[0] or not ex_stage_i.div.div_i.cnt_q[5]
+not ex_stage_i.div.div_i.cnt_q[0] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[1] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[1] or not ex_stage_i.div.div_i.cnt_q[5]
+not ex_stage_i.div.div_i.cnt_q[1] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[2] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[2] or not ex_stage_i.div.div_i.cnt_q[5]
+not ex_stage_i.div.div_i.cnt_q[2] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[3] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[3] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[3] or not ex_stage_i.div.div_i.cnt_q[5]
+not ex_stage_i.div.div_i.cnt_q[3] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[4] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[4] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[4] or not ex_stage_i.div.div_i.cnt_q[5]
+not ex_stage_i.div.div_i.cnt_q[4] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.cnt_q[5] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.cnt_q[5] or ex_stage_i.div.div_i.state[0]
+not ex_stage_i.div.div_i.cnt_q[5] or fetch_enable
+not ex_stage_i.div.div_i.cnt_q[5] or id_ex_pipe[242]
+not ex_stage_i.div.div_i.cnt_q[5] or id_ex_pipe[6]
+not ex_stage_i.div.div_i.cnt_q[5] or not ex_stage_i.div.div_i.comp_inv_q
+not ex_stage_i.div.div_i.cnt_q[5] or not ex_stage_i.div.div_i.state[1]
+not ex_stage_i.div.div_i.cnt_q[5] or not id_stage_i.secure_ctrl_flow.multi_op_cnt[0]
+not ex_stage_i.div.div_i.cnt_q[5] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+not ex_stage_i.div.div_i.cnt_q[5] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.comp_inv_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.div_rem_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.res_inv_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.state[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.state[0] or fetch_enable
+not ex_stage_i.div.div_i.state[0] or id_ex_pipe[242]
+not ex_stage_i.div.div_i.state[0] or id_ex_pipe[6]
+not ex_stage_i.div.div_i.state[0] or not id_stage_i.secure_ctrl_flow.multi_op_cnt[0]
+not ex_stage_i.div.div_i.state[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+not ex_stage_i.div.div_i.state[0] or sleep_unit_i.core_busy_q
+not ex_stage_i.div.div_i.state[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.div.div_i.state[1] or fetch_enable
+not ex_stage_i.div.div_i.state[1] or id_ex_pipe[242]
+not ex_stage_i.div.div_i.state[1] or id_ex_pipe[6]
+not ex_stage_i.div.div_i.state[1] or not id_stage_i.secure_ctrl_flow.multi_op_cnt[0]
+not ex_stage_i.div.div_i.state[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+not ex_stage_i.div.div_i.state[1] or sleep_unit_i.core_busy_q
+not ex_stage_i.mul.mult_i.mulh_state[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not ex_stage_i.mul.mult_i.mulh_state[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not fetch_enable or sleep_unit_i.core_busy_q
+not fetches[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not fetches[0] or fetch_enable
+not fetches[0] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not fetches[0] or not fetches[1]
+not fetches[0] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not fetches[0] or sleep_unit_i.core_busy_q
+not fetches[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not fetches[1] or fetch_enable
+not fetches[1] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not fetches[1] or if_stage_i.prefetch_outstnd_cnt_q[1]
+not fetches[1] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not fetches[1] or not if_stage_i.instruction_obi_i.state_q
+not fetches[1] or not if_stage_i.prefetch_outstnd_cnt_q[0]
+not fetches[1] or sleep_unit_i.core_busy_q
+not id_stage_i.secure_ctrl_flow.multi_op_cnt[0] or not id_ex_pipe[242]
+not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[1] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.gen_seq.sequencer_i.seq_state_q[2] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.instruction_obi_i.state_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.prefetch_outstnd_cnt_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[0] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_outstnd_cnt_q[1] or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0] or if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0] or if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1] or if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2] or if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[2]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0] or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or if_stage_i.instruction_obi_i.state_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.gen_seq.sequencer_i.seq_state_q[2]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.instruction_obi_i.state_q or if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not load_store_unit_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q or not load_store_unit_i.split_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1] or not controller_i.controller_fsm_i.jump_taken_q
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0] or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[2]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0] or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+not if_stage_i.prefetch_unit_i.prefetcher_i.state_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+not last_op_wb or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not last_op_wb or sleep_unit_i.core_busy_q
+not load_store_unit_i.cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.cnt_q[0] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.cnt_q[0] or load_store_unit_i.response_filter_i.bus_cnt_q[0]
+not load_store_unit_i.cnt_q[0] or load_store_unit_i.response_filter_i.core_cnt_q[0]
+not load_store_unit_i.cnt_q[0] or not load_store_unit_i.cnt_q[1]
+not load_store_unit_i.cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.cnt_q[0] or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not load_store_unit_i.cnt_q[0] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not load_store_unit_i.cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.cnt_q[1] or id_ex_pipe[6]
+not load_store_unit_i.cnt_q[1] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.cnt_q[1] or load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not load_store_unit_i.cnt_q[1] or load_store_unit_i.response_filter_i.core_cnt_q[1]
+not load_store_unit_i.cnt_q[1] or load_store_unit_i.trans_valid_q
+not load_store_unit_i.cnt_q[1] or not controller_i.controller_fsm_i.wb_counter_event
+not load_store_unit_i.cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.cnt_q[1] or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+not load_store_unit_i.cnt_q[1] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1] or id_ex_pipe[6]
+not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1] or not controller_i.controller_fsm_i.wb_counter_event
+not load_store_unit_i.lsu_sext_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.lsu_size_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.lsu_size_q[0] or load_store_unit_i.rdata_offset_q[0] or not load_store_unit_i.split_q
+not load_store_unit_i.lsu_size_q[0] or load_store_unit_i.rdata_offset_q[1] or not load_store_unit_i.split_q
+not load_store_unit_i.lsu_size_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.lsu_we_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.lsu_we_q or load_store_unit_i.trans_valid_q or load_store_unit_i.response_filter_i.outstanding_q[2]
+not load_store_unit_i.lsu_we_q or not load_store_unit_i.split_q or load_store_unit_i.response_filter_i.outstanding_q[2]
+not load_store_unit_i.rdata_offset_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.rdata_offset_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or load_store_unit_i.response_filter_i.core_cnt_q[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+not load_store_unit_i.response_filter_i.bus_cnt_q[0] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or id_ex_pipe[6]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or load_store_unit_i.response_filter_i.core_cnt_q[1]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or not controller_i.controller_fsm_i.wb_counter_event
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.response_filter_i.bus_cnt_q[1] or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+not load_store_unit_i.response_filter_i.core_cnt_q[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.core_cnt_q[0] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.response_filter_i.core_cnt_q[0] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.response_filter_i.core_cnt_q[0] or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+not load_store_unit_i.response_filter_i.core_cnt_q[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.core_cnt_q[1] or id_ex_pipe[6]
+not load_store_unit_i.response_filter_i.core_cnt_q[1] or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+not load_store_unit_i.response_filter_i.core_cnt_q[1] or not controller_i.controller_fsm_i.wb_counter_event
+not load_store_unit_i.response_filter_i.core_cnt_q[1] or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.response_filter_i.outstanding_q[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.response_filter_i.outstanding_q[4] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.split_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not load_store_unit_i.split_q or id_ex_pipe[6]
+not load_store_unit_i.split_q or load_store_unit_i.trans_valid_q or load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+not load_store_unit_i.split_q or load_store_unit_i.trans_valid_q or load_store_unit_i.response_filter_i.bus_cnt_q[0]
+not load_store_unit_i.split_q or load_store_unit_i.trans_valid_q or load_store_unit_i.response_filter_i.core_cnt_q[0]
+not load_store_unit_i.trans_valid_q or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[0] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[0] or sleep_unit_i.core_busy_q
+not rf_waddr[1] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[1] or sleep_unit_i.core_busy_q
+not rf_waddr[2] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[2] or sleep_unit_i.core_busy_q
+not rf_waddr[3] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[3] or sleep_unit_i.core_busy_q
+not rf_waddr[4] or controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+not rf_waddr[4] or sleep_unit_i.core_busy_q
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.branch_taken_q
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.ctrl_fsm_cs[0]
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.jump_taken_q
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.sequence_in_progress_id
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.sequence_in_progress_wb
+sleep_unit_i.core_busy_q or not controller_i.controller_fsm_i.wb_counter_event
+sleep_unit_i.core_busy_q or not ex_stage_i.div.div_i.comp_inv_q
+sleep_unit_i.core_busy_q or not ex_stage_i.div.div_i.div_rem_q
+sleep_unit_i.core_busy_q or not ex_stage_i.div.div_i.res_inv_q
+sleep_unit_i.core_busy_q or not ex_stage_i.mul.mult_i.mulh_state[0]
+sleep_unit_i.core_busy_q or not ex_stage_i.mul.mult_i.mulh_state[1]
+sleep_unit_i.core_busy_q or not id_ex_pipe[242]
+sleep_unit_i.core_busy_q or not id_ex_pipe[6]
+sleep_unit_i.core_busy_q or not id_stage_i.secure_ctrl_flow.multi_op_cnt[0]
+sleep_unit_i.core_busy_q or not if_stage_i.gen_seq.sequencer_i.instr_cnt_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.gen_seq.sequencer_i.seq_state_q[2]
+sleep_unit_i.core_busy_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.instruction_obi_i.secure.integrity_fifo_i.cnt_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.instruction_obi_i.state_q
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_outstnd_cnt_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_outstnd_cnt_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.aligned_q
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.complete_q
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.instr_cnt_q[2]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.n_flush_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.pop_q
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.rptr[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.valid_q[2]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[0]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.alignment_buffer_i.wptr[1]
+sleep_unit_i.core_busy_q or not if_stage_i.prefetch_unit_i.prefetcher_i.state_q
+sleep_unit_i.core_busy_q or not load_store_unit_i.cnt_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.cnt_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.data_obi_i.secure.integrity_fifo_i.cnt_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.lsu_sext_q
+sleep_unit_i.core_busy_q or not load_store_unit_i.lsu_size_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.lsu_size_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.lsu_we_q
+sleep_unit_i.core_busy_q or not load_store_unit_i.rdata_offset_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.rdata_offset_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.bus_cnt_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.bus_cnt_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.core_cnt_q[0]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.core_cnt_q[1]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.outstanding_q[2]
+sleep_unit_i.core_busy_q or not load_store_unit_i.response_filter_i.outstanding_q[4]
+sleep_unit_i.core_busy_q or not load_store_unit_i.split_q
+sleep_unit_i.core_busy_q or not load_store_unit_i.trans_valid_q
+
+# outputs of the pair that are always 1
+on_course
+in_step
+same_ways
+
+# may differ between the copies, all other registers with influence are equal
+ex_stage_i.div.div_i.cnt_q[5:0]
+ex_stage_i.div.div_i.comp_inv_q
+ex_stage_i.div.div_i.divisor_q[31:0]
+ex_stage_i.div.div_i.quotient_q[31:0]
+ex_stage_i.div.div_i.remainder_q[31:0]
+ex_stage_i.div.div_i.res_inv_q
+ex_stage_i.div.div_i.state[1:0]
+ex_stage_i.mul.mult_i.mulh_acc[32:0]
+ex_wb_pipe[214:183]
+id_ex_pipe[342:247,239:176]
+load_store_unit_i.rdata_q[31:0]
+register_file_wrapper_i.register_file_i.mem[1171:1140,1133:1102,1095:1064,1057:1026,1019:988,981:950,943:912,905:874,867:836,829:798,791:760,753:722,715:684,677:646,639:608,601:570,563:532,525:494,487:456,449:418,411:380,373:342,335:304,297:266,259:228,221:190,183:152,145:114,107:76,69:38,31:0]

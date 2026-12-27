@@ -1,0 +1,32 @@
+{
+ "ibex-opentitan": {
+  "start": "unsatisfiable",
+  "step": "unsatisfiable",
+  "claim": "unsatisfiable",
+  "not empty": "satisfiable"
+ },
+ "ibex-opentitan-cache": {
+  "start": "unsatisfiable",
+  "step": "unsatisfiable",
+  "claim": "unsatisfiable",
+  "not empty": "satisfiable"
+ },
+ "ibex-opentitan-dummies": {
+  "start": "unsatisfiable",
+  "step": "unsatisfiable",
+  "claim": "unsatisfiable",
+  "not empty": "satisfiable"
+ },
+ "ibex-opentitan-cache-and-dummies": {
+  "start": "unsatisfiable",
+  "step": "unsatisfiable",
+  "claim": "unsatisfiable",
+  "not empty": "satisfiable"
+ },
+ "cv32e40s": {
+  "start": "unsatisfiable",
+  "step": "unsatisfiable",
+  "claim": "unsatisfiable",
+  "not empty": "satisfiable"
+ }
+}

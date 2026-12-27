@@ -68,11 +68,28 @@ jobs:
       - run: make crosscheck PYTHON=.venv/bin/python
 
   proof:
-    name: proof
+    name: proof about a multiplier, and controls of the other one
     if: github.event_name != 'push' || !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt
+      - run: .venv/bin/python -m unittest tests.test_core_proof
       - run: make formal PYTHON=.venv/bin/python
+      - run: make proof PYTHON=.venv/bin/python CORES="ibex-opentitan-mode-off cv32e40s-mode-off ibex-without-branch-target-unit"
+
+  core-proof:
+    name: proof about ${{ matrix.core }}
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        core: [ibex-opentitan, ibex-opentitan-cache, ibex-opentitan-dummies, ibex-opentitan-cache-and-dummies, cv32e40s]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt
+      - run: make proof PYTHON=.venv/bin/python CORES=${{ matrix.core }}
+      - run: make proof-check PYTHON=.venv/bin/python CORES=${{ matrix.core }}

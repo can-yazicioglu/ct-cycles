@@ -7,8 +7,10 @@
 # make sample      like verify, but without extra cycles per fetch. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (15 minutes)
-# make faults      plant every fault and see it caught (20 minutes)
-# make formal      the proof (1 to 3 minutes)
+# make faults      plant every fault and see it caught (50 minutes)
+# make formal      the proof about the multiplier of Hazard3 (1 to 3 minutes)
+# make proof       the proof about the cores with a timing mode (20 minutes). CORES=cv32e40s takes one of them
+# make proof-check check the statements of that proof in a second way (5 minutes)
 # make fresh       new random programs, measured and predicted, for example with SEED=7
 # make corpus      compile the programs again
 # make cores       only download the source code of the cores
@@ -17,9 +19,10 @@
 # 800 MB of disk and can be deleted at any time. The Python packages take about 220 MB more, and what
 # these keep in ~/.cache/YoWASP another 240 MB.
 # Ubuntu 24.04 has to provide git make g++ python3 verilator, and for some commands more:
-#   check       clang-18 lld-18 llvm-18 for some of the tests, which are skipped without them
+#   check       clang-18 lld-18 llvm-18 for some of the tests and the Python packages for two, which are
+#               skipped without them
 #   crosscheck  clang llvm and the Python packages of requirements.txt
-#   formal      the Python packages
+#   formal, proof, proof-check   the Python packages
 #   faults      the Python packages, and make corpus once, because one fault is planted in a compiler run
 #   fresh       clang-18
 #   corpus      an x86-64 processor, clang-18 lld-18 llvm-18 valgrind python3-venv, a download of 3.8 GB,
@@ -33,8 +36,9 @@ TARGETS := ibex-small ibex-opentitan ibex-opentitan-overlap ibex-opentitan-slow-
            ibex-opentitan-warm-cache cv32e40s cv32e40s-unhardened-pc hazard3-default hazard3-parameters
 CTMCU := third_party/constant-time-mcu
 SEED := 1
+CORES :=
 
-.PHONY: demo cores packages check tests numbers verify sample all dummies crosscheck faults formal fresh corpus
+.PHONY: demo cores packages check tests numbers verify sample all dummies crosscheck faults formal proof proof-check fresh corpus
 
 demo:
 	$(PYTHON) tools/demo.py
@@ -43,7 +47,7 @@ cores:
 	$(PYTHON) tools/download.py ibex cv32e40s hazard3
 
 packages:
-	@$(PYTHON) -c "import yowasp_yosys, z3" 2> /dev/null || \
+	@$(PYTHON) -c "import numpy, pysat, yowasp_yosys, z3" 2> /dev/null || \
 		{ echo "This needs the Python packages of requirements.txt. The top of the Makefile says how to install them."; exit 1; }
 
 check: tests numbers
@@ -52,6 +56,8 @@ tests: cores
 	$(PYTHON) -m unittest discover tests
 	@command -v clang-18 > /dev/null && command -v ld.lld-18 > /dev/null && command -v llvm-objdump-18 > /dev/null || \
 		echo "Some tests were skipped. They need the packages clang-18, lld-18 and llvm-18."
+	@$(PYTHON) -c "import numpy, pysat" 2> /dev/null || \
+		echo "Two tests were skipped. They need the Python packages of requirements.txt."
 
 # Needs no simulator.
 numbers:
@@ -91,6 +97,12 @@ faults: packages cores
 
 formal: packages cores
 	$(PYTHON) formal/prove.py --check
+
+proof: packages cores
+	$(PYTHON) formal/cores/prove.py --check $(CORES)
+
+proof-check: packages cores
+	$(PYTHON) formal/cores/second.py --check $(CORES)
 
 fresh: cores
 	$(PYTHON) tools/fresh_programs.py $(SEED)

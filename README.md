@@ -36,6 +36,8 @@ With the mode off and fast memory, a branch costs at least one cycle less if it 
 
 The manual makes its promises for single instructions ([docs/promises.md](docs/promises.md)), and they help. In the setting of the figure, a call that divides by a secret takes 7 cycles for zero and 42 otherwise, and with the mode on always 42 ([controls](docs/promises.md#controls)).
 
+**Code that keeps its secrets out of branches and addresses does not have this problem.** With the mode on, two runs that begin with a reset, execute the same instructions at the same addresses and use the same data addresses take the same time on Ibex `opentitan` and on CV32E40S, whatever numbers they compute with. A [proof](docs/proof.md) on the source code covers every program and every memory speed, but no interrupts, traps or accesses to control registers. On Ibex it begins with the mode already on, which in reality software has to do.
+
 ## Other settings
 
 The numbers change with the setting ([docs/settings.md](docs/settings.md)). [CV32E40S](https://github.com/openhwfoundation/cv32e40s) is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of `docs/settings.md`:
@@ -75,7 +77,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 - Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 44 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- Each of 51 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for the statements and numbers on this page.
 
 ## Try it
@@ -101,8 +103,8 @@ The demo downloads and builds Ibex, measures the codes of the figure again and c
 
 ## Related work
 
-- **On these cores.** [Deutschmann and others](https://arxiv.org/abs/2308.07757) proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. [Beside their experiment](https://github.com/RPTU-EIS/UPEC-DIT/tree/master/examples/processor-cores/IBEX) they note that balanced branches become possible. lowRISC's own [`dit_test`](https://github.com/lowRISC/ibex/tree/master/examples/sw/simple_system/dit_test) measures a balanced branch with the mode off and on. [Two tests of OpenTitan](docs/sources.md#branches-and-the-timing-mode-of-these-cores) compare the cycles of whole calls, each in one state of the mode. [Chroniton](https://github.com/anishathalye/chroniton), a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. [Wang and others](https://arxiv.org/abs/2305.06979) verified, without the mode, what the time of the `small` Ibex can depend on. For CV32E40S, [FastPath](https://kastner.ucsd.edu/wp-content/uploads/2025/06/admin/dac25-fastpath.pdf) confirms that branches can still influence the control of the core with the mode on.
-- **On other processors.** It was known when two arms take the same time ([Dewald and others](https://link.springer.com/chapter/10.1007/978-3-319-66402-6_25), [Pouyanrad and others](https://www.beetzsee.de/posts/papers/2020-ares-scfmsp.pdf), [Bognar and others](https://vanbulck.net/files/systex26-ipecf.pdf)). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of [GhostRider](https://www.cs.umd.edu/~mwh/papers/ghostrider15.pdf) for a RISC-V processor (2015) and [SecDivCon](https://arxiv.org/abs/2304.13458) for a Cortex-M0. [Winderix and others](https://mici.hu/papers/winderix24ami.pdf) built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. [NEORV32](https://github.com/stnolting/neorv32/blob/v1.13.9/docs/datasheet/cpu.adoc), another open core, can be built with such branches.
+- **On these cores.** [Deutschmann and others](https://arxiv.org/abs/2308.07757) proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. [Beside their experiment](https://github.com/RPTU-EIS/UPEC-DIT/tree/master/examples/processor-cores/IBEX) they note that balanced branches become possible. lowRISC's own [`dit_test`](https://github.com/lowRISC/ibex/tree/master/examples/sw/simple_system/dit_test) measures a balanced branch with the mode off and on. [Chroniton](https://github.com/anishathalye/chroniton), a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. [Wang and others](https://arxiv.org/abs/2305.06979) verified, without the mode, what the time of the `small` Ibex can depend on. For CV32E40S with the mode on, [FastPath](https://kastner.ucsd.edu/wp-content/uploads/2025/06/admin/dac25-fastpath.pdf) proves that data reach the control of the core only through instructions such as branches, jumps and loads of more than a byte.
+- **On other processors.** It was known when two arms take the same time ([Dewald and others](https://link.springer.com/chapter/10.1007/978-3-319-66402-6_25), [Pouyanrad and others](https://www.beetzsee.de/posts/papers/2020-ares-scfmsp.pdf), [Bognar and others](https://vanbulck.net/files/systex26-ipecf.pdf)). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of [GhostRider](https://www.cs.umd.edu/~mwh/papers/ghostrider15.pdf) for a RISC-V processor (2015) and [SecDivCon](https://arxiv.org/abs/2304.13458) for a Cortex-M0. [Winderix and others](https://mici.hu/papers/winderix24ami.pdf) built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret.
 - **Compilers.** That they put branches on secrets into constant-time code is well known ([Schneider and others](https://arxiv.org/abs/2410.13489), [Liu and others](https://eprint.iacr.org/2026/2653), Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).
 
 [docs/sources.md](docs/sources.md) has more. None was found that measures what switching such a mode on does to a branch with unequal arms.
@@ -116,7 +118,7 @@ The demo downloads and builds Ibex, measures the codes of the figure again and c
 - `examples/`: two functions to try
 - `repairs/`: other ways to write `ct_add128`
 - `crosscheck/`: second simulator and second evaluation
-- `formal/`: a proof about the multiplier of Hazard3
+- `formal/`: proofs about both cores with a mode and the multiplier of Hazard3
 - `tests/`, `tools/`: checks, demo
 - `config/`: pinned sources
 - `results/`: [tables](results/README.md)

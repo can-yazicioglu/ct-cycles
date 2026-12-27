@@ -20,6 +20,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system
 - No other setting measured here exposes more codes.
   - Evidence: [results/summary.json](../results/summary.json), start 0 by setting, start 2 by setting
+- Code that keeps its secrets out of branches and addresses does not have this problem. With the mode on, two runs that begin with a reset, execute the same instructions at the same addresses and use the same data addresses take the same time on Ibex `opentitan` and on CV32E40S, whatever numbers they compute with. A proof on the source code covers every program and every memory speed, but no interrupts, traps or accesses to control registers. On Ibex it begins with the mode already on, which in reality software has to do.
+  - Evidence: [docs/proof.md](proof.md), [results/cores.json](../results/cores.json), [results/cores_second.json](../results/cores_second.json)
 - The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC hardening guards against injected faults, is on after reset and changes what a branch costs. Of the 31 codes the mode exposes and hides this many, over all settings of `docs/settings.md`:
   - Evidence: [docs/settings.md](settings.md), [docs/method.md](method.md), The system, [docs/rule.md](rule.md), The costs
 - On Ibex with a warm cache the first two rows also hold for slower instruction memory, up to two extra cycles per fetch.
@@ -84,7 +86,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), Where the costs are documented, How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 44 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 51 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
@@ -100,9 +102,9 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, Random dummy instructions, [docs/sources.md](sources.md), Documents, Compilers
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
-- Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a balanced branch with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. Wang and others verified, without the mode, what the time of the `small` Ibex can depend on. For CV32E40S, FastPath confirms that branches can still influence the control of the core with the mode on.
+- Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a balanced branch with the mode off and on. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. Wang and others verified, without the mode, what the time of the `small` Ibex can depend on. For CV32E40S with the mode on, FastPath proves that data reach the control of the core only through instructions such as branches, jumps and loads of more than a byte.
   - Evidence: [docs/sources.md](sources.md), Branches and the timing mode of these cores, Balanced branches, What hardware can promise
-- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor (2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. NEORV32, another open core, can be built with such branches.
+- It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor (2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret.
   - Evidence: [docs/sources.md](sources.md), Balanced branches, Branches and the timing mode of these cores, What hardware can promise
 - Compilers. That they put branches on secrets into constant-time code is well known (Schneider and others, Liu and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).
   - Evidence: [docs/sources.md](sources.md), Compilers
@@ -403,6 +405,21 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/control/](../results/control)
 - The table "controls on CV32E40S"
   - Evidence: [results/control/](../results/control)
+
+## docs/proof.md
+
+- As long as both copies go on at the same instruction addresses and use the same data addresses, both ask the memories for the same things in the same cycles.
+  - Evidence: [results/cores.json](../results/cores.json), [results/cores_second.json](../results/cores_second.json), [formal/cores/prove.py](../formal/cores/prove.py), [formal/cores/second.py](../formal/cores/second.py)
+- Issue 2509 of Ibex, still open, is about a configuration with a third stage and without a branch target unit. With the mode on, a branch that waits for a load can cause an extra fetch there, and its address depends on the compared values.
+  - Evidence: [docs/sources.md](sources.md), Documents
+- As a test of the method, the random runs described below were also made on one that is, and 16,952 of 49,834 show a difference.
+  - Evidence: [results/cores.json](../results/cores.json), ibex-without-branch-target-unit
+- For CV32E40S that includes the 31 registers of the program, for Ibex they lie outside of the circuit.
+  - Evidence: [results/statements/cv32e40s.txt](../results/statements/cv32e40s.txt), [results/statements/ibex-opentitan.txt](../results/statements/ibex-opentitan.txt)
+- In 10 million cycles, 127,180 of 153,954 runs show a difference on Ibex and 20,155 of 47,087 on CV32E40S. With the mode on, random programs of the same kind show none, although 86,170 branches on Ibex and 28,764 on CV32E40S go one way in the first copy and the other way in the second.
+  - Evidence: [results/cores.json](../results/cores.json)
+- The table "the two cores"
+  - Evidence: [results/cores.json](../results/cores.json), [results/statements/](../results/statements)
 
 ## docs/method.md
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the README and six pages in docs/ with the results they speak about.
+"""Compare the README and seven pages in docs/ with the results they speak about.
 
 A claim is a piece of text that has to be in a file, word for word. Most measured numbers in the claims are
 filled in from results/, and a sentence with an old one of these is not found any more. Four things are checked:
@@ -33,6 +33,7 @@ import plant_faults  # noqa: E402
 
 RESULTS = ROOT / "results"
 S = json.loads((RESULTS / "summary.json").read_text())
+PROOF, CHECKED = (json.loads((RESULTS / f"{name}.json").read_text()) for name in ("cores", "cores_second"))
 
 
 class Claim(NamedTuple):
@@ -55,6 +56,28 @@ def markdown(head, body):
 # ---------------------------------------------------------------- tables
 
 # The tables have few and narrow columns, because a phone shows no more.
+
+PROVED = {**{f"ibex-opentitan{on}": "Ibex `opentitan`, cache off or on, dummy instructions off or on"
+             for on in ("", "-cache", "-dummies", "-cache-and-dummies")}, "cv32e40s": "CV32E40S"}
+
+
+# The answers of the first proof, and those of the check of its statements in a second way.
+NO_DIFFERENCE_POSSIBLE = all(
+    not PROOF[name]["a difference is possible"] and not PROOF[name]["the mode can be off"] and PROOF[name]["a branch can go both ways"]
+    and CHECKED[name] == {"start": "unsatisfiable", "step": "unsatisfiable", "claim": "unsatisfiable", "not empty": "satisfiable"}
+    for name in PROVED)
+
+
+def proved_cores():
+    lines = [(title, f"{PROOF[name]['registers of one copy']:,}", f"{PROOF[name]['registers that may differ']:,}")
+             for name, title in PROVED.items()]
+    return markdown(["Core, with the mode on", "Registers", "May differ"], dict.fromkeys(lines))  # equal lines stand there once
+
+
+def runs_of_the_proof(name, *keys):
+    """Numbers of the random runs of two copies, for example "3 of 40"."""
+    return " of ".join(f"{PROOF[name]['random runs'][key]:,}" for key in keys)
+
 
 def setting(target, wait, start=0):
     return S[f"start {start} by setting"][f"{target}, {wait} wait states"]
@@ -375,6 +398,7 @@ TABLES = {
     ("docs/promises.md", "what was measured"): operands,
     ("docs/promises.md", "controls on Ibex"): lambda: controls("Ibex"),
     ("docs/promises.md", "controls on CV32E40S"): lambda: controls("CV32E40S"),
+    ("docs/proof.md", "the two cores"): proved_cores,
 }
 
 
@@ -587,6 +611,11 @@ CLAIMS = [Claim(*c) for c in (
      "ctcycles/cores.py, docs/method.md, The system"),
     ("README.md", "No other setting measured here exposes more codes." if MOST_EXPOSED else "NOT TRUE",
      f"{NUMBERS}, start 0 by setting, start 2 by setting"),
+    ("README.md", "Code that keeps its secrets out of branches and addresses does not have this problem.** With the mode on, two runs that "
+     "begin with a reset, execute the same instructions at the same addresses and use the same data addresses take the same time on Ibex "
+     "`opentitan` and on CV32E40S, whatever numbers they compute with. A proof on the source code covers every program and every memory speed, but no "
+     "interrupts, traps or accesses to control registers. On Ibex it begins with the mode already on, which in reality software has to do."
+     if NO_DIFFERENCE_POSSIBLE else "NOT TRUE", "docs/proof.md, results/cores.json, results/cores_second.json"),
     ("README.md", "The numbers change with the setting (docs/settings.md). CV32E40S is the other core here with such a mode. Its PC "
      f"hardening guards against injected faults, is on after reset and changes what a branch costs. Of the {MAIN['codes']} codes the mode exposes and "
      "hides this many, over all settings of `docs/settings.md`:", "docs/settings.md, docs/method.md, The system, docs/rule.md, The costs"),
@@ -705,15 +734,15 @@ CLAIMS = [Claim(*c) for c in (
      "in wolfSSL).", f"{NUMBERS}, docs/settings.md, The compiler, docs/method.md, The programs, docs/sources.md, Compilers"),
     ("README.md", "Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the "
      "timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own "
-     "`dit_test` measures a balanced branch with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in "
-     "one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the "
-     "same number of cycles for every secret. Wang and others verified, without the mode, what the time of the `small` Ibex can depend on. "
-     "For CV32E40S, FastPath confirms that branches can still influence the control of the core with the mode on.",
+     "`dit_test` measures a balanced branch with the mode off and on. Chroniton, a tool of Athalye and others, proves on the source code "
+     "of a core that a whole program takes the same number of cycles for every secret. Wang and others verified, without the mode, what "
+     "the time of the `small` Ibex can depend on. For CV32E40S with the mode on, FastPath proves that data reach the control of the "
+     "core only through instructions such as branches, jumps and loads of more than a byte.",
      "docs/sources.md, Branches and the timing mode of these cores, Balanced branches, What hardware can promise"),
     ("README.md", "It was known when two arms take the same time (Dewald and others, Pouyanrad and others, Bognar and others). Compilers "
      "pad arms to the same time on purpose, with the cost of the taken branch counted in, such as those of GhostRider for a RISC-V processor "
-     "(2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and explain why unequal arms still tell the secret. "
-     "NEORV32, another open core, can be built with such branches.",
+     "(2015) and SecDivCon for a Cortex-M0. Winderix and others built a branch that costs the same either way into a RISC-V core, and "
+     "explain why unequal arms still tell the secret.",
      "docs/sources.md, Balanced branches, Branches and the timing mode of these cores, What hardware can promise"),
     ("README.md", "**Compilers.** That they put branches on secrets into constant-time code is well known (Schneider and others, Liu "
      "and others, Frank Denis for 32-bit RISC-V, and for GCC the works named under Limits).", "docs/sources.md, Compilers"),
@@ -1048,6 +1077,25 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/promises.md", "The solver returns two pairs of operands for each, and the simulated core takes a different time for "
      "them, too.", "tests/test_formal.py"),
 
+    # ---- docs/proof.md
+    ("docs/proof.md", "As long as both copies go on at the same instruction addresses and use the same data addresses, both ask the "
+     "memories for the same things in the same cycles." if NO_DIFFERENCE_POSSIBLE else "NOT TRUE",
+     "results/cores.json, results/cores_second.json, formal/cores/prove.py, formal/cores/second.py"),
+    ("docs/proof.md", "Issue 2509 of Ibex, still open, is about a configuration with a third stage and without a branch target unit. With "
+     "the mode on, a branch that waits for a load can cause an extra fetch there, and its address depends on the compared values.",
+     "docs/sources.md, Documents"),
+    ("docs/proof.md", "As a test of the method, the random runs described below were also made on one that is, and "
+     f"{runs_of_the_proof('ibex-without-branch-target-unit', 'runs with a difference', 'runs')} show a difference.",
+     "results/cores.json, ibex-without-branch-target-unit"),
+    ("docs/proof.md", "For CV32E40S that includes the 31 registers of the program, for Ibex they lie outside of the circuit.",
+     "results/statements/cv32e40s.txt, results/statements/ibex-opentitan.txt"),
+    ("docs/proof.md", f"In {PROOF['cv32e40s']['random runs']['cycles'] // 10 ** 6} million cycles, "
+     f"{runs_of_the_proof('ibex-opentitan-mode-off', 'runs with a difference', 'runs')} runs show a difference on Ibex and "
+     f"{runs_of_the_proof('cv32e40s-mode-off', 'runs with a difference', 'runs')} on CV32E40S. With the mode on, random programs of the "
+     f"same kind show none, although {runs_of_the_proof('ibex-opentitan', 'branches that went both ways')} branches on Ibex and "
+     f"{runs_of_the_proof('cv32e40s', 'branches that went both ways')} on CV32E40S go one way in the first copy and the other way in the "
+     "second." if not any(PROOF[name]["random runs"]["runs with a difference"] for name in PROVED) else "NOT TRUE", "results/cores.json"),
+
     # ---- docs/method.md
     ("docs/method.md", "serves one word at a time and takes 1 + N cycles for it, with N from 0 to 3. With N = 0 the core gets "
      "one word per cycle.", "bench/bench.cpp"),
@@ -1215,6 +1263,7 @@ TABLE_EVIDENCE = {
     ("README.md", "branch plus move"): "ctcycles/rule.py, results/cost/",
     ("README.md", "what removes the difference"): "results/repairs.tsv",
     **{("docs/settings.md", f"{name}{start}"): "results/corpus/" for start in ("", ", code at 2") for name in GRIDS},
+    ("docs/proof.md", "the two cores"): "results/cores.json, results/statements/",
     ("docs/settings.md", "cores without a mode"): "results/verdicts.tsv",
     ("docs/settings.md", "random dummy instructions"): "results/dummies.tsv",
     ("docs/settings.md", "the functions"): "results/summary.json, main result by function",

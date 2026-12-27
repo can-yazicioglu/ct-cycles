@@ -75,7 +75,8 @@ PREDICTED = "python3 -m ctcycles.predict --check"
 CLAIMED = "python3 tools/check_claims.py"
 REPORTED = "python3 -m ctcycles.report && "
 SECOND = "python3 crosscheck/compare.py"
-PROVED = f"{sys.executable} formal/prove.py --check"  # needs the packages of requirements.txt
+PROVED = f"{sys.executable} formal/prove.py --check"  # these three need the packages of requirements.txt
+CORE_PROVED, CHECKED_AGAIN = (f"{sys.executable} formal/cores/{name}.py --check" for name in ("prove", "second"))
 SMALL = "hazard3-parameters"  # the model that builds fastest
 
 FAULTS = (
@@ -240,6 +241,28 @@ FAULTS = (
     Fault("nothing-free", "proof", "No operation may differ between the copies, so the claim is empty.",
           "formal/pair.sv", swap("is_free = (`FREE >> code) & 1'b1;", "is_free = 1'b0;"),
           PROVED, "differs from the new answers"),
+    Fault("no-start", "proof", "A statement about all states does not have to hold in the first one.", "formal/cores/prove.py",
+          swap("left = [c for c in candidates if question.holds_at_first(c)]", "left = list(candidates)"),
+          tested("test_core_proof").replace("python3", sys.executable), "FAIL: test_a_statement_that_does_not_hold_at_first_is_dropped"),
+    Fault("divider-out-of-step", "proof", "The empty steps of a division are said to end after 32 steps and not after 33.",
+          "formal/cores/pair_cv32e40s.sv", swap("6'd33 - shift[n] + count[n]", "6'd32 - shift[n] + count[n]"),
+          f"{CORE_PROVED} cv32e40s", '"a difference is possible": true'),
+    Fault("branches-left-out", "proof", "Every branch takes a run out of the claim.", "formal/cores/pair_cv32e40s.sv",
+          swap("|branch_goes && way[0] != way[1]", "|branch_goes"),
+          f"{CORE_PROVED} cv32e40s", '"a branch can go both ways": false'),
+    Fault("addresses-forgotten", "proof", "A run in which the copies use other data addresses stays in the claim.",
+          "formal/cores/pair_ibex.sv", swap("\n                                                      || |access && address[0] != address[1]", ""),
+          f"{CORE_PROVED} ibex-opentitan", '"a difference is possible": true'),
+    Fault("one-pair-of-operands", "proof",
+          "In the source code of Ibex a division takes one step less for a single pair of operands.",
+          "formal/cores/circuit.py", swap('        patches=(("rtl/ibex_cs_registers.sv",', """        patches=(("rtl/ibex_multdiv_fast.sv",
+                  "= MD_COMP;\\n        div_counter_d    = 5'd31;",
+                  "= MD_COMP;\\n        div_counter_d    = 5'd31 - 5'(op_a_i == 32'hCAFE1234 && op_b_i == 32'h00C0FFEE);"),
+                 ("rtl/ibex_cs_registers.sv","""), f"{CORE_PROVED} ibex-opentitan", '"a difference is possible": true'),
+    Fault("mode-off-in-the-proof", "proof", "The mode is off in both copies.", "formal/cores/circuit.py",
+          swap("def ibex(mode=1,", "def ibex(mode=0,"), f"{CHECKED_AGAIN} ibex-opentitan", "an answer is not the wanted one|differs from the new"),
+    Fault("statement-missing", "proof", "The list of registers that may differ lacks a word.", "results/statements/cv32e40s.txt",
+          swap("\nex_stage_i.mul.mult_i.mulh_acc[32:0]", ""), f"{CHECKED_AGAIN} cv32e40s", "step +satisfiable"),
 )
 
 

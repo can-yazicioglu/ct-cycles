@@ -1,6 +1,9 @@
-# For make formal, make crosscheck and make faults. The other commands need no Python package.
+# For make formal, make proof, make proof-check, make crosscheck and make faults. No other command needs them, but without them make tests skips two tests.
 click==8.5.1
+numpy==2.5.5
 platformdirs==4.16.0
+python-sat==1.9.dev27
+six==1.17.0
 wasmtime==47.0.1
 yowasp-runtime==1.96
 yowasp-yosys==0.72.0.0.post1310
