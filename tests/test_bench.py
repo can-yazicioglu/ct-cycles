@@ -182,6 +182,15 @@ class Arms(unittest.TestCase):
                 self.assertEqual(jumped - fell, later, target)
                 self.assertEqual(rule.predict(jumps.steps, costs) - rule.predict(falls_through.steps, costs), later, target)
 
+    def test_registers_renamed_one_to_one(self):
+        """The second arm is the first one with other registers, constants and offsets. With the mode on both take the same time."""
+        cells = measure.cells_of("renamed")
+        self.assertEqual(len(cells), 120)
+        for target in ("ibex-opentitan", "cv32e40s"):
+            for (mode, wait), counts in measure.measure(cells, target, (0, 1, 2, 3), 2).items():
+                same = sum(counts[c.program.name, 0, 0] == counts[c.program.name, 0, 1] for c in cells)
+                self.assertEqual(same, len(cells) if mode == "on" else 0, (target, mode, wait))
+
 
 class BehindALoad(unittest.TestCase):
     def test_with_slower_data_memory_a_taken_branch_costs_one_cycle_less(self):

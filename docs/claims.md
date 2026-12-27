@@ -155,6 +155,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/differences.tsv](../results/differences.tsv), [tests/test_report.py](../tests/test_report.py)
 - No code of the corpus has two such arms.
   - Evidence: [tests/test_trace.py](../tests/test_trace.py)
+- In 120 more programs the second arm is the first one with its registers renamed one to one, and with other constants and offsets where it has any. The two begin at the same address modulo 8, and the same words stand after both. With the mode on both paths take the same time in all 120, on both cores and at every speed of the table (tests/test_bench.py).
+  - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), renamed_arm_programs, [tests/test_bench.py](../tests/test_bench.py), test_registers_renamed_one_to_one
 - 600 programs try this. They have 30 arms of one to 13 instructions and a jump, among them loads, multiplications and divisions, and place the two copies of an arm at every pair of even addresses modulo 8.
   - Evidence: [ctcycles/assembly.py](../ctcycles/assembly.py), [results/arms/](../results/arms)
 - If one arm stores the value that it has just loaded and the other one an older value, only the first one has to wait, and with memory that answers at once it takes one cycle more on both cores.

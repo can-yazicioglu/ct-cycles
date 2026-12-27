@@ -745,6 +745,10 @@ CLAIMS = [Claim(*c) for c in (
      "cycle slower makes them equal.",
      "results/differences.tsv, tests/test_report.py"),
     ("docs/rule.md", "No code of the corpus has two such arms.", "tests/test_trace.py"),
+    ("docs/rule.md", "In 120 more programs the second arm is the first one with its registers renamed one to one, and with other constants "
+     "and offsets where it has any. The two begin at the same address modulo 8, and the same words stand after both. With the mode on both "
+     "paths take the same time in all 120, on both cores and at every speed of the table (tests/test_bench.py).",
+     "ctcycles/assembly.py, renamed_arm_programs, tests/test_bench.py, test_registers_renamed_one_to_one"),
     ("docs/rule.md", f"{len(assembly.arm_programs())} programs try this. They have {len(assembly.SHAPES)} arms of one to "
      f"{max(map(len, assembly.SHAPES))} instructions and a jump, among them loads, multiplications and divisions, and place the two copies "
      "of an arm at every pair of even addresses modulo 8.", "ctcycles/assembly.py, results/arms/"),

@@ -81,6 +81,10 @@ def sweep_programs():
 PARTS = {"a": compressed("c.addi a2, 1"), "A": full("addi a2, a2, 1"), "l": compressed("c.lw a3, 0(a1)"),
          "L": full("lw a3, 0(a1)"), "u": compressed("c.add a2, a3"), "M": full("mul a2, a2, a1"),
          "D": full("divu a5, a2, a1"), "H": full("mulhu a5, a2, a1")}
+# The same parts, but a2 and a4 have changed places, and so have a3 and a5. The constants and the offsets are others, too.
+RENAMED = {"a": compressed("c.addi a4, 2"), "A": full("addi a4, a4, 2"), "l": compressed("c.lw a5, 4(a1)"),
+           "L": full("lw a5, 4(a1)"), "u": compressed("c.add a4, a5"), "M": full("mul a4, a4, a1"),
+           "D": full("divu a3, a4, a1"), "H": full("mulhu a3, a4, a1")}
 SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repeat=n)),
           "lu", "Lu", "al", "AL", "lau", "ALu", "Ma", "aMu", "AluMa", "aLuAlu",
           # These hold most cores up.
@@ -88,30 +92,41 @@ SHAPES = (*("".join(s) for n in (1, 2, 3) for s in itertools.product("aA", repea
 AHEAD = 16  # half-words, more than any core here fetches ahead
 
 
-def arm_programs():
-    """A branch on the secret between two arms that hold the same instructions, each with a jump at
-    its end. The name says where the arm that falls through and the other arm begin, modulo 8. The
-    padding stands before the branch and after the jumps, so no path executes more of it than the
-    other. In the programs with "alike" at the end the same words stand after both arms, too."""
+def two_arms(shape, first, second, after, parts=PARTS):
+    """A branch on the secret between two arms, each with a jump at its end. The arm that falls through begins at `first` and the
+    other one, which is made of `parts`, at `second`, modulo 8. The padding stands before the branch and after the jumps, so no
+    path executes more of it than the other. `after` nops stand after both arms as well."""
     nop, jump = compressed("c.nop"), compressed("c.j 1f")
     end = ["1:", compressed("c.add a0, a2"), compressed("c.jr ra")]
 
     def padding(at, wanted):
         return [nop] * ((wanted - at) % 8 // 2)
 
-    def body(shape, first, second, after):
-        arm = [*(PARTS[letter] for letter in shape), jump, *[nop] * after]
-        size = sum(4 if letter.isupper() else 2 for letter in shape) + 2 + 2 * after
-        return [*padding(2, first), compressed("c.beqz a0, 2f"), *arm, *padding(first + size, second),
-                "2:", *arm, *padding(second + size, 0), *end]
+    def arm(made_of):
+        return [*(made_of[letter] for letter in shape), jump, *[nop] * after]
 
+    size = sum(4 if letter.isupper() else 2 for letter in shape) + 2 + 2 * after
+    return [*padding(2, first), compressed("c.beqz a0, 2f"), *arm(PARTS), *padding(first + size, second),
+            "2:", *arm(parts), *padding(second + size, 0), *end]
+
+
+def arm_programs():
+    """Two arms that hold the same instructions. The name says where the arm that falls through and the other arm begin, modulo 8.
+    In the programs with "alike" at the end the same words stand after both arms, too."""
     out = {}
     for shape in SHAPES:
         for first in range(0, 8, 2):
             for second in range(0, 8, 2):
-                out[f"arms.{shape}.{first}.{second}"] = "arms", body(shape, first, second, 0)
-            out[f"arms.{shape}.{first}.{first}.alike"] = "arms", body(shape, first, first, AHEAD)
+                out[f"arms.{shape}.{first}.{second}"] = "arms", two_arms(shape, first, second, 0)
+            out[f"arms.{shape}.{first}.{first}.alike"] = "arms", two_arms(shape, first, first, AHEAD)
     return out
+
+
+def renamed_arm_programs():
+    """Two arms of which the second is the first one with its registers renamed, at the same address modulo 8 and with the
+    same words after both. They have no tables, tests/test_bench.py measures them."""
+    return {f"renamed.{shape}.{at}": ("arms", two_arms(shape, at, at, AHEAD, RENAMED))
+            for shape in SHAPES for at in range(0, 8, 2)}
 
 
 # ---------------------------------------------------------------- random programs
@@ -257,9 +272,9 @@ def operand_programs():
 
 
 GROUPS = {"cost": cost_programs, "sweep": sweep_programs, "arms": arm_programs, "random": random_programs,
-          "control": control_programs, "operand": operand_programs}
-# The names of the equal arms already say where they begin, so one start address is enough.
-STARTS_OF = {group: (0,) if group == "arms" else programs.STARTS for group in GROUPS}
+          "control": control_programs, "operand": operand_programs, "renamed": renamed_arm_programs}
+# The names of the arms already say where they begin, so one start address is enough.
+STARTS_OF = {group: (0,) if group in ("arms", "renamed") else programs.STARTS for group in GROUPS}
 
 
 def source(body):

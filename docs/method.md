@@ -51,7 +51,7 @@ The corpus is the RV32IMC part of [constant-time-mcu](https://github.com/can-yaz
 
 Many builds give the same machine code. The 340 builds hold 98 different ones, and the 82 builds that branch on a secret hold 31. (They are 36 object files, because some differ only in what is not code.) A function can begin at an address that is 0 or 2 modulo 4, and every code was measured at both. This gives 196 cells of a code and a start, 62 of them with a branch on a secret. (An object file of clang 15.0.6 asks the linker for 0, but only the first function in it is sure to begin there. For 2, its functions were compiled into sections of their own, which gives the same code.)
 
-[programs/assembly.json](../programs/assembly.json) holds short programs: single instructions, a sweep over branches, two equal arms, random programs, controls, and one instruction on many operands ([ctcycles/assembly.py](../ctcycles/assembly.py)).
+[programs/assembly.json](../programs/assembly.json) holds short programs: single instructions, a sweep over branches, two equal arms, two arms of which one has other registers, random programs, controls, and one instruction on many operands ([ctcycles/assembly.py](../ctcycles/assembly.py)).
 
 ## Paths and secrets
 
