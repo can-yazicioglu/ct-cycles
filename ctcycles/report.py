@@ -120,7 +120,7 @@ def repairs():
         if variant != "plain" or len(cell.paths) == 1:
             continue
         for name in ("plain", *BARRIERS, *(REWRITES if build[0] == "ct_add128" else ())):
-            new = found[*build, name, start]
+            new = found[(*build, name, start)]
             off, on = (counts(new.program.group, MAIN, new, mode, 0) for mode in ("off", "on"))
             rows.append((*build, name, start, len(new.paths), new.program.size, max(off), max(on),
                          int(len(set(off)) > 1), int(len(set(on)) > 1)))
@@ -132,7 +132,7 @@ def repair_numbers(rows, start):
     table = {tuple(row[:4]): row[5:] for row in rows[1:] if row[4] == start}
     out = {}
     for variant in ("plain", *BARRIERS, *REWRITES):
-        chosen = [(table[key], table[*key[:3], "plain"]) for key in table if key[3] == variant]
+        chosen = [(table[key], table[(*key[:3], "plain")]) for key in table if key[3] == variant]
         cycles = [new[2] - old[2] for new, old in chosen]
         size = [new[1] - old[1] for new, old in chosen]
         out[variant] = {

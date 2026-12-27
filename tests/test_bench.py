@@ -259,8 +259,8 @@ class AroundTheCall(unittest.TestCase):
         with self.with_other_instructions("6f004000"):  # j to the next instruction
             found = measure.measure([c], target, (1,), 1)["off", 1]
         order = [path.number for path in pairs.pair_of(c)]
-        self.assertEqual([table[*key, n]["off", 1] for n in order], [[25], [27]])
-        self.assertEqual([found[*key, n] for n in order], [{26}, {27}])
+        self.assertEqual([table[(*key, n)]["off", 1] for n in order], [[25], [27]])
+        self.assertEqual([found[(*key, n)] for n in order], [{26}, {27}])
 
     def test_with_overlapping_fetches_one_more_instruction_behind_it_can_change_a_difference(self):
         """If the store of the result comes first, the clock stops one instruction later."""
