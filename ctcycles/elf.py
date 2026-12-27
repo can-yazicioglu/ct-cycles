@@ -7,6 +7,7 @@ class Symbol(NamedTuple):
     name: str
     address: int
     size: int
+    section: str = ""
 
 
 class Elf:
@@ -37,10 +38,13 @@ class Elf:
     def _text(self, offset):
         return self.data[offset:self.data.index(b"\0", offset)].decode()
 
+    def _section_name(self, number):
+        return self._text(self._names + self._sections[number][0]) if number < len(self._sections) else ""
+
     def named_sections(self):
         """The bytes in the file of every section that is loaded, by section name."""
-        return {self._text(self._names + name): self.data[offset:offset + size]
-                for name, kind, flags, _, offset, size, _, _, _, _ in self._sections if flags & 2 and kind != 8}
+        return {self._section_name(number): self.data[offset:offset + size]
+                for number, (_, kind, flags, _, offset, size, *_) in enumerate(self._sections) if flags & 2 and kind != 8}
 
     def symbols(self):
         """Every named symbol that is defined in the file, by name. Of two with the same name the last one counts."""
@@ -53,5 +57,5 @@ class Elf:
                 name, value, length, _, _, section = struct.unpack_from("<IIIBBH", self.data, at)
                 text = self._text(names + name)
                 if text and section:
-                    out[text] = Symbol(text, value, length)
+                    out[text] = Symbol(text, value, length, self._section_name(section))
         return out

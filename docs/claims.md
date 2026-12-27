@@ -62,6 +62,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/summary.json](../results/summary.json), codes whose branches skip
 - In these 13, branch and skipped instruction take this many cycles in the setting of the figure:
   - Evidence: [docs/rule.md](rule.md), The costs, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
+- In a loop this adds up. An example makes such a select for each of the 32 bits of a secret (clang 18.1.3 at `Os`). In this setting it always takes 296 cycles with the mode off, and 361 plus the number of set bits with it on.
+  - Evidence: [tests/test_check_function.py](../tests/test_check_function.py), test_in_a_loop_the_time_counts_the_bits
 - Here the equal times are a coincidence of this core and this memory.
   - Evidence: [docs/settings.md](settings.md), Memory speed and core, [results/differences.tsv](../results/differences.tsv)
 - In the controls, arms that are padded on purpose to make up for the taken branch are exposed as well.
@@ -82,11 +84,11 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), Where the costs are documented, How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 42 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 43 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
-- The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour).
+- The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python 3.10 or later. `make verify` measures the counts in `results/` again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [ctcycles/cores.py](../ctcycles/cores.py), [docs/method.md](method.md), The system, Threat model and limits
@@ -331,6 +333,23 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/repairs.tsv](../results/repairs.tsv)
 - The table "what a repair costs"
   - Evidence: [results/repairs.tsv](../results/repairs.tsv)
+
+## docs/your-function.md
+
+- Then the list is empty, and every call takes 11 cycles in both states.
+  - Evidence: [tests/test_check_function.py](../tests/test_check_function.py), test_the_example_of_the_page
+- With the mode on, a call takes 361 cycles and one more for every bit of the secret that is set. With the mode off every call takes 296.
+  - Evidence: [tests/test_check_function.py](../tests/test_check_function.py), test_in_a_loop_the_time_counts_the_bits
+- for every bit of a secret and adds them up. At `Os` clang 18 turns the choice into a branch:
+  - Evidence: [tests/test_check_function.py](../tests/test_check_function.py), test_in_a_loop_the_time_counts_the_bits
+- The positions of the secret arguments, counted from 0, with a `--secret` for each.
+  - Evidence: [tools/check_function.py](../tools/check_function.py)
+- an address that is 2 modulo 4
+  - Evidence: [tools/check_function.py](../tools/check_function.py), --start
+- An argument is a number of 32 bits, or `@` and up to 12,288 bytes in base 16 for a pointer to these bytes. `@00x512` stands for 512 bytes of zero, for example as room for an output. A number of 64 bits takes two arguments, the lower half first.
+  - Evidence: [tools/check_function.py](../tools/check_function.py)
+- calls of at most about 100,000 cycles
+  - Evidence: [bench/bench.cpp](../bench/bench.cpp), which ends a run of two calls after 200,000
 
 ## docs/promises.md
 

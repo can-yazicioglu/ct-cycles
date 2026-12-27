@@ -10,7 +10,7 @@ This repository is under the MIT licence ([LICENSE](LICENSE)). The cores, progra
 
 **Tools**
 - Clang and LLVM 15.0.6, 17.0.6 and 23.1.7: Apache-2.0 with LLVM exception. Used by `make corpus` and `make faults`.
-- Clang and LLVM 18.1.3 of Ubuntu 24.04: the same licence. Used by `make corpus`, `make faults`, `make fresh`, `make crosscheck` and some of the tests.
+- Clang and LLVM 18.1.3 of Ubuntu 24.04: the same licence. Used by `make corpus`, `make faults`, `make fresh`, `make crosscheck`, `tools/check_function.py` and some of the tests.
 - [Verilator](https://www.veripool.org/verilator/) 5.020 of Ubuntu 24.04: LGPL-3.0 or Artistic-2.0. Used by everything that simulates, except `make crosscheck`.
 - [yowasp-yosys](https://pypi.org/project/yowasp-yosys/) 0.72.0.0.post1310 with Yosys, SymbiYosys and the front end [sv-elab](https://github.com/povik/sv-elab), formerly yosys-slang: ISC, and [slang](https://github.com/MikePopoloski/slang) in it: MIT. Used by `make formal`, `make crosscheck` and `make faults`.
 - [z3-solver](https://pypi.org/project/z3-solver/) 5.5.0.0: MIT. Used by `make formal` and `make faults`.

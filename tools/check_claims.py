@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the README and five pages in docs/ with the results they speak about.
+"""Compare the README and six pages in docs/ with the results they speak about.
 
 A claim is a piece of text that has to be in a file, word for word. Most measured numbers in the claims are
 filled in from results/, and a sentence with an old one of these is not found any more. Four things are checked:
@@ -27,6 +27,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from ctcycles import assembly, cores, measure, rule  # noqa: E402
+import check_function  # noqa: E402
 import plant_faults  # noqa: E402
 
 RESULTS = ROOT / "results"
@@ -615,6 +616,9 @@ CLAIMS = [Claim(*c) for c in (
      f"{NUMBERS}, codes whose branches skip"),
     ("README.md", f"In these {SKIPS['one instruction']}, branch and skipped instruction take this many cycles in the setting of the figure:",
      "docs/rule.md, The costs, tests/test_rule.py, AsAFormula"),
+    ("README.md", "In a loop this adds up. An example makes such a select for each of the 32 bits of a secret (clang 18.1.3 at `Os`). In "
+     "this setting it always takes 296 cycles with the mode off, and 361 plus the number of set bits with it on.",
+     "tests/test_check_function.py, test_in_a_loop_the_time_counts_the_bits"),
     ("README.md", "Here the equal times are a coincidence of this core and this memory.",
      "docs/settings.md, Memory speed and core, results/differences.tsv"),
     ("README.md", "In the controls, arms that are padded on purpose to make up for the taken branch are exposed as well."
@@ -657,7 +661,7 @@ CLAIMS = [Claim(*c) for c in (
     ("README.md", "The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
      "minutes. `make check` runs "
      "the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only "
-     "Python. `make verify` measures every count in `results/` again (about half an hour).", "tools/demo.py, Makefile"),
+     "Python 3.10 or later. `make verify` measures the counts in `results/` again (about half an hour).", "tools/demo.py, Makefile"),
     ("README.md", "This simulates published source code with a simple model of the memory. It says "
      "nothing about a cold cache, finished chips, power, contention or fault attacks.",
      "bench/bench.cpp, ctcycles/cores.py, docs/method.md, The system, Threat model and limits"),
@@ -943,6 +947,20 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/repairs.md", f"also works in all {REPAIRED['logic']['builds'] - REPAIRED['logic']['still branch']} builds and is "
      "slightly larger.", "results/repairs.tsv"),
 
+    # ---- docs/your-function.md
+    ("docs/your-function.md", "Then the list is empty, and every call takes 11 cycles in both states.",
+     "tests/test_check_function.py, test_the_example_of_the_page"),
+    ("docs/your-function.md", "With the mode on, a call takes 361 cycles and one more for every bit of the secret that is set. With the mode "
+     "off every call takes 296.", "tests/test_check_function.py, test_in_a_loop_the_time_counts_the_bits"),
+    ("docs/your-function.md", "for every bit of a secret and adds them up. At `Os` clang 18 turns the choice into a branch:",
+     "tests/test_check_function.py, test_in_a_loop_the_time_counts_the_bits"),
+    ("docs/your-function.md", "The positions of the secret arguments, counted from 0, with a `--secret` for each.", "tools/check_function.py"),
+    ("docs/your-function.md", "an address that is 2 modulo 4", "tools/check_function.py, --start"),
+    ("docs/your-function.md", f"An argument is a number of 32 bits, or `@` and up to {check_function.MOST_BYTES:,} bytes in base 16 for a pointer to "
+     "these bytes. `@00x512` stands for 512 bytes of zero, for example as room for an output. A number of 64 bits takes two arguments, the "
+     "lower half first.", "tools/check_function.py"),
+    ("docs/your-function.md", "calls of at most about 100,000 cycles", "bench/bench.cpp, which ends a run of two calls after 200,000"),
+
     # ---- docs/promises.md
     ("docs/promises.md", "Copies of 19 of these programs have every branch leading to the next instruction, and a secret still decides "
      "directions.",
@@ -1037,6 +1055,7 @@ POINTERS = ("Constant-time C, compiled by clang for a RISC-V core with a mode fo
             "a branch on a secret, and when does it expose it?",
             "docs/repairs.md has the prices.",
             "The top of the Makefile lists the other commands and what they need.",
+            "docs/your-function.md shows how to look at a function of your own.",
             "docs/claims.md names the evidence for the statements and numbers on this page.",
             "docs/sources.md has more.", "MIT (LICENSE).",
             "To cite: CITATION.cff.")

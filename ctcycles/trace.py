@@ -25,13 +25,19 @@ class WrongOutput(Exception):
     pass
 
 
-def run(code, function, case):
-    machine = Machine(code.segments + case.fill)
+def prepared(code, function, case, kind=Machine):
+    """The model with the code and the buffers of an input in its memory, and with marks on what is secret."""
+    machine = kind(code.segments + case.fill)
     for position in function.secret_arguments:
         machine.secret_registers[10 + position] = True
     for position in function.secret_buffers:
         address, data = case.fill[position]
         machine.secret_bytes.update(range(address, address + len(data)))
+    return machine
+
+
+def run(code, function, case):
+    machine = prepared(code, function, case)
     steps = machine.call(code.entry, case.arguments, RETURN_ADDRESS)
     if case.result is not None and machine.registers[10] != case.result:
         raise WrongOutput(f"{case.name}: result {machine.registers[10]:x}, expected {case.result:x}")

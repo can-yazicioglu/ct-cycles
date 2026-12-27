@@ -27,6 +27,8 @@ taken          2+0=2  3+0=3
 falls through  1+1=2  3+1=4
 ```
 
+In a loop this adds up. An [example](docs/your-function.md#in-a-loop) makes such a select for each of the 32 bits of a secret (clang 18.1.3 at `Os`). In this setting it always takes 296 cycles with the mode off, and 361 plus the number of set bits with it on.
+
 With the mode off and fast memory, a branch costs at least one cycle less if it is not taken. The mode removes this advantage. In the figure, the path on which more branches fall through gets slower, compared with the other path ([exact rule](docs/rule.md#the-rule-as-a-formula)). In the 3 codes with dashed lines no path falls through more often than another.
 
 - **If both took the same time before, the branch is now exposed**, as in the example. Here the equal times are a coincidence of this core and this memory. In the [controls](docs/promises.md#controls), arms that are padded on purpose to make up for the taken branch are exposed as well.
@@ -73,7 +75,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 - Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 42 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- Each of 43 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for the statements and numbers on this page.
 
 ## Try it
@@ -88,7 +90,7 @@ cd ct-cycles
 make demo
 ```
 
-The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python. `make verify` measures every count in `results/` again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need.
+The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python 3.10 or later. `make verify` measures the counts in `results/` again (about half an hour). The top of the [Makefile](Makefile) lists the other commands and what they need. [docs/your-function.md](docs/your-function.md) shows how to look at a function of your own.
 
 ## Limits
 
@@ -111,6 +113,7 @@ The demo downloads and builds Ibex, measures the codes of the figure again and c
 - `bench/`, `rtl/`: test bench
 - `ctcycles/`: model, rules, evaluation
 - `programs/`: machine code, inputs and expected outputs
+- `examples/`: two functions to try
 - `repairs/`: other ways to write `ct_add128`
 - `crosscheck/`: second simulator and second evaluation
 - `formal/`: a proof about the multiplier of Hazard3

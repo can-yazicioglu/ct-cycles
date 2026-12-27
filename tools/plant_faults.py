@@ -162,6 +162,9 @@ FAULTS = (
           swap("return tuple(s.instruction.address | s.taken for s in self.steps)",
                "return tuple(s.instruction.address for s in self.steps)"),
           measured("control", SMALL), "DIFFERENT"),
+    Fault("secret-buffer-forgotten", "model", "The command for own functions takes the bytes behind a secret pointer for public.",
+          "tools/check_function.py", swap("tuple(n for n, p in enumerate(pointers) if p in secret)", "()"),
+          tested("test_check_function.KnownCode"), "FAIL: test_a_secret_behind_a_pointer"),
     # ---- the rule and its version for slower memory
     Fault("alignment-forgotten", "rule", "The extra cycle for an instruction across two words is missing, except after the call.",
           "ctcycles/rule.py",
