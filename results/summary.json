@@ -653,6 +653,28 @@
    }
   }
  },
+ "branching codes whose number of instructions depends on the secret": {
+  "exposed": {
+   "codes": 14,
+   "numbers differ": 14
+  },
+  "none": {
+   "codes": 3,
+   "numbers differ": 0
+  },
+  "larger": {
+   "codes": 10,
+   "numbers differ": 10
+  },
+  "turned": {
+   "codes": 1,
+   "numbers differ": 1
+  },
+  "hidden": {
+   "codes": 3,
+   "numbers differ": 0
+  }
+ },
  "branching codes whose data addresses depend on the secret": {
   "codes": 22,
   "builds": 45

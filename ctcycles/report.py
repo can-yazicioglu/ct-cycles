@@ -233,6 +233,17 @@ def codes_that_skip_one_instruction():
     return out
 
 
+def codes_with_different_numbers_of_instructions():
+    """In how many branching codes the number of executed instructions depends on the secret, by what the mode does to the code
+    in the main setting."""
+    out = {}
+    for cell, name, _ in main_words():
+        entry = out.setdefault(name, {"codes": 0, "numbers differ": 0})
+        entry["codes"] += 1
+        entry["numbers differ"] += len({len(path.steps) for path in cell.paths}) > 1
+    return out
+
+
 def codes_that_choose_addresses():
     """The branching codes in which the sequence of data addresses depends on the secret, too."""
     chosen = [cell for cell in branching(0)
@@ -415,6 +426,7 @@ def summary(repairs_table):
         "main result by function": main_result_by_function(),
         "exposed codes by executed branches on the secret": exposed_codes_by_branches(),
         "main result elsewhere": main_result_elsewhere(),
+        "branching codes whose number of instructions depends on the secret": codes_with_different_numbers_of_instructions(),
         "branching codes whose data addresses depend on the secret": codes_that_choose_addresses(),
         **{f"start {start} by setting": {f"{target}, {wait} wait states": codes_that_differ(branching(start), target, wait)
                                          for target, wait in MEASURED} for start in programs.STARTS},

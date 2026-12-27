@@ -313,6 +313,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [tests/test_programs.py](../tests/test_programs.py), WiderThanARegister
 - clang 18.1.3 can do the same with an addition or subtraction of 96 or 128 bits in one type (`_BitInt`), and with a 64-bit shift by a variable amount.
   - Evidence: [tests/test_programs.py](../tests/test_programs.py), WiderThanARegister
+- It differs in 25 of the 31 codes here, with the 14 exposed ones among them. In 3 codes of `ct_add128` and 3 of `ct_table_scan` it is the same.
+  - Evidence: [results/summary.json](../results/summary.json), branching codes whose number of instructions depends on the secret
 - With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long as memory answers at once. It is back in all 20 builds at start address 2, and in all 20 with slower instruction memory that serves one fetch at a time.
   - Evidence: [results/repairs.tsv](../results/repairs.tsv), [results/summary.json](../results/summary.json), ct_add128 with a barrier, by extra cycles per fetch
 - Two arms that take equally long. The mode then hides the branch, but where the arms stand, what follows them and how fast the memory is count as well (rule.md).

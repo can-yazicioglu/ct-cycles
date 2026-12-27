@@ -357,6 +357,7 @@ TABLES = {
 
 MAIN, PREDICTED = S["main result"], S["predictions"]
 ADDRESSES = S["branching codes whose data addresses depend on the secret"]
+LENGTHS = S["branching codes whose number of instructions depends on the secret"]
 WITH_BARRIER = S["ct_add128 with a barrier, by extra cycles per fetch"]
 REPAIRED, REPAIRED_AT_2 = S["repairs, start 0"], S["repairs, start 2"]
 # What each rule predicted of the programs that were not used to complete it, see docs/rule.md.
@@ -916,6 +917,13 @@ CLAIMS = [Claim(*c) for c in (
      "no branch on them at any level.", "tests/test_programs.py, WiderThanARegister"),
     ("docs/repairs.md", "clang 18.1.3 can do the same with an addition or subtraction of 96 or 128 bits in one type (`_BitInt`), and with "
      "a 64-bit shift by a variable amount.", "tests/test_programs.py, WiderThanARegister"),
+    ("docs/repairs.md", "It differs in {} of the {} codes here, with the {} exposed ones among them. In {} codes of `ct_add128` and {} of "
+     "`ct_table_scan` it is the same.".format(
+         sum(found["numbers differ"] for found in LENGTHS.values()), MAIN["codes"], LENGTHS["exposed"]["numbers differ"],
+         LENGTHS["hidden"]["codes"], LENGTHS["none"]["codes"])
+     if LENGTHS["exposed"]["codes"] == LENGTHS["exposed"]["numbers differ"]
+     and sum(found["codes"] - found["numbers differ"] for found in LENGTHS.values()) == LENGTHS["hidden"]["codes"] + LENGTHS["none"]["codes"]
+     else "NOT TRUE", f"{NUMBERS}, branching codes whose number of instructions depends on the secret"),
     ("docs/repairs.md", "With a barrier after the comparison and the mode on, the difference is gone at start address 0 as long "
      f"as memory answers at once. It is back in {all_of(REPAIRED_AT_2['asm_barrier']['differ on'], BARRIER['still branch'])} builds "
      "at start address 2, and in {} with slower instruction memory that serves one fetch at a time.".format(
