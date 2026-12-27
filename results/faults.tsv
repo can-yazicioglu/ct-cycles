@@ -37,6 +37,7 @@ report	wrong-pair	Index 14 of a table is taken for the largest one.	python3 -m c
 results	count-edited	One count in a table is changed by one.	python3 -m ctcycles.measure --check --groups corpus --targets hazard3-parameters --waits 0	caught
 results	readme-number	The README names one code too many.	python3 tools/check_claims.py	caught
 results	second-count-edited	One count of the second simulator is changed by one.	python3 crosscheck/compare.py	caught
+results	page-step-edited	One step on the interactive page begins a cycle later.	python3 tools/make_page.py --check	caught
 proof	circuit-leaves-early	The circuit finishes at once when the second factor is zero.	python3 formal/prove.py --check	caught
 proof	same-operands	Both copies of the circuit get the same operands.	python3 formal/prove.py --check	caught
 proof	nothing-free	No operation may differ between the copies, so the claim is empty.	python3 formal/prove.py --check	caught

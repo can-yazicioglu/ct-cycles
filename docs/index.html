@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ct-cycles: two secrets, cycle by cycle</title>
+<meta name="description" content="Pick a function, a compiler and a RISC-V core, switch the timing mode, and see whether two secrets still take the same time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='5' height='9' fill='%23f47230'/><rect x='9' y='2' width='5' height='12' fill='%23257de0'/></svg>">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #ffffff; --ink: #191919; --quiet: #5f5f5f; --line: #e4e4e4; --step: #f1f1f1; --step-ink: #333333;
+  --branch: #f47230; --branch-ink: #1d0c02; --own: #cfe2fa; --own-ink: #0b2c55; --own-edge: #257de0;
+  --control: #ffffff; --control-line: #b9b9b9; --chosen: #191919; --chosen-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d1117; --ink: #ececec; --quiet: #a2a7ae; --line: #262c35; --step: #1c222b; --step-ink: #cfd4da;
+    --branch: #e76624; --branch-ink: #1d0c02; --own: #14335c; --own-ink: #d7e7fd; --own-edge: #338ced;
+    --control: #161b22; --control-line: #4b525c; --chosen: #ececec; --chosen-ink: #0d1117;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: clamp(24px, 5.2vw, 34px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 19px; margin: 44px 0 6px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+a { color: inherit; text-underline-offset: 3px; }
+.quiet { color: var(--quiet); }
+code, .steps, .axis { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+a:focus-visible, select:focus-visible, button:focus-visible, input:focus-visible + label { outline: 3px solid var(--own-edge); outline-offset: 2px; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.examples button { font: inherit; font-size: 15px; color: var(--ink); background: var(--step); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.examples button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.note { margin: 10px 0 0; max-width: none; font-size: 15px; color: var(--quiet); }
+@media (max-width: 860px) { .note { min-height: 3em; } }
+
+.choices { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px 14px; margin: 18px 0 12px; }
+@media (max-width: 640px) { .choices { grid-template-columns: 1fr 1fr; } .choices label:nth-child(-n+2) { grid-column: 1 / -1; } }
+.choices label { display: block; font-size: 14px; color: var(--quiet); }
+select { width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--control-line); border-radius: 8px; }
+
+.bar { position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--line); padding: 10px 0 12px; }
+.mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
+.mode legend { float: left; padding: 0; font-weight: 600; margin-right: 4px; }
+.mode div { display: flex; border: 1px solid var(--chosen); border-radius: 999px; }
+.mode input { position: absolute; opacity: 0; pointer-events: none; }
+.mode label { padding: 7px 22px; background: var(--page); font-weight: 600; cursor: pointer; min-width: 64px; text-align: center; border-radius: 999px; }
+.mode input:checked + label { background: var(--chosen); color: var(--chosen-ink); }
+.mode[disabled] { opacity: 0.55; }
+.mode[disabled] label { cursor: default; }
+.verdict { margin: 10px 0 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.verdict small { display: block; font-size: 15px; font-weight: 400; color: var(--quiet); }
+
+.race { padding-bottom: 30px; display: grid; grid-template-columns: 34px 1fr 1fr; gap: 0 8px; margin-top: 14px; }
+.race > div:first-child, .race h2 { position: sticky; top: var(--bar); z-index: 1; background: var(--page); }
+.race h2 { margin: 0; padding: 4px 0 8px; font-size: 14px; line-height: 1.35; font-weight: 600; }
+.race h2 span { display: block; font-weight: 400; color: var(--quiet); }
+.axis, .steps { position: relative; }
+.axis { font-size: 11px; color: var(--quiet); text-align: right; }
+.axis span { position: absolute; right: 0; transform: translateY(-50%); }
+.steps { margin: 0; padding: 0; list-style: none; font-size: 12.5px; background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--cycle)); }
+.steps li { position: absolute; left: 0; right: 0; padding: 0 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background: var(--step); color: var(--step-ink); border-radius: 4px; border: 1px solid var(--page); display: flex; justify-content: space-between; gap: 6px;
+  transition: top 0.35s ease, height 0.35s ease; }
+.steps li span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.steps em { font-style: normal; font-weight: 400; font-family: system-ui, sans-serif; opacity: 0.85; }
+.steps li.own { background: var(--own); color: var(--own-ink); box-shadow: inset 3px 0 0 var(--own-edge); }
+.steps li.branch { background: var(--branch); color: var(--branch-ink); font-weight: 600; }
+.steps li.end { background: none; color: var(--ink); border: 0; border-top: 3px solid var(--ink); border-radius: 0; font-weight: 600; font-family: system-ui, sans-serif; font-size: 14px; padding: 4px 0 0; overflow: visible; }
+.steps li.end span { overflow: visible; }
+.steps li.gap, .difference { background: repeating-linear-gradient(135deg, var(--quiet) 0 2px, transparent 2px 6px); border: 0; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .steps li { transition: none; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.choices, .race, td button, .all button, p a { scroll-margin-top: var(--bar); }  /* nothing scrolls to a place under the bar */
+
+@media (forced-colors: active) {
+  .mode label, .steps li, .legend i { forced-color-adjust: none; }
+  [aria-pressed="true"], [aria-current="true"] { outline: 2px solid; outline-offset: -2px; }
+}
+@media (max-width: 640px) {
+  .race { grid-template-columns: 24px 1fr 1fr; gap: 0 6px; }
+  .steps { font-size: 12px; }
+  .steps li { padding: 0 5px; }
+  .steps li:not(.end) span + span { position: absolute; right: 6px; bottom: 0; }  /* a step with a number is at least two lines high */
+  .verdict small { min-height: 3em; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 7px; vertical-align: -2px; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { text-align: left; padding: 0; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 400; color: var(--quiet); font-size: 14px; padding: 6px; }
+thead th:first-child { padding-left: 0; }
+tbody th { font-weight: 400; padding: 6px 8px 6px 0; }
+td button { font: inherit; color: inherit; background: none; border: 0; width: 100%; text-align: left; padding: 8px 6px; white-space: nowrap; cursor: pointer; border-radius: 6px; }
+td button:hover { background: var(--step); }
+@media (max-width: 640px) { td button { white-space: normal; } }
+td button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+td b, .all b { font-weight: 600; }
+.all { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px; }
+.all button { font: inherit; font-size: 14px; line-height: 1.35; color: inherit; background: var(--step); border: 0; border-left: 4px solid transparent; border-radius: 6px; padding: 7px 8px; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.all button span { display: block; color: var(--quiet); font-size: 12.5px; }
+.all button.exposed { border-left-color: var(--branch); }
+.all button.hidden { border-left-color: var(--own-edge); }
+.all button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+td .zero { color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+<h1>One function, two secrets. Do they take the same time?</h1>
+<p>Constant-time C has no branch on the secret, but the compiler sometimes makes one. Some RISC-V cores have a timing mode in which a branch takes the same time, taken or not. Pick a case, switch the mode on and watch the two paths.</p>
+
+<div class="examples" id="examples" role="group" aria-label="Cases to start with"></div>
+<p class="note" id="note"></p>
+
+<div class="choices" id="choices">
+  <label>Function and build <select id="code"></select></label>
+  <label>Core <select id="core"></select></label>
+  <label>Extra cycles per fetch <select id="wait"></select></label>
+  <label>Start address <select id="start"></select></label>
+</div>
+
+<div class="bar" id="bar">
+  <fieldset class="mode" id="mode">
+    <legend>Timing mode</legend>
+    <div><input type="radio" name="mode" id="off" value="off"><label for="off">off</label><input type="radio" name="mode" id="on" value="on"><label for="on">on</label></div>
+  </fieldset>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+</div>
+
+<section class="race" id="race" aria-label="Both paths, one row per cycle"></section>
+
+<ul class="legend">
+  <li><i style="background:var(--branch)"></i>branch on the secret</li>
+  <li><i style="background:var(--own);box-shadow:inset 3px 0 0 var(--own-edge)"></i>only on this path</li>
+  <li><i style="background:var(--step)"></i>on both paths</li>
+  <li><i class="difference"></i>the difference</li>
+</ul>
+<p class="quiet" style="margin-top:12px">The height of a step is the time until the next one begins. With the mode on, the step of a branch is one fetch longer if the next instruction lies in two words. The clock runs from the store before the call to the store after the return. <span id="builds"></span></p>
+
+<h2>The same code on every core and at every speed</h2>
+<p class="quiet">How many cycles more the path on the right takes than the one on the left. On a core with a mode, the first number is with the mode off and the second with it on. Pick a cell to see it above.</p>
+<div class="scroll"><table id="table"></table></div>
+
+<h2 id="all-title">Every code in this setting</h2>
+<p class="quiet" id="all-summary"></p>
+<div class="all" id="all"></div>
+
+<h2>What this shows</h2>
+<p>With the mode off and fast memory, a branch costs less if it is not taken. The mode removes this advantage. In every code here the path on which more branches fall through, that is, are not taken, then gets slower, compared with the other path, or stays as it was. Where it gets slower and both took the same time before, the branch is now exposed. Where it was ahead by exactly what it loses, the branch is now hidden. How long code takes depends on the memory and on its address, so the same code can change sides.</p>
+<p>The mode is not at fault. What shows is that the two sides of the branch take different times. By the usual rule for constant-time code every branch on a secret is an error, with the mode off and on, so none of this is a reason to leave it off.</p>
+<p>These are simulations of published source code with a simple model of the memory, not measurements of a chip. The total of every path was measured. The times of the single steps come from a replay of the fetching, which gives the same totals. <a href="https://github.com/can-yazicioglu/ct-cycles">The repository</a> has the method, all numbers and the limits.</p>
+</main>
+
+<script>
+"use strict";
+const CORES = {
+  "ibex-opentitan": ["Ibex, configuration opentitan", ["off", "on"]],
+  "cv32e40s": ["CV32E40S", ["off", "on"]],
+  "cv32e40s-unhardened-pc": ["CV32E40S without PC hardening", ["off", "on"]],
+  "ibex-small": ["Ibex, configuration small", ["none"]],
+  "hazard3-parameters": ["Hazard3 without a branch predictor", ["none"]],
+  "hazard3-default": ["Hazard3 with a branch predictor", ["none"]],
+};
+const WAITS = ["0 (fast memory)", "1", "2", "3"];
+const STARTS = { 0: "0 modulo 4", 2: "2 modulo 4" };
+const COMPILERS = { clang15: "clang 15.0.6", clang17: "clang 17.0.6", clang18: "clang 18.1.3", clang23: "clang 23.1.7" };
+// Each case starts with the mode off, so that the visitor switches it on.
+const EXAMPLES = [
+  ["Exposed", { code: "ct_sel_and_or.clang18-O1", core: "ibex-opentitan", wait: 0, start: 0 },
+    "The times are equal until the mode is on."],
+  ["Hidden", { code: "ct_add128.clang17-O1", core: "ibex-opentitan", wait: 0, start: 0 },
+    "The times differ until the mode is on."],
+  ["Slower memory", { code: "ct_add128.clang17-O1", core: "ibex-opentitan", wait: 1, start: 0 },
+    "The code of the case before, with one extra cycle for each fetch. Here the mode does not hide the branch."],
+  ["Another address", { code: "ct_add128.clang17-O1", core: "ibex-opentitan", wait: 0, start: 2 },
+    "The same code again, two bytes further on in memory. Here the mode does not hide the branch either."],
+  ["Equal arms", { code: "arms.A.0.4", core: "ibex-opentitan", wait: 0, start: 0 },
+    "Both arms hold the same instructions at the same address modulo 4. The mode hides this branch with slower memory, too."],
+];
+const $ = id => document.getElementById(id);
+const state = { code: "ct_sel_and_or.clang18-O1", core: "ibex-opentitan", wait: 0, start: 0, mode: "off" };
+let cells = [];
+
+const element = (name, options = {}, ...children) => {
+  const e = Object.assign(document.createElement(name), options);
+  e.append(...children);
+  return e;
+};
+const cellOf = () => cells.find(c => c.name === state.code);
+const modeOf = core => CORES[core][1].includes(state.mode) ? state.mode : CORES[core][1][0];
+const begins = (path, core, mode, wait) => path.begins[state.start][`${core} ${mode} ${wait}`];
+const total = (path, core, mode, wait) => begins(path, core, mode, wait).at(-1);
+const difference = (cell, core, mode, wait) => total(cell.paths[1], core, mode, wait) - total(cell.paths[0], core, mode, wait);
+const others = (cell, core, mode, wait) => cell["others differ"].includes(`${core} ${mode} ${wait} ${state.start}`);
+const cycles = n => `${n} cycle${n === 1 ? "" : "s"}`;
+const signed = n => n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0";
+const compiled = () => cells.filter(c => !c.arms);
+const nameOf = build => `${COMPILERS[build.split(" ")[0]]} ${build.split(" ")[1]}`;
+const andMore = builds => builds.length > 1 ? ` and ${builds.length - 1} more` : "";
+
+function readAddress() {
+  for (const [key, value] of new URLSearchParams(location.hash.slice(1))) {
+    if (key === "code" && cells.some(c => c.name === value)) state.code = value;
+    if (key === "core" && Object.keys(CORES).includes(value)) state.core = value;
+    if (key === "wait" && Object.keys(WAITS).includes(value)) state.wait = Number(value);
+    if (key === "start" && Object.keys(STARTS).includes(value)) state.start = Number(value);
+    if (key === "mode" && ["off", "on"].includes(value)) state.mode = value;
+  }
+}
+
+function fillChoices() {
+  const groups = new Map();
+  for (const cell of cells) {
+    const label = cell.arms ? "For comparison, in assembly" : cell.function;
+    if (!groups.has(label)) groups.set(label, element("optgroup", { label }));
+    const name = cell.arms ? `two equal arms, ${cell.arms}` : `${cell.function}, ${nameOf(cell.builds[0])}${andMore(cell.builds)}`;
+    groups.get(label).append(element("option", { value: cell.name }, name));
+  }
+  $("code").replaceChildren(...groups.values());
+  $("core").replaceChildren(...Object.entries(CORES).map(([value, [name]]) => element("option", { value }, name)));
+  $("wait").replaceChildren(...WAITS.map((name, value) => element("option", { value }, name)));
+  $("start").replaceChildren(...Object.entries(STARTS).map(([value, name]) => element("option", { value }, name)));
+  $("examples").replaceChildren(...EXAMPLES.map(([name, wanted]) => {
+    const button = element("button", { type: "button" }, name);
+    button.onclick = () => { Object.assign(state, wanted, { mode: "off" }); draw(); };
+    return button;
+  }));
+}
+
+function column(path, other, mode, scale, ends) {
+  const { code } = cellOf();
+  const times = begins(path, state.core, mode, state.wait);
+  const elsewhere = new Set(other.steps);
+  const list = [];
+  const add = (key, from, to, name, className, remark = "") => {
+    const li = element("li", { className });
+    li.dataset.key = key;
+    li.style.top = `${from * scale}px`;
+    li.style.height = `${(to - from) * scale}px`;
+    li.style.lineHeight = `${scale - 2}px`;
+    li.append(element("span", {}, name, ...(remark ? [element("em", {}, remark)] : [])));
+    if (to - from > 1 && className !== "end" && className !== "gap") li.append(element("span", {}, `${to - from}`));
+    list.push(li);
+  };
+  add("call", 0, times[1], "call", "");
+  path.steps.forEach((address, n) => add(n, times[n + 1], times[n + 2], code[address.toString(16)],
+    path["on secret"].includes(n) ? "branch" : elsewhere.has(address) ? "" : "own",
+    code[address.toString(16)][0] !== "b" ? "" : path.taken.includes(n) ? " taken" : " not taken"));
+  const end = times.at(-1), last = Math.max(...ends);
+  if (end < last) add("gap", end, last, "", "gap");
+  add("end", last, last + 1, cycles(end), "end");
+  return list;
+}
+
+function draw() {
+  const cell = cellOf(), mode = modeOf(state.core), withMode = CORES[state.core][1].length === 2;
+  const starts = Object.keys(cell.paths[0].begins);
+  if (!starts.includes(String(state.start))) state.start = 0;  // the programs with equal arms stand at one address only
+  $("code").value = state.code;
+  $("core").value = state.core;
+  $("wait").value = state.wait;
+  const levels = Object.entries(COMPILERS).map(([key, name]) => [name, cell.builds.filter(b => b.startsWith(key)).map(b => b.split(" ")[1])]);
+  $("builds").textContent = cell.arms ? "This program was written in assembly." :
+    `This machine code comes from ${levels.filter(([, found]) => found.length).map(([name, found]) => `${name} (${found.join(", ")})`).join(" and ")}.`;
+  $("start").value = state.start;
+  $("start").disabled = starts.length === 1;
+  $("mode").disabled = !withMode;
+  for (const name of ["off", "on"]) $(name).checked = name === mode;
+
+  const ends = cell.paths.map(p => total(p, state.core, mode, state.wait));
+  const longest = Math.max(...ends), gap = Math.abs(ends[0] - ends[1]);
+  const words = gap === 0 ? "Same time." : `${cycles(gap)} apart.`;
+  const hint = gap ? `The call takes ${ends[0]} cycles with one secret and ${ends[1]} with the other.`
+    : `Both secrets take ${cycles(ends[0])}.${others(cell, state.core, mode, state.wait) ? " Another secret takes a different time." : ""}`;
+  $("verdict").replaceChildren(words, element("small", {}, hint + (withMode ? "" : " This core has no timing mode.")));
+  const chosen = EXAMPLES.findIndex(([, wanted]) => Object.entries(wanted).every(([key, value]) => state[key] === value));
+  $("examples").childNodes.forEach((button, n) => button.setAttribute("aria-pressed", n === chosen));
+  $("note").textContent = chosen < 0 ? "Or choose any function, core, memory and address below." : EXAMPLES[chosen][2];
+
+  const scale = longest <= 16 ? 30 : longest <= 60 ? 24 : 20;
+  const race = $("race");
+  const old = new Map([...race.querySelectorAll("li")].map(li => [`${li.parentNode.dataset.side}/${li.dataset.key}`, li]));
+  const sameCode = race.dataset.code === state.code;
+  race.dataset.code = state.code;
+  const heads = cell.paths.map(p => {
+    const jumps = p["on secret"].filter(n => p.taken.includes(n)).length, all = p["on secret"].length;
+    const what = all === 1 ? (jumps ? "the branch is taken" : "the branch is not taken") : `takes ${jumps} of ${all} branches on the secret`;
+    return element("h2", {}, `If ${p.secret}`, element("span", {}, what));
+  });
+  const axis = element("div", { className: "axis" });
+  axis.style.height = `${longest * scale}px`;
+  const every = longest <= 30 ? 1 : 5;
+  for (let n = 0; n <= longest; n += every) {
+    const mark = element("span", {}, String(n));
+    mark.style.top = `${n * scale}px`;
+    axis.append(mark);
+  }
+  const columns = cell.paths.map((p, side) => {
+    const list = element("ol", { className: "steps" }, ...column(p, cell.paths[1 - side], mode, scale, ends));
+    list.dataset.side = side;
+    list.style.setProperty("--cycle", `${scale}px`);
+    list.style.height = axis.style.height;
+    return list;
+  });
+  race.replaceChildren(element("div"), ...heads, axis, ...columns);
+  if (sameCode) {  // let the steps move from where they were
+    const moves = [];
+    for (const li of race.querySelectorAll("li")) {
+      const before = old.get(`${li.parentNode.dataset.side}/${li.dataset.key}`);
+      if (!before) continue;
+      moves.push([li, li.style.top, li.style.height]);
+      li.style.top = before.style.top;
+      li.style.height = before.style.height;
+    }
+    race.getBoundingClientRect();
+    for (const [li, top, height] of moves) { li.style.top = top; li.style.height = height; }
+  }
+  const focused = document.activeElement.dataset.key;
+  drawTable(cell);
+  drawAll();
+  if (focused) document.querySelector(`[data-key="${focused}"]`).focus({ preventScroll: true });
+  document.documentElement.style.setProperty("--bar", `${$("bar").offsetHeight}px`);
+  const address = new URLSearchParams({ code: state.code, core: state.core, wait: state.wait, start: state.start, mode });
+  history.replaceState(null, "", `#${address}`);
+}
+
+function drawTable(cell) {
+  const number = n => element("span", { className: n ? "" : "zero" }, n ? element("b", {}, signed(n)) : "0");
+  const head = element("tr", {}, element("th", { scope: "col" }, "Extra cycles per fetch"), ...WAITS.map((_, wait) => element("th", { scope: "col" }, String(wait))));
+  const rows = Object.entries(CORES).map(([core, [name, modes]]) => element("tr", {}, element("th", { scope: "row" }, name),
+    ...WAITS.map((_, wait) => {
+      const button = element("button", { type: "button" });
+      modes.forEach((mode, n) => button.append(...(n ? ["\u00a0\u2192 "] : []), number(difference(cell, core, mode, wait))));
+      button.setAttribute("aria-current", core === state.core && wait === state.wait);
+      button.dataset.key = `${core} ${wait}`;
+      button.onclick = () => { Object.assign(state, { core, wait }); draw(); $("race").scrollIntoView(); };
+      return element("td", {}, button);
+    })));
+  $("table").replaceChildren(element("thead", {}, head), element("tbody", {}, ...rows));
+}
+
+// What switching the mode on does to a code in the chosen setting. Without a mode there is no word.
+function wordOf(off, on) {
+  if (on === undefined) return "";
+  return off === 0 && on !== 0 ? "exposed" : off !== 0 && on === 0 ? "hidden" : "";
+}
+
+function drawAll() {
+  const modes = CORES[state.core][1];
+  const rows = compiled().map(cell => {
+    const found = modes.map(mode => difference(cell, state.core, mode, state.wait));
+    const elsewhere = modes.map(mode => others(cell, state.core, mode, state.wait));
+    return { cell, found, elsewhere, word: wordOf(...found) };
+  });
+  const count = word => rows.filter(r => r.word === word).length;
+  const differ = n => rows.filter(r => r.found[n] !== 0 || r.elsewhere[n]).length;
+  $("all-summary").replaceChildren(modes.length === 2
+    ? `Of ${rows.length} machine codes, ${differ(0)} take a time that depends on the secret with the mode off and ${differ(1)} with it on. The mode exposes ${count("exposed")} and hides ${count("hidden")}.`
+    : `Of ${rows.length} machine codes, ${differ(0)} take a time that depends on the secret.`);
+  $("all").replaceChildren(...rows.map(({ cell, found, elsewhere, word }) => {
+    const button = element("button", { type: "button", className: word }, element("b", {}, found.map(signed).join(" \u2192 ")),
+      elsewhere.includes(true) ? ", other secrets differ" : ` ${word}`, element("span", {}, `${cell.function}`), element("span", {}, nameOf(cell.builds[0]) + andMore(cell.builds)));
+    button.setAttribute("aria-current", cell.name === state.code);
+    button.dataset.key = cell.name;
+    button.onclick = () => { state.code = cell.name; draw(); $("choices").scrollIntoView(); };
+    return button;
+  }));
+}
+
+$("code").onchange = e => { state.code = e.target.value; draw(); };
+$("core").onchange = e => { state.core = e.target.value; draw(); };
+$("wait").onchange = e => { state.wait = Number(e.target.value); draw(); };
+$("start").onchange = e => { state.start = Number(e.target.value); draw(); };
+$("mode").onchange = e => { state.mode = e.target.value; draw(); };
+window.onhashchange = () => { readAddress(); draw(); };
+
+fetch("paths.json").then(answer => answer.json()).then(data => {
+  cells = data;
+  readAddress();
+  fillChoices();
+  draw();
+}).catch(() => { $("verdict").textContent = "The data did not load. Open this page through a web server."; });
+</script>
+</body>
+</html>

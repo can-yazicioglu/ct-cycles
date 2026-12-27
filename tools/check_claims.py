@@ -588,6 +588,8 @@ CLAIMS = [Claim(*c) for c in (
      "ctcycles/pairs.py, tools/make_figure.py, docs/method.md, The difference between two paths"),
     ("README.md", f"Slope chart with one line for each of {MAIN['codes']} machine codes, from its difference in cycles with the mode "
      "off to its difference with the mode on.", "tools/make_figure.py, results/differences.tsv"),
+    ("README.md", "The interactive page shows two paths of every code, cycle by cycle.",
+     "docs/index.html, docs/paths.json, tools/make_page.py"),
     ("README.md", f"{MAIN['exposed']} lines start at zero and end at {ends('exposed', 'on')} cycles. {MAIN['hidden']} lines "
      f"start at {ends('hidden', 'off')} and end at zero. {MAIN['both']} differ in both states and {MAIN['none']} in neither.",
      "results/differences.tsv"),

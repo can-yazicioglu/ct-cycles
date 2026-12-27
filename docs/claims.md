@@ -42,6 +42,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [ctcycles/pairs.py](../ctcycles/pairs.py), [tools/make_figure.py](../tools/make_figure.py), [docs/method.md](method.md), The difference between two paths
 - Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on.
   - Evidence: [tools/make_figure.py](../tools/make_figure.py), [results/differences.tsv](../results/differences.tsv)
+- The interactive page shows two paths of every code, cycle by cycle.
+  - Evidence: [docs/index.html](index.html), [docs/paths.json](paths.json), [tools/make_page.py](../tools/make_page.py)
 - 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in neither.
   - Evidence: [results/differences.tsv](../results/differences.tsv)
 - No line goes down.
@@ -80,7 +82,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), Where the costs are documented, How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 41 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 42 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04

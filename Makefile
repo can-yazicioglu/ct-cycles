@@ -57,6 +57,7 @@ numbers:
 	$(PYTHON) -m ctcycles.predict --check
 	$(PYTHON) -m ctcycles.report --check
 	$(PYTHON) tools/make_figure.py --check
+	$(PYTHON) tools/make_page.py --check
 	$(PYTHON) crosscheck/compare.py
 	$(PYTHON) tools/plant_faults.py --table
 	$(PYTHON) tools/check_claims.py
@@ -73,6 +74,7 @@ all: cores
 	$(PYTHON) -m ctcycles.predict > /dev/null
 	$(PYTHON) -m ctcycles.report
 	$(PYTHON) tools/make_figure.py
+	$(PYTHON) tools/make_page.py
 	$(PYTHON) tools/check_claims.py --write
 
 crosscheck: packages cores

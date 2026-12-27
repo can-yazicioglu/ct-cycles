@@ -220,6 +220,8 @@ FAULTS = (
     Fault("second-count-edited", "results", "One count of the second simulator is changed by one.",
           "crosscheck/results/counts.tsv", one_more(r"ct_csubq\.clang15-O1\t0\ti0\t"),
           SECOND, "1 of [0-9]+ differ"),
+    Fault("page-step-edited", "results", "One step on the interactive page begins a cycle later.", "docs/paths.json",
+          one_more(r'"ibex-opentitan off 0":\[\d+,'), "python3 tools/make_page.py --check", "paths.json: DIFFERENT"),
     # ---- the proof
     Fault("circuit-leaves-early", "proof", "The circuit finishes at once when the second factor is zero.",
           "formal/prove.py",

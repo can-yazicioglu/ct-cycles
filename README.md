@@ -15,7 +15,7 @@ The nine functions are modelled on code that compilers are known to break, and t
   <img src="docs/figure-light.svg" width="340" alt="Slope chart with one line for each of 31 machine codes, from its difference in cycles with the mode off to its difference with the mode on. 14 lines start at zero and end at 1 or 4 cycles. 3 lines start at -1 and end at zero. 11 differ in both states and 3 in neither. No line goes down.">
 </picture>
 
-Each line is one machine code, and lines that would cover each other lie side by side. The height is the extra time, in cycles, of the path on which more branches fall through, that is, are not taken ([exact definition](docs/method.md#the-difference-between-two-paths), also for the 6 codes with more than two paths). No line goes down.
+Each line is one machine code, and lines that would cover each other lie side by side. The height is the extra time, in cycles, of the path on which more branches fall through, that is, are not taken ([exact definition](docs/method.md#the-difference-between-two-paths), also for the 6 codes with more than two paths). No line goes down. The [interactive page](https://can-yazicioglu.github.io/ct-cycles/) shows two paths of every code, cycle by cycle.
 
 ## When and why
 
@@ -73,7 +73,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 - Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 41 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- Each of 42 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for the statements and numbers on this page.
 
 ## Try it
@@ -107,7 +107,7 @@ The demo downloads and builds Ibex, measures the codes of the figure again and c
 
 ## Layout
 
-- `docs/`: explanations, best begun with [rule.md](docs/rule.md)
+- `docs/`: explanations, best begun with [rule.md](docs/rule.md), and the interactive page
 - `bench/`, `rtl/`: test bench
 - `ctcycles/`: model, rules, evaluation
 - `programs/`: machine code, inputs and expected outputs
