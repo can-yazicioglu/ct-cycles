@@ -14,23 +14,23 @@ sys.path.insert(0, str(ROOT))
 
 from ctcycles.elf import Elf  # noqa: E402
 
-# The control register that holds the timing mode.
-TIMING_CSR = {"ibex": "0x7c0", "cv32e40s": "0xbf0", "plain": None}
+# The control register that holds the timing mode. One program also sets the random numbers of the dummy instructions.
+DEFINES = {"ibex": ("TIMING_CSR=0x7c0",), "ibex-seeded": ("TIMING_CSR=0x7c0", "SEED_CSR=0x7c1"),
+           "cv32e40s": ("TIMING_CSR=0xbf0",), "plain": ()}
 
 
-def assemble(csr, folder):
+def assemble(defines, folder):
     folder = Path(folder)
-    define = [f"-DTIMING_CSR={csr}"] if csr else []
     subprocess.run(["clang-18", "--target=riscv32-unknown-elf", "-march=rv32im_zicsr", "-mabi=ilp32",
-                    *define, "-c", ROOT / "bench/runner.S", "-o", folder / "runner.o"], check=True)
+                    *(f"-D{define}" for define in defines), "-c", ROOT / "bench/runner.S", "-o", folder / "runner.o"], check=True)
     subprocess.run(["ld.lld-18", "-T", ROOT / "bench/runner.ld", folder / "runner.o", "-o", folder / "runner.elf"],
                    check=True)
     return Elf.read(folder / "runner.elf")
 
 
-def guest(csr):
+def guest(defines):
     with tempfile.TemporaryDirectory() as folder:
-        elf = assemble(csr, folder)
+        elf = assemble(defines, folder)
     parts, symbols = elf.loaded(), elf.symbols()
     base = min(address for address, _ in parts)
     image = bytearray(max(address + len(data) for address, data in parts) - base)
@@ -42,7 +42,7 @@ def guest(csr):
 
 def assembled():
     """The text of guest.json."""
-    return json.dumps({name: guest(csr) for name, csr in TIMING_CSR.items()}, indent=1) + "\n"
+    return json.dumps({name: guest(defines) for name, defines in DEFINES.items()}, indent=1) + "\n"
 
 
 def main():

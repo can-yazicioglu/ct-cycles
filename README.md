@@ -75,7 +75,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 - Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 43 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- Each of 44 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for the statements and numbers on this page.
 
 ## Try it
@@ -96,7 +96,7 @@ The demo downloads and builds Ibex, measures the codes of the figure again and c
 
 - This simulates published source code with a simple model of the memory. It says nothing about a cold cache, finished chips, power, contention or fault attacks.
 - A difference in cycles is not an attack, and nothing was attacked. Elsewhere a branch worth two cycles that runs many times in a call was enough, for keys on an Xtensa microcontroller ([A. Cinal](https://link.springer.com/article/10.1007/s13389-026-00394-y)) and for the password of the boot loader on MSP430 ([T. Goodspeed, 2008](docs/sources.md#balanced-branches)). The observer here sees only the total time of a call (start-to-end timing), exact to the cycle.
-- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here ([more](docs/settings.md#memory-speed-and-core)). Its library guards a select against such a branch ([sources](docs/sources.md#compilers)). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock ([sources](docs/sources.md#documents)), which are not measured here. A path with more instructions gets more dummy instructions on average ([more](docs/method.md#the-system)).
+- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of another kind, for which there is no table here ([more](docs/settings.md#memory-speed-and-core)). Its library guards a select against such a branch ([sources](docs/sources.md#compilers)). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock ([sources](docs/sources.md#documents)). Then a single call tells less, but the mean over many calls still differs in all 25 codes that differ without such instructions ([more](docs/settings.md#random-dummy-instructions)). The clock is not simulated.
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well ([Frank Denis](https://www.00f.net/2026/10/09/llvm-compiles-branch-free-code-into-branches-on-risc-v/), [Van Dijck and others](https://lirias.kuleuven.be/retrieve/09afb6a8-949c-4c10-a923-8afc1fb6be3b), [W. Wong in wolfSSL](docs/sources.md#compilers)).
 
 ## Related work

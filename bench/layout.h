@@ -18,6 +18,7 @@
 #define CALL_MODE    0
 #define CALL_TARGET  4
 #define CALL_ARGS    8
+#define CALL_SEED    24  // for random dummy instructions, only on Ibex
 
 // Stores to these addresses talk to the bench
 #define MMIO         0x00020000

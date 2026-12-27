@@ -115,6 +115,9 @@ FAULTS = (
     Fault("seed-ignored", "bench", "No register starts at a random value.", "bench/bench.cpp",
           swap("randReset(options.seed ? 2 : 0)", "randReset(0)"),
           tested("test_bench.Sample.test_the_random_values_are_there"), "BenchFailed not raised"),
+    Fault("dummies-without-seed", "bench", "The seeds of the dummy instructions do not reach the core.", "ctcycles/bench.py",
+          swap('lines.append("run" if seed is None else f"run {seed:x}")', 'lines.append("run")'),
+          tested("test_dummies.Sample"), "FAIL: test_the_first_seeds_give_the_committed_sums"),
     # ---- the ports of the cores
     Fault("mode-not-built-in", "port", "Ibex opentitan is built without its security features.",
           "ctcycles/cores.py",

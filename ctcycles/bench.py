@@ -41,8 +41,10 @@ def repeat(inputs, target_name):
     return [(case,) * cores.TARGETS[target_name].calls for case in inputs]
 
 
-def job(guest, cells):
-    """The text that the bench reads. A cell is (program, start, runs), and a run holds the input of each of its calls."""
+def job(guest, cells, seeds=()):
+    """The text that the bench reads. A cell is (program, start, runs), and a run holds the input of each of its calls. The
+    seeds of the dummy instructions are for `ibex-seeded`, one for each run."""
+    seeds = iter(seeds)
     lines = [f"guest {guest['address']} {guest['image']} {guest['call_site']} {guest['return_site']}"]
     for program, start, runs in cells:
         code = program.code[start]
@@ -55,7 +57,8 @@ def job(guest, cells):
                 lines.append(f"input {case.name} {' '.join(arguments)} {result}")
                 lines += [f"fill {address:x} {data.hex()}" for address, data in case.fill]
                 lines += [f"want {address:x} {data.hex()}" for address, data in case.want]
-            lines.append("run")
+            seed = next(seeds, None)
+            lines.append("run" if seed is None else f"run {seed:x}")
     return "\n".join(lines) + "\n"
 
 
@@ -69,19 +72,23 @@ def run(target_name, mode, wait, cells, seed=0):
     """Measure cells. Every run has to end well, and the core has to report the mode it was set to."""
     target = cores.TARGETS[target_name]
     guest = load_guests()[cores.MODELS[target.model].guest]
-    done = subprocess.run(command(target_name, mode, wait, seed), input=job(guest, cells),
-                          capture_output=True, text=True)
-    expected_mode = f"{target.modes[mode] | target.reads_back:x}"
+    return simulate(f"{target_name} {mode} wait {wait}", command(target_name, mode, wait, seed), job(guest, cells),
+                    target.modes[mode] | target.reads_back)
+
+
+def simulate(name, words, text, mode):
+    """Give a job to the bench and read the outcome of each of its runs."""
+    done = subprocess.run(words, input=text, capture_output=True, text=True)
     out = []
     for line in done.stdout.splitlines():
-        cell, name, mode_read, *calls, verdict = line.split(" ", 5) if "FAILED" in line else line.split(" ")
+        cell, case, mode_read, *calls, verdict = line.split(" ", 5) if "FAILED" in line else line.split(" ")
         if verdict != "ok":
-            raise BenchFailed(f"{target_name} {mode} wait {wait}: {line}")
-        if mode_read != expected_mode:
-            raise BenchFailed(f"{target_name} {mode} wait {wait}: the core reports mode {mode_read}, not {expected_mode}")
+            raise BenchFailed(f"{name}: {line}")
+        if mode_read != f"{mode:x}":
+            raise BenchFailed(f"{name}: the core reports mode {mode_read}, not {mode:x}")
         program, start = cell.rsplit("@", 1)
-        out.append(Outcome(program, int(start), name, tuple(
+        out.append(Outcome(program, int(start), case, tuple(
             Call(int(c), int(n), h) for c, n, h in (call.split(":") for call in calls))))
-    if done.returncode or len(out) != sum(len(runs) for _, _, runs in cells):
-        raise BenchFailed(f"{target_name} {mode} wait {wait}: {done.stderr[-500:]}")
+    if done.returncode or len(out) != text.count("\nrun"):
+        raise BenchFailed(f"{name}: {done.stderr[-500:]}")
     return out

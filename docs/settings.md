@@ -65,6 +65,25 @@ A cell is one code at one start address. In how many of the 62 cells that branch
 
 With fast memory a taken branch costs at least one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and at least two on Ibex `small`. With the predictor, the count is that of the third call with the same secret, and no branch jumps back between the calls. One that did would replace what the predictor remembers of the function, and some cells would have other differences ([tests/test_bench.py](../tests/test_bench.py)).
 
+## Random dummy instructions
+
+Above its lowest security level, OpenTitan's library switches the mode on together with random dummy instructions ([sources](sources.md#documents)). Ibex then puts instructions without effect between the real ones, at random places, and the same call can take another time each time. This is the main setting with the mode and the dummy instructions on, at their highest rate (the value after a reset) and at their lowest. Each of the 31 codes ran on two paths with 1,000 seeds for the random numbers. The table gives how many cycles longer the path on which more branches fall through takes in the mean, by the number of real instructions that it executes more:
+
+| More instructions | Codes | No dummies | Highest rate | Lowest rate |
+| --- | --- | --- | --- | --- |
+| 0 | 6 | 0 | -1.8 to 0.4 | -1.1 to 1.3 |
+| 1 | 7 | 1 | 4 to 9 | 1.4 to 1.9 |
+| 2 | 2 | 2 to 3 | 10 to 16 | 3.3 |
+| 3 | 1 | 5 | 21 | 6.5 |
+| 4 | 10 | 4 to 5 | 28 to 43 | 5.9 to 9.0 |
+| 8 | 5 | 12 | 60 to 64 | 16.9 to 17.6 |
+
+The standard error of a mean is at most 2.5 cycles at the highest rate and 1.2 at the lowest.
+
+**Dummy instructions make the path harder to see, and do not take the branch away.** Without them one call is always enough to tell the two paths of the 25 codes with a difference apart. With them, a guess from the time of a single call names the right path in 58 to 95 of 100 cases at the highest rate and in 76 to 100 at the lowest. Chance gives 50. The guess knows the times of 500 calls on each path from before. In the mean over many calls the difference stays. A path with more instructions gets more dummy instructions as well. At the highest rate the difference is 3 to 11 times as large as without them, while the whole call takes 4 to 7 times as long.
+
+In the 6 codes whose two paths have equally many instructions the means stay within three standard errors of zero. So no difference was found, but a small one can be there. Equally many instructions are no rule, though. The two arms of `ct_add128`, 16 times in a row, take the same time with the mode on. With dummy instructions at the highest rate as well, they are 38 cycles apart in the mean (standard error 3). Two arms with the same instructions at the same place in a word took the same time with every seed tried ([tests/test_dummies.py](../tests/test_dummies.py)).
+
 ## The start address
 
 A function with compressed instructions can begin at an address that is 0 or 2 modulo 4. The linker decides, and a change in another function can move the code. With memory that answers at once, 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses. So a timing test of one build can pass and the next build fail without a change in this function. On a microcontroller with a cache, such a test can also report a difference that comes only from the code around the call ([sources](sources.md#what-constant-time-means)). J. Y. Xu built a tool that checks a program on Ibex for many base addresses at once, all of them multiples of 256. The place in a word stays the same there ([sources](sources.md#what-hardware-can-promise)).

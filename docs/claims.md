@@ -84,7 +84,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), Where the costs are documented, How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 43 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 44 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
@@ -96,8 +96,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [docs/method.md](method.md), Threat model and limits, [docs/sources.md](sources.md), Compilers, Balanced branches
 - The observer here sees only the total time of a call (start-to-end timing), exact to the cycle.
   - Evidence: [docs/method.md](method.md), Threat model and limits
-- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets more dummy instructions on average (more).
-  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, [docs/method.md](method.md), The system, [docs/sources.md](sources.md), Documents, Compilers
+- `opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of another kind, for which there is no table here (more). Its library guards a select against such a branch (sources). Above the lowest security level it sets the mode together with random dummy instructions and a jittery clock (sources). Then a single call tells less, but the mean over many calls still differs in all 25 codes that differ without such instructions (more). The clock is not simulated.
+  - Evidence: [ctcycles/cores.py](../ctcycles/cores.py), [docs/settings.md](settings.md), Memory speed and core, Random dummy instructions, [docs/sources.md](sources.md), Documents, Compilers
 - 16 of the 31 codes come from clang 15.0.6 only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong in wolfSSL).
   - Evidence: [results/summary.json](../results/summary.json), [docs/settings.md](settings.md), The compiler, [docs/method.md](method.md), The programs, [docs/sources.md](sources.md), Compilers
 - Deutschmann and others proved for an older version of the `small` Ibex that a branch costs the same either way if the timing mode is built in and on. Beside their experiment they note that balanced branches become possible. lowRISC's own `dit_test` measures a balanced branch with the mode off and on. Two tests of OpenTitan compare the cycles of whole calls, each in one state of the mode. Chroniton, a tool of Athalye and others, proves on the source code of a core that a whole program takes the same number of cycles for every secret. Wang and others verified, without the mode, what the time of the `small` Ibex can depend on. For CV32E40S, FastPath confirms that branches can still influence the control of the core with the mode on.
@@ -254,6 +254,20 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/verdicts.tsv](../results/verdicts.tsv)
 - With fast memory a taken branch costs at least one cycle more on Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and at least two on Ibex `small`.
   - Evidence: [ctcycles/rule.py](../ctcycles/rule.py)
+- Each of the 31 codes ran on two paths with 1,000 seeds for the random numbers.
+  - Evidence: [ctcycles/dummies.py](../ctcycles/dummies.py)
+- The standard error of a mean is at most 2.5 cycles at the highest rate and 1.2 at the lowest.
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv)
+- Dummy instructions make the path harder to see, and do not take the branch away. Without them one call is always enough to tell the two paths of the 25 codes with a difference apart. With them, a guess from the time of a single call names the right path in 58 to 95 of 100 cases at the highest rate and in 76 to 100 at the lowest. Chance gives 50.
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv)
+- The guess knows the times of 500 calls on each path from before.
+  - Evidence: [ctcycles/dummies.py](../ctcycles/dummies.py), right_guesses
+- A path with more instructions gets more dummy instructions as well. At the highest rate the difference is 3 to 11 times as large as without them, while the whole call takes 4 to 7 times as long.
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv)
+- In the 6 codes whose two paths have equally many instructions the means stay within three standard errors of zero. So no difference was found, but a small one can be there.
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv)
+- The two arms of `ct_add128`, 16 times in a row, take the same time with the mode on. With dummy instructions at the highest rate as well, they are 38 cycles apart in the mean (standard error 3).
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv), [ctcycles/assembly.py](../ctcycles/assembly.py), row_programs
 - A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.
   - Evidence: [docs/method.md](method.md)
 - 12 of the 31 codes have other differences at the other address on Ibex `opentitan`. With the mode on, 4 of them differ at only one of the two addresses.
@@ -292,6 +306,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/corpus/](../results/corpus)
 - The table "cores without a mode"
   - Evidence: [results/verdicts.tsv](../results/verdicts.tsv)
+- The table "random dummy instructions"
+  - Evidence: [results/dummies.tsv](../results/dummies.tsv)
 - The table "the functions"
   - Evidence: [results/summary.json](../results/summary.json), main result by function
 - The table "the compiler"

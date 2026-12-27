@@ -2,7 +2,8 @@
 # make check       the tests, and the claims of docs/claims.md against the tables in results/ (6 minutes)
 # make tests       only the first half of that
 # make numbers     only the second half, without a simulator or a download (1 minute)
-# make verify      measure everything again and compare it with the tables (half an hour)
+# make verify      measure every table but the next one again and compare them (half an hour)
+# make dummies     the same for the mode with random dummy instructions, results/dummies.tsv (6 minutes)
 # make sample      like verify, but without extra cycles per fetch. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
 # make crosscheck  the second simulator and the second evaluation (15 minutes)
@@ -33,7 +34,7 @@ TARGETS := ibex-small ibex-opentitan ibex-opentitan-overlap ibex-opentitan-slow-
 CTMCU := third_party/constant-time-mcu
 SEED := 1
 
-.PHONY: demo cores packages check tests numbers verify sample all crosscheck faults formal fresh corpus
+.PHONY: demo cores packages check tests numbers verify sample all dummies crosscheck faults formal fresh corpus
 
 demo:
 	$(PYTHON) tools/demo.py
@@ -76,6 +77,9 @@ all: cores
 	$(PYTHON) tools/make_figure.py
 	$(PYTHON) tools/make_page.py
 	$(PYTHON) tools/check_claims.py --write
+
+dummies: cores
+	$(PYTHON) -m ctcycles.dummies --check
 
 crosscheck: packages cores
 	$(PYTHON) crosscheck/build.py

@@ -20,13 +20,14 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from ctcycles import assembly, cores, measure, rule  # noqa: E402
+from ctcycles import assembly, cores, dummies, measure, rule  # noqa: E402
 import check_function  # noqa: E402
 import plant_faults  # noqa: E402
 
@@ -84,6 +85,28 @@ def cores_without_a_mode():
              "hazard3-default": "Hazard3 with a branch predictor"}
     found = {(r["target"], r["wait"]): r["path and cycles"] for r in rows("verdicts.tsv")}
     return markdown(SPEEDS, [[name] + [found[target, str(wait)] for wait in range(4)] for target, name in names.items()])
+
+
+def least_to_most(values, digits):
+    """The least and the most of these numbers, rounded, for example "1.4 to 1.9"."""
+    low, high = (Decimal(str(value)).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP) for value in (min(values), max(values)))
+    return f"{low}" if low == high else f"{low} to {high}"
+
+
+*DUMMIES, ARMS_IN_A_ROW = [{key: value if key == "program" else float(value) for key, value in row.items()}
+                           for row in rows("dummies.tsv")]
+RATES = ("000", "111")  # the most dummy instructions and the fewest
+NOT_FOUND = [row for row in DUMMIES if row["more"] == 0]
+FOUND = [row for row in DUMMIES if row["more"] and all(row[f"{rate}.mean"] > 4 * row[f"{rate}.error"] for rate in RATES)]
+
+
+def with_dummies():
+    body = []
+    for more in sorted({row["more"] for row in DUMMIES}):
+        chosen = [row for row in DUMMIES if row["more"] == more]
+        means = [least_to_most([row[f"{rate}.mean"] for row in chosen], 1 if rate == "111" or not more else 0) for rate in RATES]
+        body.append([int(more), len(chosen), least_to_most([row["on"] for row in chosen], 0), *means])
+    return markdown(["More instructions", "Codes", "No dummies", "Highest rate", "Lowest rate"], body)
 
 
 COMPILERS = {"clang15": "15.0.6", "clang17": "17.0.6", "clang18": "18.1.3", "clang23": "23.1.7"}
@@ -343,6 +366,7 @@ TABLES = {
     **{("docs/settings.md", name): partial(grid, columns) for name, columns in GRIDS.items()},
     **{("docs/settings.md", f"{name}, code at 2"): partial(grid, columns, start=2) for name, columns in GRIDS.items()},
     ("docs/settings.md", "cores without a mode"): cores_without_a_mode,
+    ("docs/settings.md", "random dummy instructions"): with_dummies,
     ("docs/settings.md", "the functions"): by_function,
     ("docs/settings.md", "the compiler"): by_compiler,
     ("docs/settings.md", "path and time"): cells_table,
@@ -670,11 +694,12 @@ CLAIMS = [Claim(*c) for c in (
      "(T. Goodspeed, 2008).",
      "docs/method.md, Threat model and limits, docs/sources.md, Compilers, Balanced branches"),
     ("README.md", "The observer here sees only the total time of a call (start-to-end timing), exact to the cycle.", "docs/method.md, Threat model and limits"),
-    ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of a kind that is "
-     "not simulated here (more). Its library guards a select against such a branch (sources). Above the lowest security "
-     "level it sets the mode together with random dummy instructions and a jittery clock (sources), which are not measured here. A path with more instructions gets "
-     "more dummy instructions on average (more).",
-     "ctcycles/cores.py, docs/settings.md, Memory speed and core, docs/method.md, The system, docs/sources.md, Documents, Compilers"),
+    ("README.md", "`opentitan` is the name of a configuration of Ibex. The chip of the OpenTitan project has memory of another "
+     "kind, for which there is no table here (more). Its library guards a select against such a branch (sources). Above the lowest security "
+     "level it sets the mode together with random dummy instructions and a jittery clock (sources). Then a single call tells less, but "
+     f"the mean over many calls still differs in all {len(FOUND)} codes that differ without such instructions (more). The clock is not simulated."
+     if len(FOUND) == MAIN["differ on"] == sum(row["on"] != 0 for row in DUMMIES) else "NOT TRUE",
+     "ctcycles/cores.py, docs/settings.md, Memory speed and core, Random dummy instructions, docs/sources.md, Documents, Compilers"),
     ("README.md", f"{OLDEST['of no other compiler']} of the {MAIN['codes']} codes come from clang {next(iter(COMPILERS.values()))} "
      "only. No library was compiled. GCC was not tried. It makes such branches as well (Frank Denis, Van Dijck and others, W. Wong "
      "in wolfSSL).", f"{NUMBERS}, docs/settings.md, The compiler, docs/method.md, The programs, docs/sources.md, Compilers"),
@@ -876,6 +901,30 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"With fast memory a taken branch costs at least {in_words(more_if_taken('hazard3-parameters')).lower()} cycle more on "
      "Hazard3 without its branch predictor, as on Ibex `opentitan` with the mode off, and at least "
      f"{in_words(more_if_taken('ibex-small')).lower()} on Ibex `small`.", "ctcycles/rule.py"),
+    ("docs/settings.md", f"Each of the {MAIN['codes']} codes ran on two paths with {dummies.SEEDS:,} seeds for the random numbers."
+     if len(DUMMIES) == MAIN["codes"] else "NOT TRUE", "ctcycles/dummies.py"),
+    ("docs/settings.md", "The standard error of a mean is at most {} cycles at the highest rate and {} at the lowest.".format(
+        *(Decimal(max(row[f"{rate}.error"] for row in DUMMIES)).quantize(Decimal("0.1"), ROUND_CEILING) for rate in RATES)),
+     "results/dummies.tsv"),
+    ("docs/settings.md", "Dummy instructions make the path harder to see, and do not take the branch away.** Without them one call is always "
+     "enough to tell the two paths of the {} codes with a difference apart. With them, a guess from the time of a single call names the right "
+     "path in {} of 100 cases at the highest rate and in {} at the lowest. Chance gives 50.".format(
+         len(FOUND), *(least_to_most([row[f"{rate}.guess"] for row in FOUND], 0) for rate in RATES))
+     if len(FOUND) + len(NOT_FOUND) == len(DUMMIES) and all(row["on"] for row in FOUND) else "NOT TRUE", "results/dummies.tsv"),
+    ("docs/settings.md", f"The guess knows the times of {dummies.SEEDS // 2} calls on each path from before.",
+     "ctcycles/dummies.py, right_guesses"),
+    ("docs/settings.md", "A path with more instructions gets more dummy instructions as well. At the highest rate the difference is {} times as "
+     "large as without them, while the whole call takes {} times as long.".format(
+         least_to_most([row["000.mean"] / row["on"] for row in FOUND], 0), least_to_most([row["000.call"] / row["call"] for row in FOUND], 0)),
+     "results/dummies.tsv"),
+    ("docs/settings.md", "In the {} codes whose two paths have equally many instructions the means stay within three standard errors of zero. "
+     "So no difference was found, but a small one can be there.".format(len(NOT_FOUND))
+     if all(abs(row[f"{rate}.mean"]) < 3 * row[f"{rate}.error"] for row in NOT_FOUND for rate in RATES) else "NOT TRUE", "results/dummies.tsv"),
+    ("docs/settings.md", "The two arms of `ct_add128`, 16 times in a row, take the same time with the mode on. With dummy instructions at the "
+     "highest rate as well, they are {:.0f} cycles apart in the mean (standard error {:.0f}).".format(
+         ARMS_IN_A_ROW["000.mean"], ARMS_IN_A_ROW["000.error"])
+     if ARMS_IN_A_ROW["on"] == ARMS_IN_A_ROW["more"] == 0 and ARMS_IN_A_ROW["000.mean"] > 4 * ARMS_IN_A_ROW["000.error"] else "NOT TRUE",
+     "results/dummies.tsv, ctcycles/assembly.py, row_programs"),
     ("docs/settings.md", "A function with compressed instructions can begin at an address that is 0 or 2 modulo 4.", "docs/method.md"),
     ("docs/settings.md", f"{OTHER_START['other differences']} of the {MAIN['codes']} codes have other differences at the other address on "
      f"Ibex `opentitan`. With the mode on, {len(ONE_START_ONLY)} of them differ at only one of the two addresses.",
@@ -1167,6 +1216,7 @@ TABLE_EVIDENCE = {
     ("README.md", "what removes the difference"): "results/repairs.tsv",
     **{("docs/settings.md", f"{name}{start}"): "results/corpus/" for start in ("", ", code at 2") for name in GRIDS},
     ("docs/settings.md", "cores without a mode"): "results/verdicts.tsv",
+    ("docs/settings.md", "random dummy instructions"): "results/dummies.tsv",
     ("docs/settings.md", "the functions"): "results/summary.json, main result by function",
     ("docs/settings.md", "the compiler"): "results/summary.json, main result by compiler",
     ("docs/settings.md", "path and time"): "results/verdicts.tsv", ("docs/repairs.md", "what a repair does"): "results/repairs.tsv",

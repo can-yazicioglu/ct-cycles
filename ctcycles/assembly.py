@@ -129,6 +129,14 @@ def renamed_arm_programs():
             for shape in SHAPES for at in range(0, 8, 2)}
 
 
+def row_programs():
+    """The two arms of ct_add128, 16 times in a row: a comparison and a jump, or a load and a comparison. They have equally many
+    instructions, and with the mode on they take the same time. ctcycles/dummies.py runs them with dummy instructions as well."""
+    compare = full("sltu a4, a2, a3")
+    branch = [full("beq a0, x0, 1f"), compare, compressed("c.j 2f"), "1:", compressed("c.lw a3, 0(a1)"), compare, "2:"]
+    return {"row.ct_add128": ("arms", [*branch * 16, compressed("c.jr ra")])}
+
+
 # ---------------------------------------------------------------- random programs
 
 RANDOM_PROGRAMS = 300
@@ -272,9 +280,10 @@ def operand_programs():
 
 
 GROUPS = {"cost": cost_programs, "sweep": sweep_programs, "arms": arm_programs, "random": random_programs,
-          "control": control_programs, "operand": operand_programs, "renamed": renamed_arm_programs}
+          "control": control_programs, "operand": operand_programs, "renamed": renamed_arm_programs,
+          "row": row_programs}
 # The names of the arms already say where they begin, so one start address is enough.
-STARTS_OF = {group: (0,) if group in ("arms", "renamed") else programs.STARTS for group in GROUPS}
+STARTS_OF = {group: (0,) if group in ("arms", "renamed", "row") else programs.STARTS for group in GROUPS}
 
 
 def source(body):

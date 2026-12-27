@@ -3,6 +3,7 @@
 # The bench writes the call block and the buffers into memory before each call, so the program
 # holds no test data, and it is byte for byte the same for all functions and all inputs of a core.
 # TIMING_CSR is the control register that holds the timing mode. Hazard3 has none, and its build leaves it out.
+# SEED_CSR sets the random numbers behind the dummy instructions of Ibex, and only one program uses it.
 
 #include "layout.h"
 
@@ -18,6 +19,11 @@ _start:
   li    s0, MMIO
   li    s1, CALL_BLOCK
   li    sp, STACK_TOP
+
+#ifdef SEED_CSR
+  lw    t0, CALL_SEED(s1)
+  csrw  SEED_CSR, t0
+#endif
 
   # Set the mode, read it back and report what the core says.
 #ifdef TIMING_CSR

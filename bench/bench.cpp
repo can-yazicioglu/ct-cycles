@@ -136,7 +136,7 @@ class Port {
 
 class Run {
  public:
-  Run(const Options& options, const Guest& guest, const Cell& cell, const std::vector<Input>& inputs)
+  Run(const Options& options, const Guest& guest, const Cell& cell, const std::vector<Input>& inputs, uint32_t seed)
       : options_(options), guest_(guest), cell_(cell), inputs_(inputs),
         instr_(options.wait, options.overlap), data_(options.data_wait) {
     // Ibex looks for this switch and would print the names of its memories if a random start value
@@ -149,6 +149,7 @@ class Run {
     memory_.load(guest.image);
     for (const Segment& s : cell.code) memory_.load(s);
     memory_.write_word(CALL_BLOCK + CALL_MODE, options.mode);
+    memory_.write_word(CALL_BLOCK + CALL_SEED, seed);
   }
 
   Outcome go() {
@@ -309,6 +310,7 @@ void report(const Cell& cell, const std::string& name, const Outcome& outcome) {
 
 // The job is a list of lines. The first word says what the line holds. An input is one call, and a
 // run makes the calls that were listed since the last one. It carries the name of its first input.
+// A number after it is the seed of the dummy instructions.
 int run_job(const Options& options, std::istream& job) {
   Guest guest;
   Cell cell;
@@ -344,7 +346,8 @@ int run_job(const Options& options, std::istream& job) {
     } else if (word == "want") {
       inputs.back().want.push_back(parse_segment(line));
     } else if (word == "run") {
-      const Outcome outcome = Run(options, guest, cell, inputs).go();
+      const uint32_t seed = line >> a ? parse_word(a) : 0;
+      const Outcome outcome = Run(options, guest, cell, inputs, seed).go();
       valid &= outcome.problem.empty();
       report(cell, inputs.front().name, outcome);
       inputs.clear();

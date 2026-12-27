@@ -1,6 +1,6 @@
 # The tables
 
-Every table is tab-separated text with a head line. `make verify` measures all counts again and compares them with these files.
+Every table is tab-separated text with a head line. `make verify` measures all counts again and compares them with these files, and `make dummies` does the same for `dummies.tsv`.
 
 ## Counts
 
@@ -23,6 +23,7 @@ A line is one path of one program: the executed instructions and the direction o
 | `verdicts.tsv` | does the secret change the path, and does it change the time? One line for each core, mode and speed |
 | `differences.tsv` | for each code of `corpus` that branches on a secret: the difference between two paths with the mode off and on. Where a code has more paths, these are the paths of two chosen secrets. The last column holds one of the words below |
 | `repairs.tsv` | for each build that branches: what each repair does to it |
+| `dummies.tsv` | for each code that branches on a secret, with the mode and random dummy instructions on: how many real instructions one path executes more (`more`), its cycles (`call`) and the difference to the other path (`on`) with the mode alone, then for the highest and the lowest rate, over 1,000 seeds, its mean cycles, the mean difference, its standard error, how many of 100 guesses from the time of one call name the right path, and the sum of the first 20 differences. The last line is a row of two arms that take the same time without dummy instructions |
 | `predictions.tsv` | how many counts the rule and the replay predict, and how many of them are wrong |
 | `summary.json` | numbers and lists by name, many of them used in the text |
 | `origin.tsv` | for each build of `ct_add128`, plain, with the empty barrier and rewritten: the decisions in the intermediate code and the branches in the machine code |
