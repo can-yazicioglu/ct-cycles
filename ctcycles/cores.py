@@ -1,4 +1,5 @@
 """The simulated cores: which source at which commit, in which configuration, with which mode."""
+import fcntl
 import json
 import re
 import shutil
@@ -137,6 +138,13 @@ def check_source(name, commit):
 
 def build(name):
     """Build the simulator of one model unless it is up to date. Returns the path of the program."""
+    BUILD.mkdir(exist_ok=True)
+    with (BUILD / f"{name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # another command that needs this simulator waits here until it is built
+        return build_alone(name)
+
+
+def build_alone(name):
     folder = BUILD / name
     model = MODELS[name]
     pin = json.loads((ROOT / "config/sources.json").read_text())[model.source]["commit"]

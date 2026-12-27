@@ -3,6 +3,7 @@
 
 Usage: python3 tools/download.py NAME ...
 """
+import fcntl
 import json
 import subprocess
 import sys
@@ -20,10 +21,16 @@ def git(folder, *arguments):
 
 
 def download(name):
-    source = SOURCES[name]
     folder = ROOT / "third_party" / name
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder.parent / f"{name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # another command that needs this source waits here
+        download_alone(name, folder)
+
+
+def download_alone(name, folder):
+    source = SOURCES[name]
     if not (folder / ".git").exists():
-        folder.mkdir(parents=True, exist_ok=True)
         git(folder, "init", "--quiet")
         git(folder, "remote", "add", "origin", source["url"])
     # A commit names its content, so a check-out of this commit is the pinned source.
