@@ -183,6 +183,27 @@ class Arms(unittest.TestCase):
                 self.assertEqual(rule.predict(jumps.steps, costs) - rule.predict(falls_through.steps, costs), later, target)
 
 
+class BehindALoad(unittest.TestCase):
+    def test_with_slower_data_memory_a_taken_branch_costs_one_cycle_less(self):
+        """On Ibex with the mode off, because the core already fetches the target while the branch waits (ibex_id_stage.sv). A branch
+        that needs the loaded value gains nothing. These branches lead to the next instruction, so nothing but their own cost is left.
+        The second target is wide and not aligned."""
+        prototype = next(p for p in programs.load_programs("assembly") if p.group == "arms")
+        # lw a3, 0(a1)   or sw a2, 0(a1)   or nop, sw a0, 0(a1), lw a0, 0(a1)
+        for access, less in (("9441", 1), ("90c1", 1), ("0100" "88c1" "8841", 0)):
+            for start, behind in ((0, "8280"), (2, "13061600" "8280")):  # ret, or addi a2, a2, 1 before it
+                code, entry = bytes.fromhex(access + "09c1" + behind), layout.CODE_BASE + start  # beqz a0, 1f; 1: ...
+                c, = measure.cells_from([prototype._replace(name="arms", size=len(code), code={
+                    start: programs.Code(entry, ((entry, code),))})], assembly.functions())
+                falls_through, jumps = pairs.pair_of(c)
+                extra = 2 if start else 1
+                for target, extra in (("ibex-opentitan", extra), ("ibex-opentitan-slow-data", extra - less)):
+                    found = measure.measure([c], target, (0,), 1)
+                    (jumped,), (fell,) = (found["off", 0]["arms", start, path.number] for path in (jumps, falls_through))
+                    self.assertEqual(jumped - fell, extra, (access, start, target))
+                    self.assertEqual(*(found["on", 0]["arms", start, path.number] for path in (jumps, falls_through)))
+
+
 def to_the_next_instruction(code):
     """The same machine code, but every branch leads to the instruction right after it. The code holds no data."""
     out, at = b"", 0

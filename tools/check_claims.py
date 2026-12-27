@@ -789,6 +789,8 @@ CLAIMS = [Claim(*c) for c in (
     ("docs/settings.md", f"In {WAY['codes'] - WAY['codes that never move']} of the {WAY['codes']} codes the mode raises it in all "
      f"{len(SETTINGS)} settings. In the other {WAY['codes that never move']} the two paths take the same time in every setting."
      if ALWAYS_UP else "NOT TRUE", f"{NUMBERS}, way of the mode, tests/test_report.py, OneWay"),
+    ("docs/settings.md", "With the mode off and no extra cycle for fetches, the extra cost of a taken branch is one cycle lower there if a "
+     "load or store stands right before the branch, unless the branch needs the loaded value.", "tests/test_bench.py, BehindALoad"),
     ("docs/settings.md", f"With up to two extra cycles per fetch, served one by one, each of the {WARM['counts']} counts of the corpus "
      "is the one with the cache off and fast memory. The field is "
      f"{one(four_numbers(setting('ibex-opentitan-warm-cache', wait)) for wait in range(3))}."

@@ -26,6 +26,8 @@ If fetches overlap, the code around the call counts as well ([method.md](method.
 | 2 | 26→26 (2/2) |
 | 3 | 26→26 (2/2) |
 
+With the mode off and no extra cycle for fetches, the extra cost of a taken branch is one cycle lower there if a load or store stands right before the branch, unless the branch needs the loaded value. The core already fetches the target while it waits for the data.
+
 **Ibex `opentitan` with a warm cache.** The instruction cache is on, and earlier calls with this secret and with others have filled it ([how](method.md#one-run)). With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3). On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
 
 **CV32E40S.** The memory serves one fetch at a time. PC hardening is a protection against injected faults. With the mode off and fast memory, a branch that falls through costs two cycles with it and one without it ([costs](rule.md#the-costs)).

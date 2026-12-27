@@ -200,6 +200,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [results/corpus/](../results/corpus)
 - In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
+- With the mode off and no extra cycle for fetches, the extra cost of a taken branch is one cycle lower there if a load or store stands right before the branch, unless the branch needs the loaded value.
+  - Evidence: [tests/test_bench.py](../tests/test_bench.py), BehindALoad
 - With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3).
   - Evidence: [results/summary.json](../results/summary.json), counts with a warm cache, start 0 by setting
 - On slower memory this ends. With three extra cycles some counts are others, and with five the time of a call can depend on the call before it.
