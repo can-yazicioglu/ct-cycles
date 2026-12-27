@@ -87,7 +87,7 @@ class Target(NamedTuple):
     calls: int = 2  # calls with the same input in one run, so many that the last two take the same time
     warm_up: int = 0  # at least so many calls in front of these, in which every path has its turn, see measure.runs_of
     misaligned_loads: bool = True  # False where the core raises an exception instead
-    overlap: bool = False  # the instruction memory accepts a fetch in every cycle
+    overlap: int = 0  # so many fetches can be on their way at once, 0 for one after the other
     data_wait: int = 0  # extra cycles for every load and store
     waits: tuple = (0, 1, 2, 3)  # the numbers of extra cycles for every instruction fetch that are measured
     only: tuple = ()  # the groups of programs that are measured, all of them if empty
@@ -102,7 +102,8 @@ TARGETS = {
     # With three extra cycles per fetch and more, a count can also depend on the code in front of the call.
     "ibex-opentitan-warm-cache": Target("ibex-opentitan", {"off": 0b01, "on": 0b11}, reads_back=0x100, warm_up=40,
                                         waits=(0, 1, 2), only=("corpus",)),
-    "ibex-opentitan-overlap": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, overlap=True,
+    # With up to three extra cycles per fetch, room for eight means that the memory accepts one in every cycle.
+    "ibex-opentitan-overlap": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, overlap=8,
                                      only=("corpus",)),
     "ibex-opentitan-slow-data": Target("ibex-opentitan", {"off": 0b00, "on": 0b10}, reads_back=0x100, data_wait=1,
                                        only=("corpus",)),

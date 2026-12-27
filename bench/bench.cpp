@@ -32,7 +32,7 @@ using Bytes = std::vector<uint8_t>;
 struct Options {
   uint32_t mode = 0;       // value written to the control register that holds the timing mode
   unsigned wait = 0;       // extra cycles for every instruction fetch
-  bool overlap = false;    // accept a fetch in every cycle, even while others are on their way
+  unsigned overlap = 0;    // so many fetches can be on their way at once, 0 for one after the other
   unsigned data_wait = 0;  // extra cycles for every load and store
   int seed = 0;            // 0 starts every register at zero, anything else at random values
 };
@@ -107,13 +107,14 @@ class Memory {
 };
 
 // One memory port. A transfer that is accepted in one cycle is answered 1 + wait cycles later. The
-// next one can be accepted in the cycle of the answer, or in any cycle if transfers may overlap.
+// next one can be accepted in the cycle of the answer. If transfers may overlap, it can be accepted
+// while fewer than so many are on their way, and one is on its way until the cycle after its answer.
 class Port {
  public:
-  explicit Port(unsigned wait, bool overlap = false) : wait_(wait), overlap_(overlap) {}
+  explicit Port(unsigned wait, unsigned overlap = 0) : wait_(wait), overlap_(overlap) {}
 
   bool answers() const { return !open_.empty() && open_.front().left == 0; }
-  bool grants() const { return overlap_ || open_.empty() || answers(); }
+  bool grants() const { return overlap_ ? open_.size() < overlap_ : open_.empty() || answers(); }
   uint32_t address() const { return open_.front().address; }
 
   void clock(bool request, uint32_t address) {
@@ -129,8 +130,7 @@ class Port {
     unsigned left;  // cycles until the one of the answer
   };
 
-  unsigned wait_;
-  bool overlap_;
+  unsigned wait_, overlap_;
   std::deque<Transfer> open_;
 };
 
@@ -361,10 +361,6 @@ int main(int argc, char** argv) {
   Options options;
   for (int i = 1; i < argc; i++) {
     const std::string name = argv[i];
-    if (name == "--overlap") {
-      options.overlap = true;
-      continue;
-    }
     if (i + 1 == argc) {
       std::cerr << "missing value for " << name << "\n";
       return 2;
@@ -372,6 +368,7 @@ int main(int argc, char** argv) {
     const unsigned long value = std::stoul(argv[++i], nullptr, 0);
     if (name == "--mode") options.mode = uint32_t(value);
     else if (name == "--wait") options.wait = unsigned(value);
+    else if (name == "--overlap") options.overlap = unsigned(value);
     else if (name == "--data-wait") options.data_wait = unsigned(value);
     else if (name == "--seed") options.seed = int(value);
     else {

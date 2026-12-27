@@ -80,7 +80,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [results/predictions.tsv](../results/predictions.tsv), [docs/rule.md](rule.md), Where the costs are documented, How well they predict
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal (crosscheck/).
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
-- Each of 40 planted faults is caught by the check named for it (results/faults.tsv).
+- Each of 41 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
 - On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
@@ -200,6 +200,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [bench/bench.cpp](../bench/bench.cpp), [results/corpus/](../results/corpus)
 - In 28 of the 31 codes the mode raises it in all 22 settings. In the other 3 the two paths take the same time in every setting.
   - Evidence: [results/summary.json](../results/summary.json), way of the mode, [tests/test_report.py](../tests/test_report.py), OneWay
+- With one extra cycle per fetch, one more instruction behind the call changes the difference for 23 of the 62 pairs of a code and a start address with the mode off, and for 21 with it on.
+  - Evidence: [tests/test_bench.py](../tests/test_bench.py), AroundTheCall
 - With the mode off and no extra cycle for fetches, the extra cost of a taken branch is one cycle lower there if a load or store stands right before the branch, unless the branch needs the loaded value.
   - Evidence: [tests/test_bench.py](../tests/test_bench.py), BehindALoad
 - With up to two extra cycles per fetch, served one by one, each of the 820 counts of the corpus is the one with the cache off and fast memory. The field is 14→25 (14/3).

@@ -73,7 +73,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 - Every run behind these numbers gives the right output and executes exactly the instructions that a separate model expects.
 - Two rules predict the counts of programs that were not used to set them up. A list of costs, most of them from the manuals, gets all 20,144 right with fast memory and no branch predictor. A replay of the fetches gets all 90,648 right ([docs/rule.md](docs/rule.md#how-well-they-predict)).
 - A second simulator and a second evaluation share only the cores, the programs with their inputs and outputs, and three definitions with the first. All 96,916 counts that were measured both ways are equal ([crosscheck/](crosscheck/README.md)).
-- Each of 40 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
+- Each of 41 planted faults is caught by the check named for it ([results/faults.tsv](results/faults.tsv)).
 - [docs/claims.md](docs/claims.md) names the evidence for the statements and numbers on this page.
 
 ## Try it

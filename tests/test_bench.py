@@ -137,7 +137,7 @@ class Turns(unittest.TestCase):
     def test_overlapping_fetches_on_cv32e40s(self):
         """The time of a call can depend on the call before it, so docs/settings.md has no table for this."""
         target, c = "cv32e40s-overlap", cell("corpus", "ct_sel_and_or.clang15-O1")
-        settings = cores.TARGETS["cv32e40s"]._replace(overlap=True, calls=6)
+        settings = cores.TARGETS["cv32e40s"]._replace(overlap=8, calls=6)
         falls_through = next(i for i in c.function.inputs if i.name == c.paths[1].inputs[0])
         with mock.patch.dict(cores.TARGETS, {target: settings}):
             outcome, = bench.run(target, "off", 1, job(c, [falls_through], target))
@@ -147,7 +147,7 @@ class Turns(unittest.TestCase):
         """In the settings with a table no difference of the corpus goes down. Here one goes from -1 to -3."""
         target, c = "cv32e40s-overlap", cell("corpus", "ct_cmovznz_u64.clang17-Oz")
         falls_through, jumps = (path.number for path in pairs.pair_of(c))
-        with mock.patch.dict(cores.TARGETS, {target: cores.TARGETS["cv32e40s"]._replace(overlap=True)}):
+        with mock.patch.dict(cores.TARGETS, {target: cores.TARGETS["cv32e40s"]._replace(overlap=8)}):
             found = measure.measure([c], target, (1,), 1)
         times = [found[mode, 1][c.program.name, 0, path] for mode in ("off", "on") for path in (falls_through, jumps)]
         self.assertEqual(times, [{85}, {86}, {89}, {92}])
@@ -283,17 +283,36 @@ class AroundTheCall(unittest.TestCase):
         self.assertEqual([table[(*key, n)]["off", 1] for n in order], [[25], [27]])
         self.assertEqual([found[(*key, n)] for n in order], [{26}, {27}])
 
-    def test_with_overlapping_fetches_one_more_instruction_behind_it_can_change_a_difference(self):
+    def with_a_later_stop(self):
         """If the store of the result comes first, the clock stops one instruction later."""
-        c, stop, result = cell("corpus", "ct_sel_and_or.clang18-O1"), "23240400", "2326a400"  # sw x0 and sw a0 to the bench
+        stop, result = "23240400", "2326a400"  # sw x0 and sw a0 to the bench
+        return self.with_other_instructions(result + stop, instead_of=stop + result, place="return_site", distance=0)
+
+    def test_with_overlapping_fetches_one_more_instruction_behind_it_can_change_a_difference(self):
+        c = cell("corpus", "ct_sel_and_or.clang18-O1")
         for target, change in (("ibex-opentitan-overlap", -1), ("ibex-opentitan", 0)):
             table = measure.load("corpus", target)
-            with self.with_other_instructions(result + stop, instead_of=stop + result, place="return_site", distance=0):
+            with self.with_a_later_stop():
                 found = measure.measure([c], target, (0, 1, 2, 3), 1)
             for (mode, wait), counts in found.items():
                 longer = [min(counts[c.program.name, 0, path.number]) - min(table[c.program.name, 0, path.number][mode, wait])
                           for path in pairs.pair_of(c)]
                 self.assertEqual(longer[0] - longer[1], change if wait else 0, (target, mode, wait))
+
+    def test_with_two_fetches_at_a_time_it_changes_many_differences(self):
+        """The memories in the design of OpenTitan work like this. docs/settings.md has no table for it, because of what is shown
+        here."""
+        target, cells = "ibex-opentitan-two-at-a-time", [c for c in measure.cells_of("corpus") if len(c.paths) > 1]
+        with mock.patch.dict(cores.TARGETS, {target: cores.TARGETS["ibex-opentitan-overlap"]._replace(overlap=2)}):
+            usual = measure.measure(cells, target, (1,), 2)
+            with self.with_a_later_stop():
+                later = measure.measure(cells, target, (1,), 2)
+
+        def difference(counts, c):
+            falls_through, jumps = (min(counts[c.program.name, c.start, path.number]) for path in pairs.pair_of(c))
+            return falls_through - jumps
+        changed = {mode: sum(difference(usual[mode, 1], c) != difference(later[mode, 1], c) for c in cells) for mode in ("off", "on")}
+        self.assertEqual((len(cells), changed), (62, {"off": 23, "on": 21}))
 
     def test_a_branch_between_the_calls_replaces_what_the_predictor_remembers(self):
         """After a call the branch predictor of Hazard3 can still hold a branch of the function. The start program goes back to the
