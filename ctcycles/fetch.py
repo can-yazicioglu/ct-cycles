@@ -119,13 +119,12 @@ class Core(NamedTuple):
 
 
 def replay(steps, costs, core, wait, memory):
-    """The cycles between the first and the last store of `steps`."""
+    """The cycle in which each step begins."""
     bus, queue, registers = Bus(wait), None, Registers(costs)
     redirect = 0, steps[0].instruction.address  # when and where the core fetches anew
     decoder_free = 0                            # when the decoder takes the next instruction
     blocked = None
-    stores = []
-    position = 0
+    begins = []
     for now in itertools.count():
         # The core decides on the state that it had when the cycle began.
         asks = queue is not None and core.asks(queue, bus, now)
@@ -137,13 +136,12 @@ def replay(steps, costs, core, wait, memory):
             queue, asks = Queue(redirect[1], memory), True
             redirect, decoder_free = None, now + 1
         elif now >= decoder_free and not redirect and now != blocked:
-            step = steps[position]
+            step = steps[len(begins)]
             instruction = step.instruction
             if last_word(instruction) < queue.received:
                 begin = now + registers.wait(instruction, now)
+                begins.append(begin)
                 registers.write(instruction, begin)
-                if instruction.kind == "store":
-                    stores.append(begin)
                 if instruction.kind == "jump":
                     redirect = begin + costs.jump - 1, step.next
                 elif instruction.kind == "branch" and (step.taken or costs.untaken_fetches):
@@ -156,9 +154,8 @@ def replay(steps, costs, core, wait, memory):
                 own = instruction.kind == "load" and instruction.rd == instruction.rs1
                 blocked = begin + 2 if core.blocks_twice and own else None
                 queue.take(instruction, now)
-                position += 1
-                if position == len(steps):
-                    return stores[-1] - stores[0]
+                if len(begins) == len(steps):
+                    return begins
 
         if asks and bus.offered is None:
             bus.offer(queue.asked)
@@ -180,7 +177,7 @@ class Prediction(NamedTuple):
 
 def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
     """The same for Hazard3, which executes out of a register of three half-words. Words move into it
-    from a queue of two. Returns the cycles and the last state of the predictor."""
+    from a queue of two. Returns the last state of the predictor, too."""
     bus, registers = Bus(wait), Registers(costs)
     redirect = 0, steps[0].instruction.address
     queue, register = [], 0   # half-words of the waiting words, and half-words in the register
@@ -189,7 +186,7 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
     crossing = False          # the last word held the first half of the predicted branch
     foreseen = set()          # (stream, word) after which the core went on at the predicted target
     begun = done = None       # when the current instruction begins and ends
-    stores = []
+    begins = []
     position = 0
     for now in itertools.count():
         full = len(queue) + len(bus.accepted) >= 2
@@ -201,9 +198,8 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
 
         if begun is None and not redirect and 2 * register >= instruction.size:
             begun = now + registers.wait(instruction, now)
+            begins.append(begun)
             registers.write(instruction, begun)
-            if instruction.kind == "store":
-                stores.append(begun)
             expected = instruction.kind == "branch" and (bus.stream, last_word(instruction)) in foreseen
             if instruction.kind == "jump" or instruction.kind == "branch" and step.taken != expected:
                 redirect = begun, step.next
@@ -234,7 +230,7 @@ def replay_hazard3(steps, costs, wait, predicts=False, prediction=None):
             if queue and register <= (1 if queue[0] == 2 else 2):
                 register += queue.pop(0)
         if position == len(steps):
-            return stores[-1] - stores[0], prediction
+            return begins, prediction
 
         if bus.offered is None and (jumps or not full):
             wanted, here = 1 if skip else 2, (bus.stream, asked)
@@ -283,13 +279,23 @@ def surrounded(steps, guest):
             *steps[:-1], steps[-1]._replace(next=back), step(back, back + 4)]
 
 
-def predict(target, costs, wait, path, code, guest):
-    """The cycles of a path in the last call of a run."""
+CLOCK_STARTS = 1  # the position of the store that starts the clock in a surrounded path
+
+
+def timeline(target, costs, wait, path, code, guest):
+    """When each step of a surrounded path begins in the last call of a run, counted from the store that
+    starts the clock."""
     steps = surrounded(path.steps, guest)
     if target in CORES:
         memory = Memory([(int(guest["address"], 16), bytes.fromhex(guest["image"])), *code.segments])
-        return replay(steps, costs, CORES[target], wait, memory)
-    count = prediction = None
-    for _ in range(cores.TARGETS[target].calls):  # the branch predictor remembers the call before
-        count, prediction = replay_hazard3(steps, costs, wait, target == "hazard3-default", prediction)
-    return count
+        begins = replay(steps, costs, CORES[target], wait, memory)
+    else:
+        begins = prediction = None
+        for _ in range(cores.TARGETS[target].calls):  # the branch predictor remembers the call before
+            begins, prediction = replay_hazard3(steps, costs, wait, target == "hazard3-default", prediction)
+    return [begin - begins[CLOCK_STARTS] for begin in begins]
+
+
+def predict(target, costs, wait, path, code, guest):
+    """The cycles of a path in the last call of a run."""
+    return timeline(target, costs, wait, path, code, guest)[-1]
