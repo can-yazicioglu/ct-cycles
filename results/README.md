@@ -14,7 +14,9 @@ One folder for each group of programs, and in it one file for each core and conf
 | `arms`, `random` | two equal arms, and random programs |
 | `control`, `operand` | controls, and one instruction on many pairs of operands |
 
-A line is one path of one program: the executed instructions and the direction of every branch. Within a folder, a machine code has the name of the first build that gives it. `ct_add128.clang17-O1`, for example, stands for ten builds, all of clang 17 and of clang 18. `programs/corpus.json` lists the builds of each code, and `repairs.tsv` has a line for each build that branches. `start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. Several counts with commas between them mean that inputs with the same path took different times.
+A line is one path of one program: the executed instructions and the direction of every branch. Within a folder, a machine code has the name of the first build that gives it. `ct_add128.clang17-O1`, for example, stands for ten builds, all of clang 17 and of clang 18. `programs/corpus.json` lists the builds of each code, and `repairs.tsv` has a line for each build that branches. The names in the other folders come from [ctcycles/assembly.py](../ctcycles/assembly.py). `sweep.2.5x4.4` is a branch of 2 bytes that skips 5 instructions of 4 bytes, with a target of 4 bytes. In `arms.DH.2.6` each arm is a division and a `mulhu` (the letters are in `PARTS`), and the two arms begin at 2 and 6 modulo 8.
+
+`start` is the address of the function modulo 4. The other columns are named after the mode and the extra cycles per fetch: `on.2` holds the cycles with the mode on and two extra cycles. Several counts with commas between them mean that inputs with the same path took different times.
 
 ## The other tables
 

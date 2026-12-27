@@ -582,9 +582,9 @@ def second_counts():
 
 CLAIMS = [Claim(*c) for c in (
     # ---- README.md
-    ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} machine codes** here in which clang "
-     f"put a branch on a secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are compiled forms of "
-     f"{in_words(S['functions that branch on a secret']).lower()} small functions.",
+    ("README.md", f"The mode **exposes the branch in {MAIN['exposed']} of the {MAIN['codes']} compiled functions** here in which clang "
+     f"put a branch on a secret, and hides it in {MAIN['hidden']}. The {MAIN['codes']} are different machine codes, "
+     f"made from {in_words(S['functions that branch on a secret']).lower()} small C functions.",
      f"{NUMBERS}, main result, functions that branch on a secret"),
     ("README.md", "In the setting described below, a branch that is taken costs extra without the mode. In the "
      f"{MAIN['exposed']}, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode "
@@ -659,9 +659,9 @@ CLAIMS = [Claim(*c) for c in (
      "docs/method.md, The system, docs/promises.md, The promises in short"),
     ("README.md", f"The {MAIN['exposed']} exposed codes are {EXPOSED['builds']} builds, "
      f"and {FUNCTIONS['ct_cmovznz_u64']['exposed']} of the {MAIN['exposed']} belong to `ct_cmovznz_u64`. The "
-     f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128` (all "
-     "functions).",
-     f"{NUMBERS}, main result in builds and functions, main result by function, docs/settings.md, The functions"),
+     f"{FUNCTIONS['ct_add128']['hidden']} hidden ones are all {FUNCTIONS['ct_add128']['builds']} builds of `ct_add128`, whose "
+     "rare side random inputs almost never reach (all functions).",
+     f"{NUMBERS}, main result in builds and functions, main result by function, docs/settings.md, The functions, docs/method.md, Paths and secrets"),
     ("README.md", "clang can turn a select into a branch over one move, as Frank Denis showed for 32-bit RISC-V.",
      "docs/rule.md, One function, step by step, docs/sources.md, Compilers"),
     ("README.md", f"In {SKIPS['one instruction']} of the {SKIPS['codes']} exposed codes every branch on the secret skips exactly one "
@@ -708,8 +708,8 @@ CLAIMS = [Claim(*c) for c in (
      "docs/method.md, What guards the numbers, crosscheck/compare.py"),
     ("README.md", f"Each of {len(plant_faults.FAULTS)} planted faults is caught by the check named for it (results/faults.tsv).",
      "results/faults.tsv, python3 tools/plant_faults.py --table"),
-    ("README.md", "On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the "
-     "installation asks for a time zone. No compiler for RISC-V is needed:",
+    ("README.md", "On Ubuntu 24.04, without a compiler for RISC-V. In a container leave out `sudo` and run "
+     "`export DEBIAN_FRONTEND=noninteractive` first:",
      "Makefile, demo, the packages python3.12 and tzdata of Ubuntu 24.04"),
     ("README.md", "The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two "
      "minutes. `make check` runs "

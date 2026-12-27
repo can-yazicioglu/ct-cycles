@@ -4,7 +4,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
 
 ## README.md
 
-- The mode exposes the branch in 14 of the 31 machine codes here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions.
+- The mode exposes the branch in 14 of the 31 compiled functions here in which clang put a branch on a secret, and hides it in 3. The 31 are different machine codes, made from nine small C functions.
   - Evidence: [results/summary.json](../results/summary.json), main result, functions that branch on a secret
 - In the setting described below, a branch that is taken costs extra without the mode. In the 14, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
   - Evidence: [docs/rule.md](rule.md), The costs, The rule as a formula, When the mode hides a branch, [tests/test_rule.py](../tests/test_rule.py), AsAFormula
@@ -56,8 +56,8 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [docs/sources.md](sources.md), Compilers
 - The codes also ran on two cores without such a mode, Ibex `small` and Hazard3 (results).
   - Evidence: [docs/method.md](method.md), The system, [docs/promises.md](promises.md), The promises in short
-- The 14 exposed codes are 38 builds, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128` (all functions).
-  - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, main result by function, [docs/settings.md](settings.md), The functions
+- The 14 exposed codes are 38 builds, and 9 of the 14 belong to `ct_cmovznz_u64`. The 3 hidden ones are all 20 builds of `ct_add128`, whose rare side random inputs almost never reach (all functions).
+  - Evidence: [results/summary.json](../results/summary.json), main result in builds and functions, main result by function, [docs/settings.md](settings.md), The functions, [docs/method.md](method.md), Paths and secrets
 - clang can turn a select into a branch over one move, as Frank Denis showed for 32-bit RISC-V.
   - Evidence: [docs/rule.md](rule.md), One function, step by step, [docs/sources.md](sources.md), Compilers
 - In 13 of the 14 exposed codes every branch on the secret skips exactly one instruction, mostly a move.
@@ -88,7 +88,7 @@ Every claim is in the file named above it, word for word. Most measured numbers 
   - Evidence: [docs/method.md](method.md), What guards the numbers, [crosscheck/compare.py](../crosscheck/compare.py)
 - Each of 51 planted faults is caught by the check named for it (results/faults.tsv).
   - Evidence: [results/faults.tsv](../results/faults.tsv), python3 [tools/plant_faults.py](../tools/plant_faults.py) --table
-- On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
+- On Ubuntu 24.04, without a compiler for RISC-V. In a container leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first:
   - Evidence: [Makefile](../Makefile), demo, the packages python3.12 and tzdata of Ubuntu 24.04
 - The demo downloads and builds Ibex, measures the codes of the figure again and compares them with the published numbers, in one to two minutes. `make check` runs the tests and compares this page with the results (about six minutes). `make numbers` is the second half of it and needs only Python 3.10 or later. `make verify` measures the counts in `results/` again (about half an hour).
   - Evidence: [tools/demo.py](../tools/demo.py), [Makefile](../Makefile)

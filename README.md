@@ -4,7 +4,7 @@
 
 **Constant-time C, compiled by clang for a RISC-V core with a mode for data-independent timing: when does the mode hide a branch on a secret, and when does it expose it?**
 
-**Answer.** The mode **exposes the branch in 14 of the 31 machine codes** here in which clang put a branch on a secret, and hides it in 3. The 31 are compiled forms of nine small functions. In the setting described below, a branch that is taken costs extra without the mode. In the 14, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
+**Answer.** The mode **exposes the branch in 14 of the 31 compiled functions** here in which clang put a branch on a secret, and hides it in 3. The 31 are different machine codes, made from nine small C functions. In the setting described below, a branch that is taken costs extra without the mode. In the 14, the side where it is not taken has extra work that takes exactly as long, so the two cancel until the mode makes both directions cost the same. In the 3, the work on both sides takes equally long.
 
 The core is the open [Ibex](https://github.com/lowRISC/ibex) in its `opentitan` configuration, simulated cycle by cycle from its source code (RTL). In the 14 the total time of a call depends on the secret only once the mode (`data_ind_timing`) is on, and in the 3 only while it is off. In 11 it depends on the secret in both states, and in another 3 in neither. So a timing test in one state does not cover the other. By the usual rule, which forbids every branch on a secret, all 31 fail in both states, so none of this is a reason to leave the mode off. **The mode is not at fault.** What shows in the 14 is that the two sides of the branch take different times.
 
@@ -56,7 +56,7 @@ On Ibex with a warm cache the first two rows also hold for slower instruction me
 
 An earlier repository, [constant-time-mcu](https://github.com/can-yazicioglu/constant-time-mcu), has 17 small functions without a branch on a secret in the C code. Four versions of clang (15.0.6, 17.0.6, 18.1.3 and 23.1.7, [each on its own](docs/settings.md#the-compiler)) at five optimisation levels give 340 builds for RV32IMC, with the value barriers in the C code (explained below) switched off. These are 98 different machine codes. 82 of the builds, or 31 of the codes, have such a branch.
 
-C promises nothing about time, so this is no error of the compiler. The 14 exposed codes are 38 builds, and 9 of the 14 belong to [`ct_cmovznz_u64`](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/corpus/tierA/a12_cmovznz_u64.c). The 3 hidden ones are all 20 builds of `ct_add128` ([all functions](docs/settings.md#the-functions)). The codes also ran on two cores without such a mode, Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3) ([results](docs/settings.md#cores-without-a-mode)).
+C promises nothing about time, so this is no error of the compiler. The 14 exposed codes are 38 builds, and 9 of the 14 belong to [`ct_cmovznz_u64`](https://github.com/can-yazicioglu/constant-time-mcu/blob/v0.1.1/corpus/tierA/a12_cmovznz_u64.c). The 3 hidden ones are all 20 builds of `ct_add128`, whose rare side random inputs almost never reach ([all functions](docs/settings.md#the-functions)). The codes also ran on two cores without such a mode, Ibex `small` and [Hazard3](https://github.com/Wren6991/Hazard3) ([results](docs/settings.md#cores-without-a-mode)).
 
 ## What removes the difference
 
@@ -82,7 +82,7 @@ A value barrier is an empty `asm` statement that hides a value from the compiler
 
 ## Try it
 
-On Ubuntu 24.04. In a container, leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first, or the installation asks for a time zone. No compiler for RISC-V is needed:
+On Ubuntu 24.04, without a compiler for RISC-V. In a container leave out `sudo` and run `export DEBIAN_FRONTEND=noninteractive` first:
 
 ```
 sudo apt-get update
