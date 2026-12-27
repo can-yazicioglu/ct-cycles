@@ -145,11 +145,12 @@ def verdicts(cells, traces, compared, settings, counts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="compare with the tables, write nothing")
+    parser.add_argument("--groups", nargs="+", choices=COUNTS, default=list(COUNTS), help="only these groups of programs")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="simulators that run at the same time")
     arguments = parser.parse_args()
 
     tables = {}
-    for group, name in COUNTS.items():
+    for group in arguments.groups:
         cells = load_cells(ROOT / "programs", group)
         traces = [trace_inputs(cell) for cell in cells]
         if group in ASSEMBLY:
@@ -157,7 +158,7 @@ def main():
         settings = CORPUS_SETTINGS if group == "corpus" else SETTINGS
         print(f"measuring the group {group}, which takes some minutes", flush=True)
         counts = measure_all(cells, settings, arguments.jobs)
-        tables[name] = count_table(cells, traces, settings, counts)
+        tables[COUNTS[group]] = count_table(cells, traces, settings, counts)
         if group == "corpus":
             compared = [compared_paths(cell, trace) for cell, trace in zip(cells, traces)]
             rows = verdicts(cells, traces, compared, settings, counts)

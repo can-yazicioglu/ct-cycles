@@ -6,7 +6,7 @@
 # make dummies     the same for the mode with random dummy instructions, results/dummies.tsv (6 minutes)
 # make sample      like verify, but without extra cycles per fetch. TARGETS=ibex-small takes one core
 # make all         like verify, but write the tables, the figure and the list of claims
-# make crosscheck  the second simulator and the second evaluation (15 minutes)
+# make crosscheck  the second simulator and the second evaluation (15 minutes). GROUPS=corpus takes one group of programs
 # make faults      plant every fault and see it caught (50 minutes)
 # make formal      the proof about the multiplier of Hazard3 (1 to 3 minutes)
 # make proof       the proof about the cores with a timing mode (20 minutes). CORES=cv32e40s takes one of them
@@ -37,6 +37,7 @@ TARGETS := ibex-small ibex-opentitan ibex-opentitan-overlap ibex-opentitan-slow-
 CTMCU := third_party/constant-time-mcu
 SEED := 1
 CORES :=
+GROUPS := corpus barrier arms random
 
 .PHONY: demo cores packages check tests numbers verify sample all dummies crosscheck faults formal proof proof-check fresh corpus
 
@@ -89,7 +90,7 @@ dummies: cores
 
 crosscheck: packages cores
 	$(PYTHON) crosscheck/build.py
-	$(PYTHON) crosscheck/run.py --check
+	$(PYTHON) crosscheck/run.py --check --groups $(GROUPS)
 	$(PYTHON) crosscheck/compare.py
 
 faults: packages cores
